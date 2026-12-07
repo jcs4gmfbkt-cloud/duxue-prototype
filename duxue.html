@@ -625,6 +625,7 @@ body{
 .qa-card{padding:16px;border-radius:18px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(28,42,80,.03)}
 .qa-card.soon{border-color:#FFD9D6;box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.12)}
 .qa-card-top .name{font-size:15px;letter-spacing:-.01em}
+.qa-card-top .qa-phone{font-size:10.5px;color:var(--text-3);flex:none;letter-spacing:.01em}
 .qa-status{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
 .qa-status::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
 .qa-status.soon{background:#FDECEB;color:#E03B32}
@@ -731,7 +732,7 @@ body{
 
 
 <div class="page-head">
-  <a class="nav-back" href="index.html?v=20261207b">← 返回原型导航</a>
+  <a class="nav-back" href="index.html?v=20261207d">← 返回原型导航</a>
   <h1>督学APP 增量原型 · <em>1对1答疑</em> + <em>班级群IM</em>（老师端）</h1>
   <p>基于现有督学APP（工作台/班级/学员/我的）增量设计：① 工作台新增「1对1答疑」独立入口（按老师权限显示），「答疑（即时/预约）」由「今日答疑」两张统计卡承担（显示当日数量，点击直达列表）；② 班级卡片新增「群聊」入口，班主任可进行群内答疑回复、发布公告/资料、禁言管理。点击手机内元素可跳转体验。</p>
   <div class="perm-bar">
@@ -912,7 +913,7 @@ body{
           <div class="v-top">
             <div>
               <div class="v-cname" id="callName">李同学</div>
-              <div class="v-csub"><span id="callTimer">00:00</span> · 视频答疑中 · <span style="color:#FFD6D2">学员剩余 2.5 小时</span></div>
+              <div class="v-csub"><span id="callTimer">00:00</span> · 视频答疑中 · <span id="callRemainInfo" style="color:#FFD6D2">学员剩余 2.5 小时</span></div>
             </div>
             <div class="v-netbadge"><span class="ndot"></span>网络良好</div>
           </div>
@@ -1008,7 +1009,7 @@ body{
             <div class="vc" onclick="toast('免提切换')"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9zM17 8a5 5 0 010 8"/></svg><span>免提</span></div>
             <div class="vc hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M4 14c5-5 11-5 16 0l-2.5 2.5-2.8-1.8v-3a10 10 0 00-5.4 0v3l-2.8 1.8z"/></svg></div>
           </div>
-          <div class="v-hint">挂断后自动生成答疑记录并消耗学员次数，可补充文字小结发送学员</div>
+          <div class="v-hint">挂断后自动生成答疑记录并扣减学员次数 / 课时，可补充文字小结发送学员</div>
         </div>
       </div>
 
@@ -1035,7 +1036,7 @@ body{
             <div class="d-kv"><span>答疑类型</span><b id="d-type">即时答疑</b></div>
             <div class="d-kv"><span>预约时间</span><b id="d-when">11-10 20:00</b></div>
             <div class="d-kv"><span>实际通话</span><b id="d-dur">12分08秒</b></div>
-            <div class="d-kv"><span>消耗学员次数</span><b style="color:var(--primary)" id="d-cost">1 次</b></div>
+            <div class="d-kv"><span id="d-cost-label">消耗学员次数</span><b style="color:var(--primary)" id="d-cost">1 次</b></div>
             <div class="d-kv"><span>发起方</span><b id="d-from">学员发起</b></div>
             <div id="d-call-wrap" style="display:none;margin-top:12px">
               <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打学员手机，提醒进入答疑</a>
@@ -1275,9 +1276,9 @@ body{
           <div style="margin-top:16px;background:#F7F8FA;border-radius:12px;padding:16px">
             <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text-3)">本次通话时长</span><span style="color:var(--text-1);font-weight:600" id="costDur">12分08秒</span></div>
             <div style="border-top:1px dashed #E5E6E9;margin:12px 0"></div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><span style="color:var(--text-3)">学员剩余次数</span><span style="color:var(--text-1);font-weight:600"><span id="costRemain">3</span> 次</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><span style="color:var(--text-3)" id="costRemainLabel">学员剩余次数</span><span style="color:var(--text-1);font-weight:600"><span id="costRemain">3</span> <span id="costRemainUnit">次</span></span></div>
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
-              <span style="color:var(--text-3)">消耗次数</span>
+              <span style="color:var(--text-3)" id="costUnitLabel">消耗次数</span>
               <div style="display:flex;align-items:center;gap:12px">
                 <div onclick="costDec()" style="width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #E5E6E9;color:#333;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">−</div>
                 <span id="costCount" style="font-size:20px;font-weight:700;color:var(--red);min-width:24px;text-align:center">1</span>
@@ -1285,7 +1286,7 @@ body{
               </div>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--text-3);margin-top:12px;text-align:center;line-height:1.7">系统扣减次数按实际通话时长计算，老师可手动调整</div>
+          <div id="costTip" style="font-size:11px;color:var(--text-3);margin-top:12px;text-align:center;line-height:1.7">系统扣减次数按实际通话时长计算，老师可手动调整</div>
           <div class="confirm-btns"><button class="btn btn-primary" onclick="confirmCallCost()">确认扣减</button></div>
         </div>
       </div>
@@ -1385,6 +1386,15 @@ function go(id){
   document.querySelector('#'+id+' .chat-wrap')?.scrollTo(0,9999);
   if(id==='pg-video-call'){
     callSec=0;document.getElementById('callTimer').textContent=fmt(0);
+    if(callCtx){
+      document.getElementById('callName').textContent=callCtx.name;
+      const va=document.querySelector('#pg-video-call .v-avatar');if(va)va.textContent=callCtx.name[0];
+      const q=document.getElementById('callQTitle');if(q)q.textContent=callCtx.q;
+      const qf=document.getElementById('callQFull');if(qf)qf.textContent=callCtx.q;
+    }
+    const isO2O=callCtx&&callCtx.kind==='o2o';
+    const remain=isO2O?(callCtx.remainLessons!=null?callCtx.remainLessons:3):(callCtx&&callCtx.remainCount!=null?callCtx.remainCount:3);
+    const ri=document.getElementById('callRemainInfo');if(ri)ri.textContent=`学员剩余 ${remain} ${isO2O?'课时':'次'}`;
     callAiTurn=0;
     const cam=document.getElementById('callAiMsgs'); if(cam)cam.innerHTML='';
     const cai=document.getElementById('callAiInput'); if(cai)cai.value='';
@@ -1480,9 +1490,9 @@ const qaList=[
   {kind:'book',name:'许同学',cls:'2027执业智学启航班',state:'expired',over30:false,type:'预约答疑',date:TKEY,q:'消化性溃疡的用药方案想再确认一下，昨晚没接上视频。',when:'今天 16:00',rel:'逾期 12 分钟',from:'学员预约',phone:'13700137000'},
   {kind:'book',name:'冯同学',cls:'2027助理智学启航班',state:'expired',over30:true,type:'预约答疑',date:PD2K,q:'心律失常的心电图判读想系统过一遍。',when:`${PD2S} 19:00`,rel:'逾期 2 小时',from:'学员预约',phone:'13600136000'},
   {kind:'book',name:'林同学',cls:'2027助理智学启航plus',state:'cancelled',type:'预约答疑',date:PD2K,q:'慢性肾病分期和饮食控制想了解一下。',when:`${PD2S} 15:00`,from:'学员预约'},
-  {kind:'o2o',name:'孙同学',cls:'2027执业智学启航plus',state:'soon',type:'1对1答疑',date:TKEY,q:'呼吸系统真题第 32 题的解析没看懂，想连视频过一遍整个章节。',when:'今天 18:00',rel:'29 分钟后开始',remain:'2.5 小时',remainCount:2,from:'学员预约'},
-  {kind:'o2o',name:'黄同学',cls:'2027助理智学启航plus',state:'wait',type:'1对1答疑',date:TMRK,q:'冲刺阶段想做一次系统串讲，重点讲循环系统。',when:'明天 14:00',rel:'21 小时后开始',remain:'1.5 小时',from:'学员预约'},
-  {kind:'o2o',name:'马同学',cls:'2027执业智学启航plus',state:'done',type:'1对1答疑',date:PD4K,q:'甲亢三种药的适应症与不良反应对比。',when:`${PD4S} 19:30`,dur:'15分20秒',rate:5.0,rateTags:['讲解清晰','有收获'],comment:'对比表很清楚，已收藏。',note:'用对比表逐项讲解，强调孕妇禁用与粒细胞缺乏监测；留了 3 道课后题。',remain:'0.75 小时',from:'学员预约'}
+  {kind:'o2o',name:'孙同学',cls:'2027执业智学启航plus',state:'soon',type:'1对1答疑',date:TKEY,q:'呼吸系统真题第 32 题的解析没看懂，想连视频过一遍整个章节。',when:'今天 18:00',rel:'29 分钟后开始',remain:'2.5 小时',remainLessons:3,from:'学员预约'},
+  {kind:'o2o',name:'黄同学',cls:'2027助理智学启航plus',state:'wait',type:'1对1答疑',date:TMRK,q:'冲刺阶段想做一次系统串讲，重点讲循环系统。',when:'明天 14:00',rel:'21 小时后开始',remain:'1.5 小时',remainLessons:2,from:'学员预约'},
+  {kind:'o2o',name:'马同学',cls:'2027执业智学启航plus',state:'done',type:'1对1答疑',date:PD4K,q:'甲亢三种药的适应症与不良反应对比。',when:`${PD4S} 19:30`,dur:'15分20秒',rate:5.0,rateTags:['讲解清晰','有收获'],comment:'对比表很清楚，已收藏。',note:'用对比表逐项讲解，强调孕妇禁用与粒细胞缺乏监测；留了 3 道课后题。',remain:'0.75 小时',remainLessons:1,from:'学员预约'}
 ];
 /* 学员手机号（演示数据，不脱敏） */
 const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
@@ -1496,7 +1506,7 @@ function emptyTip(t){return `<div style="text-align:center;color:var(--text-3);f
 function headHTML(c){
   const m={ring:'<span class="qa-status soon">来电中</span>',soon:'<span class="qa-status soon">即将开始</span>',wait:'<span class="qa-status wait">未开始</span>',done:'<span class="qa-status done">已完成</span>',expired:'<span class="qa-status expired">已过期</span>',cancelled:'<span class="qa-status cancelled">已取消</span>'};
   return `<div class="qa-card-top"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:linear-gradient(135deg,#FFB56B,#FF8F3C)">${c.name[0]}</div>
-    <div class="name">${c.name}</div>${m[c.state]}</div>`;
+    <div class="name">${c.name}</div><span class="qa-phone">${studentPhone(c.name)}</span>${m[c.state]}</div>`;
 }
 function whenHTML(c){
   return `<div class="qa-when"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${c.type} · ${c.when}<span class="rel">${c.rel||''}</span></div>`;
@@ -1513,14 +1523,12 @@ function cardHTML(c){
     </div></div>`;
   if(c.state==='soon') return `<div class="card qa-card soon">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
-    ${c.remain?`<div class="qa-metrics"><span>学员剩余时长 <b>${c.remain}</b></span></div>`:''}
     <div class="qa-actions">
       <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
       <button class="btn btn-primary" onclick="startCall(${idx})">📹 发起视频</button>
     </div></div>`;
   if(c.state==='wait') return `<div class="card qa-card">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
-    ${c.remain?`<div class="qa-metrics"><span>学员剩余时长 <b>${c.remain}</b></span></div>`:''}
     <div class="qa-actions">
       <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
       <button class="btn btn-disabled" onclick="toast('距离开始不足 15 分钟时可发起视频')">发起视频</button>
@@ -1652,7 +1660,7 @@ function renderO2O(){
   const w=document.getElementById('o2oListWrap');
   const st=['soon','wait','done'][o2oIdx];
   const list=qaList.filter(c=>c.kind==='o2o'&&c.state===st);
-  const tip=o2oIdx===0?`<div class="qa-off-hint show" style="margin-top:14px">1对1答疑为<b>付费专属服务</b>：按学员已购时长扣减，开始前 15 分钟可发起视频，需与学员确认本次预计时长。</div>`:'';
+  const tip=o2oIdx===0?`<div class="qa-off-hint show" style="margin-top:14px">1对1答疑为<b>付费专属服务</b>：按学员已购课时扣减，开始前 15 分钟可发起视频，需与学员确认本次预计课时。</div>`:'';
   w.innerHTML=(list.map(cardHTML).join('')||emptyTip('暂无数据'))+tip+`<div style="height:20px"></div>`;
 }
 function askTab(btn,i){askIdx=i;if(i===0)askDate='today';document.querySelectorAll('#askSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAsk();}
@@ -1682,7 +1690,9 @@ function openQaDetail(idx){
   document.getElementById('d-when').textContent=c.when||'';
   document.getElementById('d-dur').textContent=c.dur||'—';
   const sec=durSeconds(c.dur);
-  document.getElementById('d-cost').textContent=sec?`${Math.max(1,Math.ceil(sec/900))} 次`:'—';
+  const isO2O=c.kind==='o2o';
+  document.getElementById('d-cost-label').textContent=isO2O?'消耗学员课时':'消耗学员次数';
+  document.getElementById('d-cost').textContent=sec?`${Math.max(1,Math.ceil(sec/(isO2O?45*60:15*60)))} ${isO2O?'课时':'次'}`:'—';
   document.getElementById('d-from').textContent=c.from||'';
   const callWrap=document.getElementById('d-call-wrap');
   if(c.phone&&c.state==='expired'&&!c.over30){
@@ -1818,7 +1828,7 @@ function rejectCall(){
   document.getElementById('callOverlay').classList.remove('show');
   toast('已挂断，学员端提示「老师暂时无法接听」');
 }
-let callCtx=null, callRemain=3, callCost=1;
+let callCtx=null, callRemain=3, callCost=1, callUnit='次';
 function acceptCall(){
   document.getElementById('callOverlay').classList.remove('show');
   callCtx=qaList.find(c=>c.kind==='instant'&&c.state==='ring')||null;
@@ -1826,15 +1836,25 @@ function acceptCall(){
 }
 function startCall(i){callCtx=qaList[i]||null;go('pg-video-call');}
 function endCall(){
-  // 系统按通话时长计算消耗次数：每 15 分钟 1 次，向上取整，最少 1 次（老师可手动调整）
-  callRemain=callCtx&&callCtx.remainCount!=null?callCtx.remainCount:3;
-  const need=Math.max(1, Math.ceil(callSec/(15*60)));
+  // 即时/预约：每 15 分钟 1 次；1对1：每 45 分钟 1 课时（向上取整，最少 1）
+  const isO2O=callCtx&&callCtx.kind==='o2o';
+  callUnit=isO2O?'课时':'次';
+  callRemain=isO2O
+    ?(callCtx&&callCtx.remainLessons!=null?callCtx.remainLessons:3)
+    :(callCtx&&callCtx.remainCount!=null?callCtx.remainCount:3);
+  const need=Math.max(1, Math.ceil(callSec/((isO2O?45:15)*60)));
   callCost=callRemain>0?Math.min(need, callRemain):0;
+  document.getElementById('costRemainLabel').textContent=isO2O?'学员剩余课时':'学员剩余次数';
+  document.getElementById('costRemainUnit').textContent=callUnit;
+  document.getElementById('costUnitLabel').textContent=isO2O?'消耗课时':'消耗次数';
+  document.getElementById('costTip').textContent=isO2O
+    ?'系统扣减课时按实际通话时长计算（每课时 45 分钟），老师可手动调整'
+    :'系统扣减次数按实际通话时长计算，老师可手动调整';
   document.getElementById('costRemain').textContent=callRemain;
   document.getElementById('costDur').textContent=fmt(callSec);
   renderCost();
   document.getElementById('callCostMask').classList.add('show');
-  if(need>callRemain && callRemain>0) toast(`本次应扣 ${need} 次，已按学员剩余 ${callRemain} 次调整`);
+  if(need>callRemain && callRemain>0) toast(`本次应扣 ${need} ${callUnit}，已按学员剩余 ${callRemain} ${callUnit}调整`);
 }
 function renderCost(){
   document.getElementById('costCount').textContent=callCost;
@@ -1847,13 +1867,16 @@ function renderCost(){
 }
 function costInc(){
   if(callCost<callRemain){callCost++;renderCost();}
-  else{toast(`不能超过学员剩余次数（剩余 ${callRemain} 次）`);}
+  else{toast(`不能超过学员剩余${callUnit}（剩余 ${callRemain} ${callUnit}）`);}
 }
 function costDec(){if(callCost>1){callCost--;renderCost();}}
 function confirmCallCost(){
-  if(callCost>callRemain){toast(`扣减次数不能超过学员剩余次数（剩余 ${callRemain} 次）`);return;}
+  if(callCost>callRemain){toast(`扣减${callUnit}不能超过学员剩余${callUnit}（剩余 ${callRemain} ${callUnit}）`);return;}
+  if(callCtx&&callCtx.kind==='o2o'){
+    callCtx.remainLessons=Math.max(0,(callCtx.remainLessons!=null?callCtx.remainLessons:3)-callCost);
+  }
   document.getElementById('callCostMask').classList.remove('show');
-  toast(`已按 ${callCost} 次扣减，通话已结束`);
+  toast(`已按 ${callCost} ${callUnit}扣减，通话已结束`);
   go(detailBack||'pg-ask');
 }
 /* ---------- 工作台今日答疑数量 & 跳转 ---------- */
@@ -1988,7 +2011,7 @@ setInterval(()=>{
 const DEFAULT_ANN=[
   {m:'答疑服务', items:[
     {id:'duxue-ask', t:'即时/预约答疑', prd:'【功能描述】老师端承接学员答疑：即时答疑=接学员实时视频呼叫；预约答疑=按日期排期，开始前 15 分钟开放视频。\n【需求背景】让老师高效承接学员答疑，按日期管理排期。\n【功能规则】\n1. 工作台「今日答疑」统计卡展示当日即时 N 通 / 预约 N 场，点击直达列表\n2. 即时答疑默认当天，右侧日历可切换日期；预约答疑按状态切换：未开始 / 已完成 / 已过期 / 已取消\n3. 即时答疑来电全屏提醒，可接听/语音接听/挂断\n4. 预约答疑到达时间后 30 分钟内未接听，可「拨打手机」唤起本机拨号提醒学员；超过 30 分钟入口置灰不可拨打，本次答疑结束，重新预约由学员在用户端发起\n【验收标准】\n1. 两类答疑入口可达、计数准确\n2. 来电可接听进入视频通话\n3. 逾期未接听可一键拨打学员手机'},
-    {id:'duxue-o2o', t:'1对1答疑', prd:'【功能描述】老师提供专属 1对1 付费答疑，按时长计费，管理排期。\n【需求背景】满足深度辅导需求，将老师时间商品化。\n【功能规则】\n1. 紫色独立入口，卡片展示学员剩余时长\n2. 三态展示：即将开始/未开始/已完成\n3. 按老师能力配置，未配置的入口整块不渲染\n【验收标准】\n1. 排期与剩余时长展示正确\n2. 权限配置决定入口显隐'},
+    {id:'duxue-o2o', t:'1对1答疑', prd:'【功能描述】老师提供专属 1对1 付费答疑，按课时计费，管理排期。\n【需求背景】满足深度辅导需求，将老师时间商品化。\n【功能规则】\n1. 紫色独立入口，按课时扣减；卡片不再展示学员剩余时长\n2. 三态展示：即将开始/未开始/已完成\n3. 按老师能力配置，未配置的入口整块不渲染\n4. 结束后按课时扣减（每课时 45 分钟，向上取整），老师可手动调整\n【验收标准】\n1. 排期展示正确，卡片不显示剩余时长\n2. 课时扣减准确，权限配置决定入口显隐'},
     {id:'duxue-ai', t:'AI 答疑备课', prd:'【功能描述】AI 辅助老师备课与通话中答疑：通话中可随时提问并一键回复学员，未开始的答疑可提前生成预备答案。\n【需求背景】提升老师答疑效率，减少现场组织语言的时间。\n【功能规则】\n1. 通话中打开 AI 助教，基于学员问题生成讲解要点，支持快捷提问与继续追问\n2. AI 回复可「发送到会话」直接给学员，全程不离开通话\n3. 未开始的答疑详情提供「AI 预备答案」：考点拆解 / 讲解顺序 / 记忆锚点 / 易错点 / 沟通话术\n4. 已完成的答疑不显示 AI 预备答案\n【验收标准】\n1. 通话中 AI 可问答并发送到会话\n2. 预备答案按学员问题生成、可追问'}
   ]},
   {m:'班级管理', items:[
