@@ -53,14 +53,14 @@
       <p>请选择要查看的原型</p>
     </div>
     <div class="grid">
-      <a class="card yikao" href="yikao.html?v=20261207c">
+      <a class="card yikao" href="yikao.html">
         <div class="icon">📱</div>
         <h2>医考APP</h2>
         <div class="desc">昭昭医考 C 端 App 高保真原型，覆盖题库、学习、即时答疑、预约答疑、1对1服务、班级群等核心功能。</div>
         <div class="tags"><span class="tag">题库</span><span class="tag">1对1服务</span><span class="tag">即时答疑</span><span class="tag">班级群</span></div>
         <div class="go">进入医考APP →</div>
       </a>
-      <a class="card duxue" href="duxue.html?v=20261207d">
+      <a class="card duxue" href="duxue.html">
         <div class="icon">👩‍🏫</div>
         <h2>督学APP</h2>
         <div class="desc">督学（老师端）增量原型，覆盖预约答疑、接听视频、AI 答疑备课辅助、班级群 IM 等功能。</div>
@@ -71,14 +71,18 @@
     <div class="foot">高保真交互原型 · 仅供产品评审与演示使用</div>
   </div>
   <script>
-    // 跳转时自动携带 sharecode，避免子页面提示「链接不完整」
+    // 统一入口：点击时自动加时间戳，保证每次都加载最新版本；分享链接保持 /duxue-prototype/ 不变
     var sc = new URLSearchParams(location.search).get('sharecode');
-    if (sc) {
-      document.querySelectorAll('.card').forEach(function (card) {
-        var h = card.getAttribute('href');
-        card.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'sharecode=' + encodeURIComponent(sc));
+    document.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        var base = card.getAttribute('href').split('?')[0];
+        var q = '?t=' + Date.now();
+        if (sc) q += '&sharecode=' + encodeURIComponent(sc);
+        location.href = base + q;
       });
-    }
+    });
   </script>
 </body>
 </html>
