@@ -574,10 +574,25 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
   <div class="sub" id="sub-o2o-detail" style="overflow:hidden">
     <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">服务详情</div></div>
     <div style="position:absolute;left:0;top:68px;right:0;bottom:66px;overflow-y:auto;padding-bottom:20px">
-      <div style="height:174px;background:linear-gradient(135deg,#FFECEB,#FFF7F5);display:flex;align-items:center;flex-direction:column;padding-top:18px">
-        <div style="width:74px;height:74px;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.08)"><img loading="lazy" decoding="async" id="o2oAvatar" src="assets/teachers/teacher-li.jpg" style="width:100%;height:100%;object-fit:cover"></div>
-        <div style="font-size:18px;font-weight:700;color:#1A1A1A;margin-top:10px" id="o2oName">李老师1对1答疑</div>
-        <div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="font-size:11px;color:#fff;background:var(--brand);padding:2px 8px;border-radius:8px">1对1答疑</span><span style="font-size:12px;color:#666" id="o2oDept">呼吸内科</span></div>
+      <div id="o2oCover" style="position:relative;height:220px;background:linear-gradient(150deg,#FFF2F0 0%,#FFE4DF 55%,#FFD5CF 100%);overflow:hidden">
+        <span style="position:absolute;top:14px;left:16px;background:var(--brand);color:#fff;font-size:10px;padding:3px 8px;border-radius:6px;font-weight:600;z-index:2">1对1 专属辅导</span>
+        <span style="position:absolute;right:-42px;top:-48px;width:170px;height:170px;border-radius:50%;background:rgba(255,64,54,.08)"></span>
+        <span style="position:absolute;left:-34px;bottom:-58px;width:160px;height:160px;border-radius:50%;background:rgba(255,64,54,.06)"></span>
+        <div style="position:absolute;left:20px;right:20px;bottom:20px;display:flex;align-items:center;gap:14px;z-index:2">
+          <div style="width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.14);flex:none"><img loading="lazy" decoding="async" id="o2oAvatar" src="assets/teachers/teacher-li.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+          <div style="min-width:0;flex:1">
+            <div id="o2oName" style="font-size:20px;font-weight:700;color:#1A1A1A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">李老师1对1答疑</div>
+            <div id="o2oCoverMeta" style="font-size:12px;color:#7A4A45;margin-top:6px;line-height:1.5">呼吸内科 · 北京协和医院 · 15年医学经验</div>
+            <div style="margin-top:9px"><span style="display:inline-block;font-size:10px;color:var(--brand);background:#fff;padding:3px 9px;border-radius:9px;border:1px solid #FFD0CB;font-weight:600">按课时购买</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:14px 16px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="font-size:14px;font-weight:600;color:#1A1A1A">优惠券</div>
+          <div style="font-size:11px;color:#999">购买时自动匹配最优券</div>
+        </div>
+        <div id="o2oCoupons" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px"></div>
       </div>
       <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:16px">
         <div id="o2oTags" style="display:flex;flex-wrap:wrap;gap:8px"></div>
@@ -2185,13 +2200,15 @@ function renderO2oDetail(){
   const x=o2oTeacher(O2O[o2oCur]);
   document.getElementById('o2oAvatar').src=x.avatar;
   document.getElementById('o2oName').textContent=x.name;
-  document.getElementById('o2oDept').textContent=x.dept;
+  document.getElementById('o2oCoverMeta').textContent=`${x.dept} · ${x.hospital} · ${x.exp}`;
   document.getElementById('o2oTags').innerHTML=(x.tags||[]).map(t=>`<span style="font-size:12px;color:#E8352F;background:#FFF1F0;border:1px solid #FFD9D5;border-radius:6px;padding:4px 10px;font-weight:500">${t}</span>`).join('');
   document.getElementById('o2oIntro').textContent=x.intro+' 毕业于'+x.school+'，'+x.exp+'。';
+  const cps=x.coupons||[];
+  document.getElementById('o2oCoupons').innerHTML=cps.length?cps.map(c=>`<div style="flex:none;display:flex;align-items:center;border:1px solid #FFD0CB;border-radius:8px;overflow:hidden;background:#FFF7F6"><div style="background:linear-gradient(135deg,#FF7A45,#FF4036);color:#fff;font-size:12px;font-weight:700;padding:7px 9px">减${c.off}</div><div style="padding:6px 8px;font-size:10px;color:#8A5A00">满${c.threshold}</div></div>`).join(''):'<div style="font-size:11px;color:#999;padding:8px 0">暂无优惠券</div>';
   document.getElementById('o2oPrice').textContent=(x.unit||19.9).toFixed(1);
   renderO2oReviews();
 }
-const O2O_REVIEWS=[{u:'张同学',stars:5,txt:'李老师讲得很细，慢阻肺的诊断标准一下就理清了，还给了记忆口诀。',time:'3天前'},{u:'刘同学',stars:5,txt:'很有耐心，我基础差问了很久，老师全程没有不耐烦，讲得特别清楚。',time:'1周前'},{u:'王同学',stars:4,txt:'解释得很到位，举一反三，帮我把哮喘和慢阻肺的鉴别点串起来了。',time:'2周前'}];
+const O2O_REVIEWS=[{u:'张同学',stars:5,txt:'李老师讲得很细，慢阻肺的诊断标准一下就理清了，还给了记忆口诀。',time:'2026年12月4日'},{u:'刘同学',stars:5,txt:'很有耐心，我基础差问了很久，老师全程没有不耐烦，讲得特别清楚。',time:'2026年11月30日'},{u:'王同学',stars:4,txt:'解释得很到位，举一反三，帮我把哮喘和慢阻肺的鉴别点串起来了。',time:'2026年11月23日'}];
 function renderO2oReviews(){
   document.getElementById('o2oReviews').innerHTML=O2O_REVIEWS.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:#3B6DF0;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center">${r.u[0]}</div><span style="font-size:13px;color:#333;font-weight:600;margin-left:10px">${r.u}</span><span style="font-size:13px;color:#FF9500;margin-left:10px;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><span style="font-size:11px;color:#B0B6C0;margin-left:auto">${r.time}</span></div><div style="font-size:13px;color:#555;line-height:1.7;margin-top:10px">${r.txt}</div></div>`).join('')+'<div style="text-align:center;font-size:12px;color:#999;padding:16px 0 4px;cursor:pointer">查看全部 128 条评价 ›</div>';
 }
@@ -2356,7 +2373,7 @@ if(initPage) go(initPage);
 // 返回应用导航（重新选择医考/督学）
 function goBackNav(){
   const sc=new URLSearchParams(location.search).get('sharecode');
-  location.href='index.html?v=20261207b'+(sc?'&sharecode='+encodeURIComponent(sc):'');
+  location.href='index.html?v=20261207c'+(sc?'&sharecode='+encodeURIComponent(sc):'');
 }
 // 轻量吐司提示
 let _toastTimer=null;
