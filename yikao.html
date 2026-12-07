@@ -945,6 +945,11 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
   <div id="annPanel">
     <div class="ann-panel-head">功能 PRD<span class="ann-panel-sub">首页 · 学习 · 我的</span></div>
     <div id="annCards"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="ann-cancel" onclick="exportPrd()">导出 PRD</button>
+      <button class="ann-cancel" onclick="document.getElementById('prdImportYi').click()">导入 PRD</button>
+    </div>
+    <input type="file" id="prdImportYi" accept=".json,application/json" style="display:none" onchange="importPrd(this)">
     <div class="ann-reset" onclick="resetAnn()">恢复默认 PRD</div>
   </div>
 </div>
@@ -1166,6 +1171,28 @@ function autoSaveAnn(id){
     const h2=document.getElementById('ann-hint-'+id);
     if(h2)h2.textContent='已自动保存';
   },500);
+}
+function exportPrd(){
+  const blob=new Blob([JSON.stringify(ANNOTATIONS,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='yikao-prd-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('PRD 已导出，请妥善保存');
+}
+function importPrd(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const arr=JSON.parse(r.result);
+      if(!Array.isArray(arr)||!arr.length||!arr[0].items)throw new Error('bad');
+      ANNOTATIONS=arr;persistAnn();renderAnn();toast('PRD 已导入');
+    }catch(e){toast('导入失败：JSON 格式不正确');}
+    input.value='';
+  };
+  r.readAsText(f);
 }
 async function resetAnn(){
   if(!confirm('确定恢复所有 PRD 为默认内容？本地已保存的修改也会被覆盖。'))return;
