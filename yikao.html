@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>昭昭医考 · 高保真镜像（即时答疑 & 1对1服务）</title>
+<script>if(location.search.indexOf("flat")>-1)document.documentElement.className="flat";</script>
+<style>
+:root{--brand:#FF4036;--brand-light:#FFECEB;--bg:#F8F9FB;--card:#fff;--t1:#1A1A1A;--t2:#333;--t3:#666;--t4:#999;--t6:#8A95A9;--line:#F0F1F3;--pill:#F3F4F6;--green:#2BB673;--gold:#FF9500}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#ffffff;display:flex;align-items:center;justify-content:center;font-family:"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;overflow:hidden}
+#stage{transform-origin:center center}
+.phone{position:relative;border-radius:56px;background:#0d0d10;padding:16px 11px;box-shadow:0 0 0 2px #2e2e33,0 0 0 4px #0d0d10,inset 0 0 0 1.5px #1b1b1f,0 42px 96px rgba(0,0,0,.65),0 14px 34px rgba(0,0,0,.5)}
+.phone-notch{position:absolute;top:15px;left:50%;transform:translateX(-50%);width:112px;height:27px;border-radius:16px;background:#050507;z-index:1200;box-shadow:inset 0 0 4px rgba(0,0,0,.9)}
+.phone-btn{position:absolute;background:#1d1d22;width:4px;border-radius:2px;box-shadow:inset 0 0 2px rgba(255,255,255,.06)}
+.phone-btn.p-vol-up{right:-5px;top:158px;height:50px}
+.phone-btn.p-vol-down{right:-5px;top:220px;height:50px}
+.phone-btn.p-power{right:-5px;top:294px;height:74px}
+.screen{position:relative;width:411.4px;height:731.4px;background:var(--bg);overflow:hidden;border-radius:38px;box-shadow:none}
+.page{position:absolute;left:0;top:0;width:100%;height:665px;overflow-y:auto;overflow-x:hidden;display:none;background:var(--bg)}
+.page.show{display:block}
+.page::-webkit-scrollbar,.sub::-webkit-scrollbar{display:none}
+.sub{position:absolute;left:0;top:0;width:100%;height:731.4px;background:var(--bg);display:none;z-index:70;overflow-y:auto;overflow-x:hidden}
+.sub.show{display:block}
+.modal{position:absolute;left:0;top:0;width:100%;height:731.4px;display:none;z-index:90;overflow:hidden}
+.modal.show{display:block}
+.statusbar{position:absolute;left:0;top:0;width:100%;height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 13px 0 16px;font-size:12px;color:#1A1A1A;z-index:80;pointer-events:none}
+.tabbar{position:absolute;left:0;bottom:0;width:100%;height:66.4px;background:#fff;z-index:60;box-shadow:0 -1px 0 rgba(0,0,0,.04)}
+.tabbar .items{position:absolute;left:0;top:15px;width:100%;height:52px;display:flex}
+.nav{width:82.28px;height:52px;position:relative;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.nav .ic{position:absolute;top:-1px;left:0;width:100%;height:28px;display:flex;align-items:flex-start;justify-content:center}
+.nav .ic img{height:100%;width:auto;object-fit:contain}
+.nav .lb{position:absolute;top:26px;width:100%;text-align:center;font-size:12px;color:var(--t3)}
+.nav.on .lb{color:var(--brand)}
+.nav.center .ic{top:-25px;left:6px;width:70px;height:49px}
+.nav.center .ic img{height:100%;width:auto}
+.sec{display:flex;align-items:center;gap:7px;font-size:17.5px;font-weight:700;color:#1A1A1A}
+.sec .bar{width:3px;height:16px;border-radius:2px;background:var(--brand);flex:none}
+.navbar{position:absolute;top:24px;left:0;width:100%;height:44px;z-index:75;display:flex;align-items:center;padding:0 10px;background:#fff}
+.navbar .back{width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;color:#333}
+.navbar .ttl{position:absolute;left:60px;right:60px;text-align:center;font-size:17px;font-weight:600;color:#1A1A1A}
+.pill{height:24.8px;padding:0 14px;border-radius:12.4px;background:var(--pill);color:var(--t6);font-size:14px;display:flex;align-items:center;white-space:nowrap;cursor:pointer;transition:.15s}
+.pill.on{background:var(--brand-light);color:var(--brand);font-weight:600}
+/* 答疑记录：类型分段筛选（下划线式，主筛选） */
+.rectabs{display:flex;margin-bottom:16px;position:relative}
+.rectab{flex:1;height:42px;display:flex;align-items:center;justify-content:center;font-size:15.5px;color:var(--t6);cursor:pointer;position:relative;white-space:nowrap;transition:color .2s}
+.rectab.on{color:var(--t1);font-weight:700}
+.rectab.on::after{content:'';position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:24px;height:3px;border-radius:2px;background:var(--brand);transition:width .22s}
+/* 答疑记录：状态小按钮（彩色 tonal，随类型动态） */
+.recchips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 4px;margin-bottom:16px;scrollbar-width:none}
+.recchips::-webkit-scrollbar{display:none}
+.recchip{flex:none;height:30px;padding:0 14px;border-radius:15px;border:none;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,transform .12s;background:#F3F4F6;color:#8A95A9}
+.recchip:active{transform:scale(.95)}
+.recchip .sd{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;transition:background .18s}
+.recchip.on{background:var(--brand);color:#fff;font-weight:600}
+.recchip[data-state="1"]{background:#FFF3E6;color:#FF9500}
+.recchip[data-state="1"].on{background:#FF9500;color:#fff}
+.recchip[data-state="2"]{background:#FFECEB;color:#FF4036}
+.recchip[data-state="2"].on{background:#FF4036;color:#fff}
+.recchip[data-state="3"]{background:#E8F8F0;color:#2BB673}
+.recchip[data-state="3"].on{background:#2BB673;color:#fff}
+.recchip[data-state="4"]{background:#F0F1F3;color:#9AA0A6}
+.recchip[data-state="4"].on{background:#9AA0A6;color:#fff}
+.btn-brand{background:var(--brand);color:#fff;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;cursor:pointer;border:none;box-shadow:0 6px 16px rgba(255,64,54,.28);transition:transform .15s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,opacity .15s ease}
+.btn-brand:active{opacity:.92;transform:scale(.97);box-shadow:0 3px 8px rgba(255,64,54,.22)}
+.cell{display:flex;align-items:center;height:46px;padding:0 16px;background:#fff;cursor:pointer;transition:background .15s ease}
+.cell:active{background:#F5F6F8}
+.cell .ic{width:22px;height:22px;margin-right:10px;flex:none;display:flex;align-items:center;justify-content:center}
+.cell .ic img,.cell .ic svg{max-width:20px;max-height:20px;object-fit:contain}
+.cell .tx{font-size:14px;color:var(--t2);flex:1}
+.cell .arr{width:6px;height:10px;opacity:.45;margin-left:6px}
+.divider{border-bottom:1px solid var(--line);margin-left:48px}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:700;flex:none}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+/* 视频通话连接中 Loading */
+@keyframes callPulse{0%{transform:scale(1);opacity:.65}100%{transform:scale(1.5);opacity:0}}
+.call-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,255,255,.32);animation:callPulse 1.5s ease-out infinite}
+@keyframes callBlink{0%,100%{opacity:.15}50%{opacity:1}}
+.call-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:callBlink 1s ease-in-out infinite}
+/* 我的页 */
+.mine-top{height:282px;position:relative;overflow:hidden}
+.mine-top .bgtop{position:absolute;left:0;top:0;width:100%;height:282px;object-fit:cover}
+.mine-top .topbar{position:absolute;top:37px;right:0;display:flex;align-items:center;height:23px;padding-right:16px;gap:16px;z-index:2}
+.mine-top .topbar img,.mine-top .topbar svg{height:21px;width:auto}
+.mine-user{position:absolute;top:88px;left:28px;right:0;display:flex;align-items:center;z-index:2}
+.mine-user .face{width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mine-user .face img,.mine-user .face svg{width:48px;height:48px}
+/* 八宫格 */
+.grid8{flex:1;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#333;cursor:pointer;color:#555}
+.grid8 .g{width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.grid8 .g img,.grid8 .g svg{max-width:26px;max-height:26px;object-fit:contain}
+/* 学习页课程卡片 */
+.course{margin:0 16px 12px;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer}
+.course .thumb{height:118px;background:linear-gradient(135deg,#FF6A5E,#FF4036);position:relative;display:flex;align-items:center;justify-content:center}
+.course .thumb .doc{color:#fff;opacity:.9}
+.course .thumb .tag{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.28);color:#fff;font-size:11px;padding:2px 8px;border-radius:4px}
+.course .thumb .dur{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.4);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px}
+.course .body{padding:12px}
+.course .tt{font-size:15px;color:#1A1A1A;font-weight:600}
+.course .meta{font-size:11px;color:#B0B6C0;margin-top:6px;display:flex;align-items:center;gap:8px}
+.course .foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between}
+.course .bar{width:150px;height:4px;background:#F0F1F3;border-radius:2px;overflow:hidden}
+.course .bar i{display:block;height:100%;background:var(--brand)}
+.course .bt{font-size:12px;color:var(--brand);border:1px solid var(--brand);border-radius:13px;padding:4px 12px}
+/* 语音消息声波 */
+@keyframes vwave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.vwave{display:inline-flex;align-items:center;gap:2px;height:16px}
+.vwave i{width:3px;border-radius:2px;background:#9AA0A6;transform-origin:center;display:block}
+.vwave i:nth-child(1){height:8px}
+.vwave i:nth-child(2){height:14px}
+.vwave i:nth-child(3){height:10px}
+.vwave.play i{animation:vwave .8s ease-in-out infinite}
+.vwave.play i:nth-child(2){animation-delay:.18s}
+.vwave.play i:nth-child(3){animation-delay:.36s}
+/* 问AI按钮闪动 */
+@keyframes askAIFlash{0%,100%{box-shadow:0 2px 10px rgba(59,109,240,.5);transform:scale(1)}50%{box-shadow:0 3px 22px rgba(59,109,240,.95);transform:scale(1.06)}}
+.ask-ai-btn{animation:askAIFlash 1.4s ease-in-out infinite}
+/* ===== 批注系统（右侧 PRD 批注面板） ===== */
+#annPanel{position:absolute;left:100%;top:0;margin-left:26px;width:300px;z-index:150;max-height:731.4px;overflow-y:auto;padding-right:4px}
+.ann-panel-head{font-size:14px;font-weight:700;color:#1A1A1A;margin-bottom:12px;display:flex;align-items:center;gap:6px;position:sticky;top:0;background:#fff;z-index:2;padding:4px 0}
+.ann-panel-head::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--brand);flex:none}
+.ann-panel-sub{font-size:11px;color:#B0B6C0;font-weight:400;margin-left:auto}
+#annCards{display:flex;flex-direction:column;gap:12px}
+.ann-card{background:#fff;border:1px solid #ECEEF1;border-radius:12px;padding:14px 14px 12px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.ann-card-head{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.ann-group{margin-bottom:6px}
+.ann-group-head{font-size:14px;font-weight:700;color:#1A1A1A;margin:14px 0 10px;display:flex;align-items:center;gap:7px}
+.ann-group-head::before{content:"";width:4px;height:15px;border-radius:2px;background:var(--brand)}
+.ann-group:first-child .ann-group-head{margin-top:0}
+.ann-group .ann-card{margin-bottom:10px}
+.ann-card-head .t{font-size:14px;font-weight:700;color:#1A1A1A;flex:1}
+.ann-edit-btn{font-size:11px;color:var(--brand);cursor:pointer;padding:3px 10px;border:1px solid #FFD9D5;border-radius:12px;background:#FFF1F0;flex:none;transition:.12s;white-space:nowrap}
+.ann-edit-btn:hover{background:var(--brand);color:#fff}
+.ann-save-hint{font-size:11px;color:#2BB673;font-weight:400;margin-left:auto}
+.ann-prd{font-size:12.5px;color:#444;line-height:1.7;word-break:break-word}
+.ann-prd .label{color:var(--brand);font-weight:700}
+.ann-empty{font-size:12px;color:#B0A060;padding:10px 6px;line-height:1.6}
+.ann-ta{width:100%;min-height:200px;font-size:12.5px;color:#333;line-height:1.7;border:1px solid #E5E6E9;border-radius:8px;padding:10px;resize:vertical;font-family:inherit;box-sizing:border-box;outline:none;display:block}
+.ann-ta:focus{border-color:var(--brand)}
+.ann-actions{display:flex;gap:8px;margin-top:10px}
+.ann-save{flex:1;height:32px;background:var(--brand);color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none}
+.ann-cancel{flex:1;height:32px;background:#F5F6F8;color:#666;border-radius:8px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none}
+.ann-reset{font-size:11px;color:#B0B6C0;cursor:pointer;text-align:center;margin-top:16px;padding:6px;user-select:none}
+.ann-reset:hover{color:var(--brand)}
+/* 返回应用导航 */
+.back-nav{position:fixed;top:16px;left:16px;z-index:9999;display:inline-flex;align-items:center;gap:5px;background:rgba(17,17,20,.85);color:#fff;font-size:13px;font-weight:600;padding:9px 16px;border-radius:20px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);user-select:none;transition:.15s}
+.back-nav:hover{background:#000;transform:translateY(-1px)}
+
+/* ===== 模拟来电（教师发起视频） ===== */
+#incomingCall{position:absolute;inset:0;z-index:300;display:none;flex-direction:column;padding:54px 24px 28px;background:radial-gradient(120% 80% at 50% 0%,#2B3550 0%,#0E1116 62%,#080A0F 100%);color:#fff}
+#incomingCall.show{display:flex;animation:icIn .22s ease}
+@keyframes icIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+.ic-top{text-align:center;font-size:12px;color:rgba(255,255,255,.55);letter-spacing:.08em}
+.ic-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:-20px}
+.ic-avatar-wrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+.ic-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(120,200,255,.45);animation:ringOut 2.4s ease-out infinite}
+.ic-ring.d2{animation-delay:.8s}
+.ic-ring.d3{animation-delay:1.6s}
+@keyframes ringOut{0%{transform:scale(.72);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+.ic-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;box-shadow:0 12px 36px rgba(0,0,0,.5);position:relative;z-index:1}
+.ic-name{font-size:22px;font-weight:700;margin-top:18px}
+.ic-sub{font-size:12px;color:rgba(255,255,255,.55);margin-top:6px}
+.ic-action{font-size:13px;color:rgba(255,255,255,.72);margin-top:14px}
+.ic-q{margin-top:20px;max-width:290px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.82)}
+.ic-wait{display:flex;align-items:center;gap:6px;margin-top:16px;font-size:11.5px;color:rgba(255,255,255,.5)}
+.ic-dot{width:6px;height:6px;border-radius:50%;background:#FFB020;animation:blink 1.2s infinite}
+.ic-btns{display:flex;justify-content:center;gap:56px;padding-bottom:10px}
+.ic-col{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.75)}
+.ic-btn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s ease}
+.ic-btn:active{transform:scale(.93)}
+.ic-btn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic-btn.reject{background:#F0453C;box-shadow:0 10px 26px rgba(240,69,60,.4)}
+.ic-btn.accept{background:#2BB673;box-shadow:0 10px 26px rgba(43,182,115,.45);animation:acceptPulse 1.6s infinite}
+@keyframes acceptPulse{0%,100%{box-shadow:0 10px 26px rgba(43,182,115,.45)}50%{box-shadow:0 10px 34px rgba(43,182,115,.75)}}
+.ic-hint{text-align:center;font-size:10.5px;color:rgba(255,255,255,.32);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="back-nav" onclick="goBackNav()">← 返回应用选择</div>
+<div id="stage"><div class="phone"><div class="phone-notch"></div><div class="phone-btn p-vol-up"></div><div class="phone-btn p-vol-down"></div><div class="phone-btn p-power"></div><div class="screen">
+  <div class="statusbar"><div style="font-weight:600" id="clock">17:40</div>
+    <div style="display:flex;align-items:center;gap:5px">
+      <svg width="13" height="11" viewBox="0 0 24 20" fill="#1A1A1A"><path d="M12 3.5c3.6 0 6.9 1.4 9.3 3.7l1.5-1.6C19.8 2.7 16.1 1 12 1S4.2 2.7 1.2 5.6l1.5 1.6C5.1 4.9 8.4 3.5 12 3.5z"/><path d="M12 8.6c2.4 0 4.6.9 6.2 2.5l1.5-1.6C17.6 7.4 14.9 6.3 12 6.3s-5.6 1.1-7.7 3.2l1.5 1.6C7.4 9.5 9.6 8.6 12 8.6z"/><path d="M12 13.7c1.2 0 2.3.5 3.1 1.3l-3.1 3.3-3.1-3.3c.8-.8 1.9-1.3 3.1-1.3z"/></svg>
+      <svg width="15" height="11" viewBox="0 0 28 20"><rect x="0" y="0" width="24" height="20" rx="3.5" fill="none" stroke="#1A1A1A" stroke-width="2"/><rect x="3" y="3" width="15" height="14" rx="2" fill="#1A1A1A"/><rect x="25.5" y="6.5" width="2.5" height="7" rx="1.2" fill="#1A1A1A"/></svg>
+    </div>
+  </div>
+
+  <!-- ========== 首页 ========== -->
+  <div class="page show" id="pg-home">
+    <div style="position:relative;height:1080px">
+      <div style="position:absolute;left:18px;top:22px;height:25px;display:flex;align-items:center;gap:5px;z-index:20"><span style="font-size:21px;font-weight:700;color:#1A1A1A">临床执业医师</span><span style="width:0;height:0;border-left:4.6px solid transparent;border-right:4.6px solid transparent;border-top:5.4px solid #1A1A1A;margin-top:1px"></span></div>
+      <div style="position:absolute;left:16.8px;top:63.6px;width:377.8px;height:110.5px;border-radius:8px;overflow:hidden"><img src="assets/banner.png" style="width:100%;height:100%"></div>
+      <div style="position:absolute;left:0;top:189px;width:411.4px;height:74px;background:#fff;border-radius:10px">
+        <div style="position:absolute;left:16.9px;top:0;width:377.5px;height:100%;display:flex">
+          <div onclick="go('tiku')" style="width:75.5px;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:10px;cursor:pointer"><img src="assets/ico-vip.png" style="height:23.6px"><span style="margin-top:5px;font-size:13.5px;color:#333">题库会员</span></div>
+          <div onclick="go('tiku')" style="width:75.5px;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:10px;cursor:pointer"><img src="assets/ico-yati.png" style="height:23.6px"><span style="margin-top:5px;font-size:13.5px;color:#333">押题试卷</span></div>
+          <div onclick="go('ask-records')" style="width:75.5px;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:10px;cursor:pointer;position:relative"><img src="assets/ico-cuoti.png" style="height:22.5px"><span style="margin-top:5px;font-size:13.5px;color:#333">错题再练</span><span style="position:absolute;left:50%;transform:translateX(-50%);top:58.5px;width:27.4px;height:2.8px;border-radius:1.4px;background:linear-gradient(to right,#FF4036 0 58%,#DCDEE3 58% 100%)"></span></div>
+          <div onclick="go('tiku')" style="width:75.5px;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:10px;cursor:pointer"><img src="assets/ico-gufen.png" style="height:23.6px"><span style="margin-top:5px;font-size:13.5px;color:#333">考后估分</span></div>
+          <div onclick="go('zhixue')" style="width:75.5px;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:10px;cursor:pointer"><img src="assets/ico-pad.png" style="height:19.8px;margin-bottom:2px"><span style="margin-top:5px;font-size:13.5px;color:#333">智学平板</span></div>
+        </div>
+      </div>
+      <div class="sec" style="position:absolute;left:16.8px;top:265px"><div class="bar"></div>专属福利</div>
+      <img src="assets/welfare-strip.png" style="position:absolute;left:0;top:297.5px;width:411.4px;height:67px">
+      <div class="sec" style="position:absolute;left:16.8px;top:380px"><div class="bar"></div>直播</div>
+      <div style="position:absolute;right:16.8px;top:384px;display:flex;align-items:center;gap:2px;font-size:13.5px;color:#999">更多 ›</div>
+      <img src="assets/live-card.png" style="position:absolute;left:0;top:414px;width:411.4px;height:99px">
+      <div class="sec" style="position:absolute;left:16.8px;top:536px"><div class="bar"></div>精选商品</div>
+      <div id="shopTabs" style="position:absolute;left:16.8px;top:570px;height:25px;display:flex;gap:9px">
+        <div class="pill on" data-tab="0" onclick="setShopTab(this)">智学提效</div>
+        <div class="pill" data-tab="1" onclick="setShopTab(this)">1对1服务</div>
+        <div class="pill" data-tab="2" onclick="setShopTab(this)">网络班次</div>
+        <div class="pill" data-tab="3" onclick="setShopTab(this)">二试冲刺</div>
+        <div class="pill" data-tab="4" onclick="setShopTab(this)">高端面授</div>
+      </div>
+      <div id="shopContent" style="position:absolute;left:0;top:601px;width:411.4px"></div>
+    </div>
+  </div>
+
+  <!-- ========== 题库 ========== -->
+  <div class="page" id="pg-tiku"><img src="assets/page-tiku.png" style="width:411.4px;height:auto;display:block"></div>
+
+  <!-- ========== 昭昭智学 ========== -->
+  <div class="page" id="pg-zhixue">
+    <div style="height:220px;background:linear-gradient(160deg,#3B6DF0,#5B8CFF);color:#fff;padding:60px 20px 0;position:relative;overflow:hidden">
+      <div style="font-size:22px;font-weight:700">昭昭智学</div>
+      <div style="font-size:13px;opacity:.85;margin-top:8px">AI 智能学习平板 · 学习计划</div>
+      <img src="assets/ico-pad.png" style="position:absolute;right:20px;top:50px;width:60px;opacity:.9">
+    </div>
+    <div style="margin:16px"><div style="background:#fff;border-radius:10px;padding:16px">
+      <div style="font-size:15px;font-weight:600;color:#1A1A1A">今日学习计划</div>
+      <div style="margin-top:12px;font-size:13px;color:#666;line-height:1.7">· 呼吸系统精讲（2 课时）<br>· 循环系统习题 50 题<br>· 错题回顾 12 题</div>
+      <div style="margin-top:14px;height:6px;background:#F0F1F3;border-radius:3px"><div style="width:46%;height:6px;background:var(--brand);border-radius:3px"></div></div>
+      <div style="margin-top:6px;font-size:12px;color:#999">今日已完成 46%</div>
+    </div></div>
+  </div>
+
+  <!-- ========== 学习 ========== -->
+  <div class="page" id="pg-study">
+    <div style="padding:44px 0 0">
+      <div style="display:flex;align-items:center;padding:0 16px 12px">
+        <span style="font-size:20px;font-weight:700;color:#1A1A1A">学习</span>
+        <div onclick="demoIncomingCall()" style="margin-left:auto;display:flex;align-items:center;gap:4px;background:#FFF1F0;border:1px solid #FFD9D5;border-radius:15px;padding:6px 12px;color:#FF4036;font-size:12px;font-weight:600;cursor:pointer">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>模拟来电
+        </div>
+        <div style="margin-left:8px;display:flex;align-items:center;background:#F5F6F8;border-radius:15px;padding:6px 14px;color:#666;font-size:12px;font-weight:600">工具集</div>
+      </div>
+      <div id="studyList"></div>
+    </div>
+  </div>
+
+  <!-- ========== 我的 ========== -->
+  <div class="page" id="pg-mine">
+    <div style="position:relative;padding-bottom:16px">
+      <!-- 顶部背景 -->
+      <img src="assets/n_bg_my_top.png" style="position:absolute;left:0;top:0;width:100%;height:282px">
+      <!-- 顶部右侧图标 -->
+      <div style="position:absolute;top:37px;right:0;display:flex;align-items:center;height:23px;padding-right:16px;gap:16px;z-index:2"><img src="assets/n_icon_qrcode.png" style="height:21px"><img src="assets/n_icon_msg.png" style="height:21px"><img src="assets/n_icon_setting.png" style="height:21px"></div>
+      <!-- 内容（文档流） -->
+      <div style="position:relative">
+        <!-- 头像 + 昵称 -->
+        <div style="display:flex;align-items:center;padding:88px 16px 0 28px">
+          <div style="width:60px;height:60px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden"><img src="assets/n_icon_my_profile.png" style="width:48px;height:48px"></div>
+          <div style="flex:1;margin-left:12px"><div style="font-size:16px;color:#333;font-weight:600">点击登录 / 注册</div><div style="font-size:12px;color:#666;margin-top:6px">登录后可同步学习进度</div></div>
+          <span style="color:#C0C4CC;font-size:18px">›</span>
+        </div>
+        <!-- 积分条 -->
+        <div style="margin:0 16px;height:44px;border-radius:22px;display:flex;align-items:center;padding:0 16px 0 18px;background:linear-gradient(90deg,#FFF3D8 0%,#FADCA0 20%,#FCDFA4 50%,#FBD382 80%,#FFF3D8 100%)">
+          <img src="assets/ic_mine_my_integral_flag.png" style="height:26px"><span style="font-size:18px;font-weight:700;color:#7F3806;margin-left:4px;font-family:Arial">1280</span><span style="font-size:12px;color:#7F3806;margin-left:8px">积分</span>
+          <div style="margin-left:auto;width:64px;height:19px;border-radius:9px;background:linear-gradient(90deg,#D78F00,#C08000);color:#FFF3D0;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer">积分商城</div>
+        </div>
+        <!-- 八宫格 -->
+        <div style="margin:-7px 16px 0;background:#fff;border-radius:6px;padding:16px 10px 12px">
+          <div style="display:flex">
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_download.png"></span>下载</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_exam_error.png"></span>我的错题</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_coll.png"></span>收藏</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_notes.png"></span>笔记</div>
+          </div>
+          <div style="display:flex;margin-top:12px">
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_study.png"></span>我的课程</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_video.png"></span>看课记录</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_comment.png"></span>我的评论</div>
+            <div class="grid8"><span class="g"><img src="assets/n_icon_my_order.png"></span>我的订单</div>
+          </div>
+        </div>
+      </div>
+      <!-- 学习服务（新功能入口） -->
+      <div style="margin:12px 16px 0;background:#fff;border-radius:6px;overflow:hidden">
+        <div onclick="goO2oService('teacher')" style="display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;position:relative"><span style="color:#FF4036;width:22px;height:22px;flex:none" data-icon="o2o"></span><div><div style="font-size:14px;color:#1A1A1A;font-weight:600">1对1服务</div><div style="font-size:11px;color:#999;margin-top:2px">预约答疑·服务记录</div></div><span style="position:absolute;top:16px;right:40px;background:var(--brand);color:#fff;font-size:9px;padding:1px 5px;border-radius:6px">新</span><span style="position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#C0C4CC;font-size:18px">›</span></div>
+      </div>
+      <!-- 底部功能列表 -->
+      <div style="margin:12px 16px 0;background:#fff;border-radius:6px;overflow:hidden">
+        <div class="cell" onclick="go('o2o-detail')"><span class="ic"><img src="assets/ic_mine_coupon.png"></span><span class="tx">我的优惠券</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_mine_my_draw_shop.png"></span><span class="tx">昭昭慧记</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_mine_my_draw_shop.png"></span><span class="tx">我的商城</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_mine_redemption.png"></span><span class="tx">我的兑换码</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/n_icon_my_agreement.png"></span><span class="tx">我的协议</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell" onclick="go('ask-records')"><span class="ic"><img src="assets/ic_mine_restudy.png"></span><span class="tx">错题再练</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_mine_myworks.png"></span><span class="tx">我的作品</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/n_icon_my_address.png"></span><span class="tx">我的收货地址</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/n_icon_common_problem.png"></span><span class="tx">帮助中心</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_mine_error_correction.png"></span><span class="tx">我的纠错</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/n_icon_my_feed_back.png"></span><span class="tx">意见反馈</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/n_icon_my_follow_our.png"></span><span class="tx">关注我们</span><img class="arr" src="assets/n_icon_right_arr.png"></div><div class="divider"></div>
+        <div class="cell"><span class="ic"><img src="assets/ic_staff_info_look.png"></span><span class="tx">信息公示</span><img class="arr" src="assets/n_icon_right_arr.png"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 录播课详情页 ========== -->
+  <div class="sub" id="sub-video" style="background:#F8F9FB">
+    <!-- 视频播放器 -->
+    <div style="height:243px;background:#111;position:relative">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px"></div></div>
+      <!-- 顶部工具栏 -->
+      <div style="position:absolute;top:24px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 5px;color:#fff">
+        <div style="width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer" onclick="subBack()">‹</div>
+        <div style="display:flex;gap:13px;font-size:12px;opacity:.95">
+          <span style="cursor:pointer">评论</span><span style="cursor:pointer">笔记</span><span style="cursor:pointer;color:#FFD6D2;font-weight:600" onclick="openAskNote()">答疑</span><span style="cursor:pointer">截图</span><span style="cursor:pointer">分享</span><span style="cursor:pointer">收藏</span><span style="cursor:pointer">下载</span>
+        </div>
+      </div>
+      <!-- 底部控制条 -->
+      <div style="position:absolute;bottom:0;left:0;right:0;height:61px;background:rgba(0,0,0,.4);display:flex;align-items:center;padding:0 8px;color:#fff;gap:8px">
+        <div style="width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer"><div style="width:0;height:0;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent"></div></div>
+        <span style="font-size:11px">00:09</span>
+        <div style="flex:1;height:3px;background:rgba(255,255,255,.3);border-radius:2px"><div style="width:8%;height:3px;background:var(--brand);border-radius:2px"></div></div>
+        <span style="font-size:11px">01:59:04</span>
+        <span style="font-size:11px;cursor:pointer">1.0x</span>
+        <span style="font-size:13px;cursor:pointer">⛶</span>
+      </div>
+    </div>
+    <!-- 课程标题 -->
+    <div style="background:#fff;padding:14px 16px 12px">
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">2027临床全程班（6本书）</div>
+    </div>
+    <!-- 答疑入口（醒目） -->
+    <div style="margin:12px 16px 0;padding:12px 16px;background:linear-gradient(90deg,#FFF3F2,#FFF8F8);border:1px solid #FFD9D5;border-radius:10px;display:flex;align-items:center;cursor:pointer" onclick="openAskNote()">
+      <div style="width:34px;height:34px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;flex:none">💬</div>
+      <div style="flex:1;margin-left:12px"><div style="font-size:14px;color:#1A1A1A;font-weight:600">学习中遇到问题？</div><div style="font-size:12px;color:#999;margin-top:3px">记录问题，随时向老师发起视频答疑</div></div>
+      <span style="color:var(--brand);font-size:13px;font-weight:600">去答疑 ›</span>
+    </div>
+    <!-- 课程包 -->
+    <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:12px 0">
+      <div style="font-size:13px;color:#666;padding:0 16px 8px">课程包</div>
+      <div style="display:flex;gap:8px;padding:0 16px;overflow-x:auto">
+        <div style="flex:none;width:130px;border:1px solid var(--brand);border-radius:8px;padding:8px 10px;background:var(--brand-light)"><div style="font-size:12px;color:#1A1A1A;font-weight:600">1. 上岸预习课（附赠）</div><div style="font-size:11px;color:#999;margin-top:4px">课时 122/100</div></div>
+        <div style="flex:none;width:130px;border:1px solid #EEE;border-radius:8px;padding:8px 10px"><div style="font-size:12px;color:#1A1A1A;font-weight:600">2. 上岸预习课</div><div style="font-size:11px;color:#999;margin-top:4px">课时 15/100</div></div>
+      </div>
+    </div>
+    <!-- 章节列表 -->
+    <div style="margin:12px 16px 24px;background:#fff;border-radius:10px;overflow:hidden">
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--brand);border:1px solid var(--brand);border-radius:4px;padding:1px 4px">免费</span><span style="font-size:14px;color:#1A1A1A;font-weight:600">00.导学</span></div><span style="font-size:12px;color:#999">›</span></div><div style="font-size:12px;color:#999;margin-top:6px;padding-left:2px">时长：47:37 ｜ <span style="color:var(--brand)">开始学习</span></div></div>
+      <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--brand);border:1px solid var(--brand);border-radius:4px;padding:1px 4px">免费</span><span style="font-size:14px;color:#1A1A1A;font-weight:600">1-1.胃食管反流病</span></div><span style="font-size:12px;color:#999">›</span></div><div style="font-size:12px;color:#999;margin-top:6px;padding-left:2px">时长：01:46:13 ｜ <span style="color:var(--brand)">开始学习</span></div></div>
+      <div style="padding:12px 16px"><div style="display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--brand);border:1px solid var(--brand);border-radius:4px;padding:1px 4px">免费</span><span style="font-size:14px;color:#1A1A1A;font-weight:600">1-2.慢性胃炎</span></div><span style="font-size:12px;color:#999">›</span></div><div style="font-size:12px;color:#999;margin-top:6px;padding-left:2px">时长：01:12:30 ｜ <span style="color:var(--brand)">开始学习</span></div></div>
+    </div>
+  </div>
+
+  <!-- ========== 记问题弹窗 ========== -->
+  <div class="modal" id="sub-ask-note" style="background:rgba(0,0,0,.45)">
+    <div style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:20px 20px 28px">
+      <div style="width:36px;height:4px;background:#E5E6E9;border-radius:2px;margin:0 auto 16px"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:16px;font-weight:600;color:#1A1A1A">记录你的问题</div>
+        <div class="ask-ai-btn" style="height:32px;padding:0 16px;background:linear-gradient(135deg,#3B6DF0,#5B8CFF);color:#fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;cursor:pointer" onclick="askAI()">立即解答</div>
+      </div>
+      <div style="font-size:12px;color:#999;margin-top:6px">当前资源：慢性阻塞性肺疾病（COPD）</div>
+      <textarea id="qText" placeholder="输入你想问老师的问题…" style="width:100%;height:84px;margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;font-family:inherit;resize:none;color:#333;outline:none"></textarea>
+      <div style="font-size:13px;color:#333;margin-top:16px;font-weight:600">💡 推荐问题</div>
+      <div id="qSuggest" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+      <div class="btn-brand" style="height:46px;margin-top:20px" onclick="goAskTeachers()">问老师</div>
+      <div style="text-align:center;font-size:13px;color:#999;margin-top:14px;cursor:pointer" onclick="closeAskNote()">暂不咨询</div>
+    </div>
+  </div>
+
+  <!-- ========== AI 答疑对话页 ========== -->
+  <div class="sub" id="sub-ask-ai" style="overflow:hidden">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">答疑</div></div>
+    <div style="position:absolute;top:68px;left:0;width:100%;height:42px;background:#fff;display:flex;align-items:center;padding:0 16px;gap:8px;border-bottom:1px solid var(--line);z-index:2">
+      <span style="width:8px;height:8px;border-radius:50%;background:#2BB673;flex:none"></span>
+      <span style="font-size:12px;color:#666">智能答疑 · 24 小时在线，随时为你解答</span>
+    </div>
+    <div id="aiChatMsgs" style="position:absolute;top:110px;bottom:64px;left:0;width:100%;overflow-y:auto;padding:12px 16px 16px"></div>
+    <div style="position:absolute;bottom:0;left:0;width:100%;height:64px;background:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;border-top:1px solid var(--line)">
+      <input id="aiChatInput" placeholder="继续提问…" onkeydown="if(event.key==='Enter')sendAIMsg()" style="flex:1;height:40px;border:none;background:#F5F6F8;border-radius:20px;padding:0 16px;font-size:14px;outline:none;color:#333">
+      <div onclick="sendAIMsg()" style="flex:none;height:40px;padding:0 20px;background:linear-gradient(135deg,#3B6DF0,#5B8CFF);color:#fff;border-radius:20px;font-size:14px;font-weight:600;display:flex;align-items:center;cursor:pointer">发送</div>
+    </div>
+  </div>
+
+  <!-- ========== 即时答疑·老师列表 ========== -->
+  <div class="sub" id="sub-ask-teachers">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">在线答疑</div></div>
+    <div style="padding:80px 16px 16px">
+      <!-- 答疑服务说明卡片（广告位） -->
+      <div id="askServiceCard" style="background:linear-gradient(135deg,#FFF4F2 0%,#FFE9E6 100%);border:1px solid #FFDDD7;border-radius:14px;padding:15px 16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(255,64,54,.06)">
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="flex:none;width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#FF7A45,#FF4036);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">📌</div>
+          <span style="font-size:15px;font-weight:700;color:#1A1A1A">答疑服务说明</span>
+          <span style="margin-left:auto;font-size:11px;color:#FF4036;background:#fff;border:1px solid #FFD9D5;border-radius:10px;padding:2px 8px;font-weight:600">服务规则</span>
+        </div>
+        <div style="font-size:12px;color:#5A4A48;line-height:1.8;margin-top:10px">· 可随时对空闲老师发起答疑，问题优先响应<br>· 按次计费，每次答疑按照通话时长扣减对应次数，不限提问深度<br>· 老师「忙」时请改用预约答疑<br>· 预约答疑请按时接听，避免爽约导致信用降低而限制功能使用<br>· 预约答疑：选择老师与时间，老师将在约定时间通过视频为你答疑，请至我的-服务记录查看明细</div>
+      </div>
+      <div style="display:flex;background:#fff;border-radius:20px;padding:3px;margin-bottom:14px">
+        <div id="askTab1" class="askTab" onclick="setAskTab(1)" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;background:var(--brand);color:#fff;font-weight:600">即时答疑</div>
+        <div id="askTab2" class="askTab" onclick="setAskTab(2)" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;color:#666">预约答疑</div>
+      </div>
+      <div id="askList"></div>
+    </div>
+  </div>
+
+  <!-- ========== 预约答疑 ========== -->
+  <div class="sub" id="sub-ask-book">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">预约答疑</div></div>
+    <div style="padding:80px 16px 16px">
+      <div style="background:#fff;border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px">
+        <div class="avatar" style="width:48px;height:48px;overflow:hidden"><img id="bookTeacherAvatar" src="" style="width:100%;height:100%;object-fit:cover"></div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;color:#1A1A1A" id="bookTeacherName"></span><span style="font-size:11px;color:#999" id="bookTeacherDept"></span></div>
+          <div style="font-size:12px;color:#999;margin-top:5px" id="bookTeacherSchool"></div>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px">
+        <div style="font-size:13px;color:#666">选择日期</div>
+        <div id="bookDays" style="margin-top:12px"></div>
+        <div style="font-size:13px;color:#666;margin-top:20px">选择时段</div>
+        <div id="bookSlots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px"></div>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px">
+        <div style="font-size:13px;color:#666">答疑问题 <span style="font-size:11px;color:#B0B6C0">（选填，方便老师提前了解你的问题）</span></div>
+        <div style="font-size:11px;color:#8A5A00;margin-top:8px">💡 以下问题由 AI 智能推荐，可点选快速填写：</div>
+        <div id="bookQSuggest" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+        <textarea id="bookQText" placeholder="也可以输入你想问老师的问题…" style="width:100%;height:72px;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;font-family:inherit;resize:none;color:#333;outline:none"></textarea>
+      </div>
+      <div class="btn-brand" style="height:46px;margin-top:20px" onclick="bookOk()">确认预约</div>
+    </div>
+  </div>
+
+  <!-- ========== 视频通话 ========== -->
+  <div class="sub" id="sub-call" style="background:#0E1116">
+    <!-- 连接中 Loading -->
+    <div id="callLoading" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#0E1116;z-index:60;display:none">
+      <div style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:70px">
+        <div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center">
+          <div class="call-ring"></div>
+          <img id="callLoadingAvatar" src="assets/teachers/teacher-li.png" style="width:86px;height:86px;border-radius:50%;object-fit:cover;position:relative">
+        </div>
+        <div id="callLoadingName" style="font-size:18px;font-weight:600;color:#fff;margin-top:22px">李老师 · 呼吸内科</div>
+        <div style="font-size:13px;color:#8A8F9B;margin-top:12px;display:flex;align-items:center;gap:7px"><span class="call-dot"></span><span id="callLoadingStatus">正在呼叫，请稍候…</span></div>
+      </div>
+      <div style="position:absolute;bottom:52px;left:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:61">
+        <div onclick="cancelConnecting()" style="width:60px;height:60px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-size:24px;color:#fff">📞</span></div>
+        <div style="font-size:12px;color:#fff">取消</div>
+      </div>
+    </div>
+
+    <!-- 顶部信息 -->
+    <div style="position:absolute;top:30px;left:0;right:0;padding:0 16px;display:flex;align-items:center;z-index:6">
+      <div style="color:#fff">
+        <div style="font-size:16px;font-weight:600" id="callName">李老师 · 呼吸内科</div>
+        <div style="font-size:12px;opacity:.7;margin-top:3px"><span id="callTimer">00:00</span><span style="margin:0 6px">·</span>视频答疑中<span style="margin:0 6px">·</span><span id="callRemain" style="color:#FFD6D2">剩余 3 次</span></div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;color:#fff;font-size:11px"><span style="width:6px;height:6px;border-radius:50%;background:#2BB673"></span>网络良好</div>
+    </div>
+
+    <!-- 问题悬浮卡 -->
+    <div style="position:absolute;top:92px;left:16px;right:16px;z-index:6">
+      <div style="background:rgba(26,29,38,.94);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden">
+        <div onclick="toggleCallQ()" style="display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer">
+          <span style="flex:none;width:20px;height:20px;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700">问</span>
+          <span style="flex:1;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="callQTitle">慢阻肺的病因是什么？</span>
+          <span style="flex:none;color:#9AA0AE;font-size:12px" id="callQArrow">▾</span>
+        </div>
+        <div id="callQBody" style="display:none;padding:0 14px 13px">
+          <div style="font-size:13px;color:#D2D6E0;line-height:1.65" id="callQFull">慢阻肺的病因是什么？</div>
+          <div style="margin-top:8px;font-size:11px;color:#5C6270">讲解中可随时补充问题，老师会同步解答</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主画面 -->
+    <div style="position:absolute;left:0;top:0;width:100%;height:100%">
+      <!-- 老师视频 -->
+      <div id="callVideo" style="position:absolute;left:0;top:0;width:100%;height:100%;background:linear-gradient(160deg,#2B3550,#171C28)">
+        <img id="callAvatar" src="assets/teachers/teacher-li.png" style="width:100%;height:100%;object-fit:cover;opacity:.94">
+        <div style="position:absolute;left:14px;bottom:150px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;padding:4px 10px;border-radius:12px" id="callVideoLabel">李老师</div>
+      </div>
+      <!-- 共享课件 -->
+      <div id="callShare" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#0B0E14;display:none;padding:86px 20px 156px;z-index:2">
+        <div style="background:#fff;border-radius:14px;padding:20px;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.4)">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;color:var(--brand);font-weight:600">老师正在共享课件</span><span style="font-size:11px;color:#999">第 3 / 12 页</span></div>
+          <div style="font-size:17px;font-weight:700;color:#1A1A1A;margin-top:10px">慢性阻塞性肺疾病（COPD）诊疗要点</div>
+          <div style="margin-top:14px;flex:1;display:flex;flex-direction:column;gap:10px">
+            <div style="background:#FFF6F5;border-left:3px solid #FF4036;border-radius:8px;padding:11px 13px;font-size:13px;color:#333;line-height:1.5"><b>病因</b>　吸烟是首要危险因素，其次为空气污染、职业性粉尘与化学物质、感染等。</div>
+            <div style="background:#F3F6FF;border-left:3px solid #3B6DF0;border-radius:8px;padding:11px 13px;font-size:13px;color:#333;line-height:1.5"><b>诊断依据</b>　吸入支气管扩张剂后 FEV1/FVC &lt; 0.70，可明确存在持续性气流受限。</div>
+            <div style="background:#F2FBF6;border-left:3px solid #2BB673;border-radius:8px;padding:11px 13px;font-size:13px;color:#333;line-height:1.5"><b>治疗原则</b>　戒烟 + 支气管扩张剂为基础，重者联合吸入糖皮质激素，必要时长期家庭氧疗。</div>
+          </div>
+        </div>
+      </div>
+      <!-- 共享时的老师小窗 -->
+      <div id="callMiniTeacher" style="position:absolute;right:14px;top:150px;width:92px;height:140px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.3);display:none;z-index:3;background:#2B3550"><img id="callMiniTeacherImg" src="assets/teachers/teacher-li.png" style="width:100%;height:100%;object-fit:cover"><div style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px" id="callMiniLabel">李老师</div></div>
+      <!-- 自己小窗 -->
+      <div style="position:absolute;right:14px;top:296px;width:92px;height:140px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.25);background:linear-gradient(160deg,#5A4A38,#3A2F26);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;z-index:3"><div style="position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px">我</div></div>
+    </div>
+
+    <!-- 会话消息面板 -->
+    <div id="callMsg" style="position:absolute;left:0;right:0;bottom:118px;z-index:7;display:none">
+      <div style="margin:0 16px;background:rgba(22,25,32,.97);border-radius:14px;border:1px solid rgba(255,255,255,.1);overflow:hidden">
+        <div style="padding:12px 14px;font-size:13px;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)">会话消息</div>
+        <div style="padding:14px;max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;gap:8px"><img id="callMsgTeacherAvatar" src="assets/teachers/teacher-li.png" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none"><div style="background:rgba(255,255,255,.1);border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:13px;color:#fff;max-width:72%;line-height:1.5">我先看下你刚才发的检查报告，稍等</div></div>
+          <div style="display:flex;justify-content:flex-end"><div style="background:var(--brand);border-radius:12px 4px 12px 12px;padding:9px 12px;font-size:13px;color:#fff;max-width:72%;line-height:1.5">好的老师，主要是这里不太明白</div></div>
+        </div>
+        <div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);align-items:center">
+          <div style="flex:1;background:rgba(255,255,255,.08);border-radius:16px;padding:8px 14px;font-size:13px;color:#8A8F9B">输入消息…</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer">↑</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div style="position:absolute;left:0;bottom:34px;width:100%;z-index:6;display:flex;justify-content:center;align-items:center;gap:14px">
+      <div onclick="toggleMute()" id="ctlMute" style="width:50px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer"><div style="font-size:20px">🎙️</div><div style="font-size:10px">静音</div></div>
+      <div onclick="toggleCam()" id="ctlCam" style="width:50px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer"><div style="font-size:20px">📷</div><div style="font-size:10px">摄像头</div></div>
+      <div onclick="toggleShare()" id="ctlShare" style="width:50px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer"><div style="font-size:20px">🖥️</div><div style="font-size:10px">课件</div></div>
+      <div onclick="toggleCallMsg()" id="ctlMsg" style="width:50px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer"><div style="font-size:20px">💬</div><div style="font-size:10px">消息</div></div>
+      <div onclick="toggleSpeaker()" id="ctlSpeaker" style="width:50px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer"><div style="font-size:20px">🔊</div><div style="font-size:10px">免提</div></div>
+      <div onclick="endCall()" style="width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer">📞</div>
+    </div>
+  </div>
+
+  <!-- ========== 评分 ========== -->
+  <div class="sub" id="sub-rate">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">服务评价</div></div>
+    <div style="padding:90px 24px 16px;text-align:center">
+      <div class="avatar" style="width:60px;height:60px;margin:0 auto;overflow:hidden"><img id="rateAvatar" src="assets/teachers/teacher-li.png" style="width:100%;height:100%;object-fit:cover"></div>
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A;margin-top:14px">本次答疑已结束</div>
+      <div style="font-size:13px;color:#999;margin-top:6px"><span id="rateName">李老师 · 呼吸内科</span> · <span id="rateDur">12分08秒</span></div>
+      <div style="font-size:15px;color:#333;margin-top:26px">你对本次服务满意吗？</div>
+      <div id="stars" style="display:flex;justify-content:center;gap:14px;margin-top:16px;font-size:36px;cursor:pointer"></div>
+      <div style="font-size:13px;color:#999;text-align:left;margin-top:20px">推荐评价（点选快速填写）</div>
+      <div id="rateTags" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+      <textarea id="rateText" placeholder="说说你的感受（选填）…" style="width:100%;height:80px;margin-top:16px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;font-family:inherit;resize:none;outline:none;color:#333"></textarea>
+      <div class="btn-brand" style="height:46px;margin-top:20px" onclick="rateOk()">提交评价</div>
+    </div>
+  </div>
+
+  <!-- ========== 答疑记录 ========== -->
+  <div class="sub" id="sub-ask-records">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">答疑记录</div></div>
+    <div style="padding:80px 16px 16px">
+      <div class="rectabs" id="recTabs"><div class="rectab on" onclick="setRecTab(1,this)">即时答疑</div><div class="rectab" onclick="setRecTab(2,this)">预约答疑</div></div>
+      <div class="recchips" id="recStateTabs"></div>
+      <div id="recordList"></div>
+    </div>
+  </div>
+
+  <!-- ========== 1对1服务记录 ========== -->
+  <div class="sub" id="sub-o2o-records">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">1对1服务记录</div></div>
+    <div style="padding:80px 16px 16px">
+      <div class="recchips" id="o2oRecStateTabs"></div>
+      <div id="o2oRecordList"></div>
+    </div>
+  </div>
+
+  <!-- ========== 答疑详情 ========== -->
+  <div class="sub" id="sub-ask-detail">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">答疑详情</div></div>
+    <div style="padding:80px 16px 16px" id="detailBody"></div>
+  </div>
+
+  <!-- ========== 1对1商品详情 ========== -->
+  <div class="sub" id="sub-o2o-detail" style="overflow:hidden">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">服务详情</div></div>
+    <div style="position:absolute;left:0;top:68px;right:0;bottom:66px;overflow-y:auto;padding-bottom:20px">
+      <div style="height:174px;background:linear-gradient(135deg,#FFECEB,#FFF7F5);display:flex;align-items:center;flex-direction:column;padding-top:18px">
+        <div style="width:74px;height:74px;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.08)"><img id="o2oAvatar" src="assets/teachers/teacher-li.png" style="width:100%;height:100%;object-fit:cover"></div>
+        <div style="font-size:18px;font-weight:700;color:#1A1A1A;margin-top:10px" id="o2oName">李老师1对1答疑</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="font-size:11px;color:#fff;background:var(--brand);padding:2px 8px;border-radius:8px">1对1答疑</span><span style="font-size:12px;color:#666" id="o2oDept">呼吸内科</span></div>
+      </div>
+      <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:16px">
+        <div id="o2oTags" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-top:14px">老师简介</div>
+        <div style="font-size:13px;color:#555;line-height:1.7;margin-top:10px" id="o2oIntro">擅长呼吸系统疾病（慢阻肺、哮喘、肺部感染等）的诊疗与考点讲解。</div>
+      </div>
+      <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:16px">
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">服务说明</div>
+        <div style="font-size:12px;color:#666;line-height:2;margin-top:10px">
+          <div>· 通过视频进行 1对1 专属辅导（开小灶）</div>
+          <div>· 购买后可在「我的 → 1对1答疑」预约老师时间</div>
+          <div>· 已购课时按次消耗 · 剩余课时随时可查</div>
+          <div>· 需提前预约老师时间，按约定时间上课</div>
+        </div>
+      </div>
+      <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:14px;font-weight:600;color:#1A1A1A">学员评价 <span style="font-size:12px;color:var(--brand);font-weight:400">(128)</span></div><div style="display:flex;align-items:center;gap:5px"><span style="font-size:13px;color:#FF9500;letter-spacing:1px">★★★★★</span><span style="font-size:14px;color:#FF9500;font-weight:700">4.9</span></div></div>
+        <div id="o2oReviews" style="margin-top:14px"></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:0;bottom:0;width:100%;height:66px;background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.06);display:flex;align-items:center;padding:0 16px;gap:12px">
+      <div style="flex:1"><span style="font-size:12px;color:var(--brand)">¥</span><span id="o2oPrice" style="font-size:22px;color:var(--brand);font-weight:700">19.9</span><span style="font-size:12px;color:#999">/课时</span></div>
+      <div class="btn-brand" style="height:44px;padding:0 34px" onclick="openO2oSpec()">立即购买</div>
+    </div>
+  </div>
+
+  <!-- ========== 取消预约确认弹窗 ========== -->
+  <div class="modal" id="sub-cancel" style="background:rgba(0,0,0,.5)">
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;background:#fff;border-radius:14px;padding:24px 20px;text-align:center">
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">取消预约</div>
+      <div id="cancelTip" style="font-size:13px;color:#666;line-height:1.6;margin-top:12px">确定要取消本次预约吗？<br>开始前2小时可免费取消。</div>
+      <div style="display:flex;gap:12px;margin-top:22px">
+        <div style="flex:1;height:42px;border:1px solid #D9DCE1;color:#666;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer" onclick="closeCancel()">再想想</div>
+        <div id="cancelBtn" style="flex:1;height:42px;background:var(--brand);color:#fff;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer" onclick="confirmCancel()">确认取消</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 修改答疑问题弹窗 ========== -->
+  <div class="modal" id="sub-edit-q" style="background:rgba(0,0,0,.5)">
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:320px;background:#fff;border-radius:14px;padding:24px 20px">
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">修改答疑问题</div>
+      <textarea id="editQText" placeholder="请输入你想咨询老师的问题…" style="width:100%;height:120px;margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;font-family:inherit;resize:none;outline:none;color:#333"></textarea>
+      <div style="display:flex;gap:12px;margin-top:20px">
+        <div style="flex:1;height:42px;border:1px solid #D9DCE1;color:#666;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer" onclick="closeEditQ()">取消</div>
+        <div style="flex:1;height:42px;background:var(--brand);color:#fff;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer" onclick="saveEditQ()">保存</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 余额不足弹窗 ========== -->
+  <div class="modal" id="sub-balance" style="background:rgba(0,0,0,.5)">
+    <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:300px;background:#fff;border-radius:14px;padding:24px 20px;text-align:center">
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">本次答疑剩余时长不足</div>
+      <div style="font-size:13px;color:#666;line-height:1.6;margin-top:12px">当前剩余 <span id="balanceRemain" style="color:var(--brand);font-weight:600">不足5分钟</span>，<br>是否续费继续答疑？</div>
+      <div style="display:flex;gap:12px;margin-top:22px">
+        <div style="flex:1;height:42px;border:1px solid #D9DCE1;color:#666;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer" onclick="balanceNo()">暂不续费</div>
+        <div style="flex:1;height:42px;background:var(--brand);color:#fff;border-radius:21px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;cursor:pointer" onclick="balanceRecharge()">去续费</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 答疑付费弹窗 ========== -->
+  <div class="modal" id="sub-ask-pay" style="background:rgba(0,0,0,.5)">
+    <div style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:18px 18px 0 0;overflow:hidden">
+      <div style="position:relative;background:linear-gradient(135deg,#FF7A45,#FF4036);padding:24px 20px 20px;color:#fff">
+        <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:rgba(255,255,255,.45);border-radius:2px"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <div style="font-size:18px;font-weight:700">开通答疑权益</div>
+          </div>
+          <div style="font-size:20px;opacity:.85;cursor:pointer;line-height:1" onclick="closeAskPay()">✕</div>
+        </div>
+      </div>
+      <div style="padding:18px 20px 22px">
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">购买次数</div>
+        <div id="askPaySpecs" style="margin-top:14px"></div>
+        <div style="margin-top:18px;background:#FFF9F0;border-radius:10px;padding:14px 16px">
+          <div style="font-size:12px;color:#8A5A00;font-weight:600;margin-bottom:9px">开通后立享</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;color:#666">
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>可随时对空闲老师发起答疑</div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>每次答疑不限提问深度</div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>问题优先响应 · 专属答疑通道</div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>按次计费，每次答疑按照通话时长扣减对应次数</div>
+          </div>
+        </div>
+        <div class="btn-brand" style="height:48px;margin-top:18px;font-size:16px" onclick="buyAskPay()">立即开通 · <span id="askPayPrice">¥15.9</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 1对1课时购买弹层 ========== -->
+  <div class="modal" id="sub-o2o-spec" style="background:rgba(0,0,0,.5)">
+    <div style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:18px 18px 0 0;overflow:hidden">
+      <div style="position:relative;background:linear-gradient(135deg,#FF7A45,#FF4036);padding:24px 20px 20px;color:#fff">
+        <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);width:36px;height:4px;background:rgba(255,255,255,.45);border-radius:2px"></div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+          <div>
+            <div style="font-size:18px;font-weight:700">购买1对1课时</div>
+            <div id="o2oPayTeacher" style="font-size:12px;opacity:.85;margin-top:6px">李老师 · 呼吸内科</div>
+          </div>
+          <div style="font-size:20px;opacity:.85;cursor:pointer;line-height:1" onclick="closeO2oSpec()">✕</div>
+        </div>
+      </div>
+      <div style="padding:18px 20px 22px">
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">购买课时</div>
+        <div id="o2oSpecs" style="margin-top:14px"></div>
+        <div style="margin-top:18px;background:#FFF9F0;border-radius:10px;padding:14px 16px">
+          <div style="font-size:12px;color:#8A5A00;font-weight:600;margin-bottom:9px">购买后立享</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:12px;color:#666">
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>1对1专属老师视频辅导，按课时预约</div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>课时可叠加购买，剩余课时随时可查</div>
+            <div style="display:flex;align-items:center;gap:7px"><span style="flex:none;width:15px;height:15px;border-radius:50%;background:#2BB673;color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center">✓</span>每课时 45 分钟，购买后可在「1对1服务」预约时间</div>
+          </div>
+        </div>
+        <div class="btn-brand" style="height:48px;margin-top:18px;font-size:16px" onclick="buyO2O()">确认购买 · <span id="o2oSpecPrice">¥19.9</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 1对1服务页 ========== -->
+  <div class="sub" id="sub-o2o-service">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">1对1服务</div></div>
+    <div style="padding:68px 16px 16px">
+      <div style="display:flex;background:#fff;border-radius:20px;padding:3px;margin-bottom:14px">
+        <div id="o2oTabTeacher" onclick="setO2oTab('teacher')" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;background:var(--brand);color:#fff;font-weight:600">已购服务</div>
+        <div id="o2oTabRecord" onclick="setO2oTab('record')" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;color:#666">服务记录</div>
+      </div>
+      <div id="o2oTeacherPanel">
+        <div class="rectabs" id="o2oSvcTabs" style="margin-bottom:12px">
+          <div class="rectab on" onclick="setO2oSvcTab('ask',this)">答疑</div>
+          <div class="rectab" onclick="setO2oSvcTab('o2o',this)">1对1服务</div>
+        </div>
+        <div id="o2oAskPanel">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
+            <div>
+              <div style="font-size:13px;color:#333;font-weight:600">演示开关 · 答疑已购状态</div>
+              <div style="font-size:11px;color:#999;margin-top:2px">用于切换「已购次数」与「未购买空态」</div>
+            </div>
+            <div id="o2oAskSwitch" style="flex:none;width:46px;height:26px;border-radius:13px;background:#2BB673;position:relative;cursor:pointer;transition:background .2s" onclick="toggleAskOwned()">
+              <div id="o2oAskKnob" style="position:absolute;left:22px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+            </div>
+          </div>
+          <div id="o2oAskBody"></div>
+        </div>
+        <div id="o2oSvcPanel" style="display:none">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
+            <div>
+              <div style="font-size:13px;color:#333;font-weight:600">演示开关 · 李老师已购状态</div>
+              <div style="font-size:11px;color:#999;margin-top:2px">用于切换「已购列表」与「未购买空态」</div>
+            </div>
+            <div id="o2oOwnedSwitch" style="flex:none;width:46px;height:26px;border-radius:13px;background:#E5E6E9;position:relative;cursor:pointer;transition:background .2s" onclick="toggleO2oOwned()">
+              <div id="o2oOwnedKnob" style="position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+            </div>
+          </div>
+          <div id="o2oServiceList"></div>
+        </div>
+      </div>
+      <div id="o2oRecordPanel" style="display:none">
+        <div class="rectabs" id="svcRecTabs"><div class="rectab on" onclick="setRecTab(4,this)">答疑</div><div class="rectab" onclick="setRecTab(3,this)">1对1服务</div></div>
+        <div class="recchips" id="svcRecStateTabs"></div>
+        <div id="svcRecordList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 群聊 IM ========== -->
+  <div class="sub" id="sub-class-group-chat" style="overflow:hidden">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl" id="chatGroupName">2027临床全程班·1班</div><div style="position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;color:#333;cursor:pointer" onclick="go('class-group-setting')">设置</div></div>
+    <div style="position:absolute;top:68px;left:0;width:100%;height:42px;background:#fff;display:flex;align-items:center;padding:0 16px;gap:6px;border-bottom:1px solid var(--line);z-index:2">
+      <span style="font-size:12px;color:#999">班主任</span><span style="font-size:13px;color:#333;font-weight:600" id="chatTeacher">昭昭老师</span>
+      <span style="display:none"><span style="font-size:12px;color:#B0B6C0">·</span><span onclick="go('group-members')" style="display:flex;align-items:center;gap:2px;cursor:pointer"><span style="font-size:12px;color:#999" id="chatMembers">128人</span><span style="font-size:13px;color:#999">›</span></span></span>
+      <span onclick="callTeacherVoice()" style="margin-left:auto;display:none;align-items:center;gap:4px;cursor:pointer;color:var(--brand);font-size:12px;font-weight:600"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>连线老师</span>
+    </div>
+    <div id="chatMsgs" style="position:absolute;top:110px;bottom:64px;left:0;width:100%;overflow-y:auto;padding:12px 16px 16px"></div>
+    <div style="position:absolute;bottom:0;left:0;width:100%;height:64px;background:#fff;display:flex;align-items:center;padding:0 12px;gap:10px;border-top:1px solid var(--line)">
+      <div id="voiceToggle" onclick="toggleVoiceInput()" style="flex:none;width:34px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#666"><span id="voiceToggleIcon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg></span></div>
+      <input id="chatInput" placeholder="输入消息…" onkeydown="if(event.key==='Enter')sendGroupMsg()" style="flex:1;height:40px;border:none;background:#F5F6F8;border-radius:20px;padding:0 16px;font-size:14px;outline:none;color:#333">
+      <div id="voiceHoldBtn" onmousedown="startRecord(event)" onmouseup="endRecord()" onmouseleave="endRecord()" oncontextmenu="return false" style="display:none;flex:1;height:40px;background:#F5F6F8;border-radius:20px;font-size:14px;color:#333;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none">按住说话</div>
+      <div onclick="toggleGroupMore()" style="flex:none;width:34px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#666"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div onclick="sendGroupMsg()" style="flex:none;height:40px;padding:0 20px;background:var(--brand);color:#fff;border-radius:20px;font-size:14px;font-weight:600;display:flex;align-items:center;cursor:pointer">发送</div>
+    </div>
+    <div id="groupMorePanel" style="position:absolute;bottom:64px;left:0;width:100%;background:#fff;border-top:1px solid var(--line);display:none;padding:16px 20px 20px;z-index:4">
+      <div style="display:flex;gap:32px">
+        <div onclick="sendGroupImage()" style="display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer">
+          <div style="width:56px;height:56px;border-radius:14px;background:#E8F8F0;display:flex;align-items:center;justify-content:center;color:#2BB673"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+          <div style="font-size:12px;color:#333">图片</div>
+        </div>
+        <div onclick="sendGroupFile()" style="display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer">
+          <div style="width:56px;height:56px;border-radius:14px;background:#E8F0FE;display:flex;align-items:center;justify-content:center;color:#3B6DF0"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+          <div style="font-size:12px;color:#333">文件</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 群聊大图预览 ========== -->
+  <div class="modal" id="sub-group-img" style="background:rgba(0,0,0,.85)" onclick="closeGroupImage()">
+    <img id="groupImgPreview" src="" onclick="event.stopPropagation()" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:92%;max-height:86%;border-radius:8px;box-shadow:0 8px 40px rgba(0,0,0,.4)">
+  </div>
+
+  <!-- ========== 语音通话（拨打班主任） ========== -->
+  <div class="sub" id="sub-voice-call" style="background:#0E1116">
+    <!-- 连接中 Loading -->
+    <div id="voiceLoading" style="position:absolute;left:0;top:0;width:100%;height:100%;background:#0E1116;z-index:60;display:none">
+      <div style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:70px">
+        <div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center">
+          <div class="call-ring"></div>
+          <div style="width:86px;height:86px;border-radius:50%;background:#3B6DF0;color:#fff;font-size:36px;font-weight:600;display:flex;align-items:center;justify-content:center;position:relative">昭</div>
+        </div>
+        <div style="font-size:18px;font-weight:600;color:#fff;margin-top:22px">昭昭老师</div>
+        <div style="font-size:13px;color:#8A8F9B;margin-top:12px;display:flex;align-items:center;gap:7px"><span class="call-dot"></span><span>正在呼叫班主任，请稍候…</span></div>
+      </div>
+      <div style="position:absolute;bottom:52px;left:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;z-index:61">
+        <div onclick="cancelVoiceCall()" style="width:60px;height:60px;border-radius:50%;background:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer"><span style="font-size:24px;color:#fff;transform:rotate(135deg);display:inline-block">📞</span></div>
+        <div style="font-size:12px;color:#fff">取消</div>
+      </div>
+    </div>
+
+    <!-- 通话中 -->
+    <div style="position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:120px">
+      <div style="position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center">
+        <div class="call-ring" style="border-color:rgba(43,182,115,.45)"></div>
+        <div style="width:112px;height:112px;border-radius:50%;background:#3B6DF0;color:#fff;font-size:46px;font-weight:600;display:flex;align-items:center;justify-content:center;position:relative">昭</div>
+      </div>
+      <div style="font-size:20px;font-weight:600;color:#fff;margin-top:26px">昭昭老师</div>
+      <div style="font-size:12px;color:#8A8F9B;margin-top:8px">班主任 · 连线老师</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><span id="voiceTimer" style="font-size:15px;color:#fff;font-variant-numeric:tabular-nums">00:00</span><span style="display:inline-flex;align-items:center;gap:6px;color:#2BB673;font-size:12px"><span style="display:inline-flex;align-items:center;gap:3px;height:16px"><i style="width:3px;height:8px;border-radius:2px;background:#2BB673;animation:vwave .8s ease-in-out infinite"></i><i style="width:3px;height:14px;border-radius:2px;background:#2BB673;animation:vwave .8s ease-in-out infinite;animation-delay:.18s"></i><i style="width:3px;height:10px;border-radius:2px;background:#2BB673;animation:vwave .8s ease-in-out infinite;animation-delay:.36s"></i></span>通话中</span></div>
+    </div>
+
+    <!-- 底部控制栏 -->
+    <div style="position:absolute;left:0;bottom:34px;width:100%;z-index:6;display:flex;justify-content:center;align-items:center;gap:20px">
+      <div onclick="toggleVoiceMute()" id="voiceCtlMute" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer">🎙️</div>
+      <div onclick="toggleVoiceSpeaker()" id="voiceCtlSpeaker" style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer">🔊</div>
+      <div onclick="endVoiceCall()" style="width:66px;height:66px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;cursor:pointer"><span style="transform:rotate(135deg);display:inline-block">📞</span></div>
+    </div>
+  </div>
+
+  <!-- ========== 班级设置 ========== -->
+  <div class="sub" id="sub-class-group-setting">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">班级设置</div></div>
+    <div style="padding:80px 16px 16px">
+      <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;display:flex;align-items:center;gap:12px">
+        <div style="width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,#3B6DF0,#5B8CFF);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:700;flex:none">1班</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:16px;font-weight:600;color:#1A1A1A" id="setGroupName">2027临床全程班·1班</div>
+          <div style="font-size:12px;color:#999;margin-top:5px">班主任 <span style="color:#333;font-weight:500">昭昭老师</span> · 128人</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#1A1A1A">班级公告</span><span style="font-size:12px;color:var(--brand);cursor:pointer" onclick="openNoticeList()">查看更多 ›</span></div>
+        <div id="setGroupNotices" style="margin-top:12px"></div>
+      </div>
+      <div onclick="go('group-search')" style="background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">查找聊天内容</div>
+        <span style="font-size:14px;color:#C0C4CC">›</span>
+      </div>
+      <div onclick="openNicknameEdit()" style="background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer">
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">我在本群的昵称</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="font-size:13px;color:#999" id="nicknameValue">未设置</span><span style="font-size:14px;color:#C0C4CC">›</span></div>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:16px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#1A1A1A">班级文件</span><span style="font-size:12px;color:var(--brand);cursor:pointer" onclick="openFileList()">查看更多 ›</span></div>
+        <div id="setGroupFiles" style="margin-top:12px"></div>
+      </div>
+      <div style="background:#fff;border-radius:10px;padding:16px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:14px;font-weight:600;color:#1A1A1A">消息免打扰</div>
+          <div style="font-size:12px;color:#999;margin-top:4px">开启后，班级群入口不显示未读消息角标</div>
+        </div>
+        <div id="muteSwitch" style="flex:none;width:46px;height:26px;border-radius:13px;background:#E5E6E9;position:relative;cursor:pointer;transition:background .2s" onclick="toggleGroupMute()">
+          <div id="muteKnob" style="position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 群成员 ========== -->
+  <div class="sub" id="sub-group-members">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">群成员</div></div>
+    <div style="padding:80px 16px 16px">
+      <div id="groupMemberList"></div>
+    </div>
+  </div>
+
+  <!-- ========== 群昵称编辑弹窗 ========== -->
+  <div class="modal" id="sub-nickname" style="background:rgba(0,0,0,.45)" onclick="closeNickname()">
+    <div onclick="event.stopPropagation()" style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:20px 20px 30px">
+      <div style="width:36px;height:4px;background:#E5E6E9;border-radius:2px;margin:0 auto 16px"></div>
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">我在本群的昵称</div>
+      <div style="font-size:12px;color:#999;margin-top:6px">该昵称仅在本班级群内显示</div>
+      <input id="nicknameInput" placeholder="请输入群昵称" maxlength="16" style="width:100%;height:46px;margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:14px;font-family:inherit;color:#333;outline:none">
+      <div class="btn-brand" style="height:46px;margin-top:20px" onclick="saveNickname()">保存</div>
+    </div>
+  </div>
+
+  <!-- ========== 查找聊天内容 ========== -->
+  <div class="sub" id="sub-group-search">
+    <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">查找聊天内容</div></div>
+    <div style="padding:68px 16px 16px">
+      <div style="display:flex;align-items:center;background:#fff;border-radius:20px;padding:0 14px;height:40px;gap:8px;margin-bottom:14px">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#999" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="groupSearchInput" placeholder="搜索聊天内容" oninput="doGroupSearch()" style="flex:1;height:100%;border:none;background:transparent;font-size:14px;outline:none;color:#333">
+      </div>
+      <div id="groupSearchResult"></div>
+    </div>
+  </div>
+
+  <!-- ========== 公告列表弹窗 ========== -->
+  <div class="modal" id="sub-notice-list" style="background:rgba(0,0,0,.45)" onclick="closeNoticeList()">
+    <div onclick="event.stopPropagation()" style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:20px;max-height:72%;overflow-y:auto">
+      <div style="width:36px;height:4px;background:#E5E6E9;border-radius:2px;margin:0 auto 16px"></div>
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">班级公告</div>
+      <div id="noticeListBody" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ========== 文件列表弹窗 ========== -->
+  <div class="modal" id="sub-file-list" style="background:rgba(0,0,0,.45)" onclick="closeFileList()">
+    <div onclick="event.stopPropagation()" style="position:absolute;left:0;bottom:0;width:100%;background:#fff;border-radius:16px 16px 0 0;padding:20px;max-height:72%;overflow-y:auto">
+      <div style="width:36px;height:4px;background:#E5E6E9;border-radius:2px;margin:0 auto 16px"></div>
+      <div style="font-size:16px;font-weight:600;color:#1A1A1A">班级文件</div>
+      <div id="fileListBody" style="margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="tabbar"><div class="items">
+    <div class="nav on" data-nav="home" onclick="go('home')"><div class="ic"><img src="assets/nav-0.png"></div><div class="lb">首页</div></div>
+    <div class="nav" data-nav="tiku" onclick="go('tiku')"><div class="ic"><img src="assets/nav-1.png"></div><div class="lb">题库</div></div>
+    <div class="nav center" data-nav="zhixue" onclick="go('zhixue')"><div class="ic"><img src="assets/nav-center.png"></div><div class="lb">昭昭智学</div></div>
+    <div class="nav" data-nav="study" onclick="go('study')"><div class="ic"><img src="assets/nav-3.png"></div><div class="lb">学习</div></div>
+    <div class="nav" data-nav="mine" onclick="go('mine')"><div class="ic"><img src="assets/nav-4.png"></div><div class="lb">我的</div></div>
+  </div></div>
+
+  <!-- ========== 模拟来电（教师发起视频） ========== -->
+  <div id="incomingCall">
+    <div class="ic-top">视频通话邀请</div>
+    <div class="ic-main">
+      <div class="ic-avatar-wrap">
+        <span class="ic-ring"></span><span class="ic-ring d2"></span><span class="ic-ring d3"></span>
+        <img class="ic-avatar" src="assets/teachers/teacher-li.png" alt="">
+      </div>
+      <div class="ic-name">李老师</div>
+      <div class="ic-sub">呼吸内科 · 北京协和医院</div>
+      <div class="ic-action">邀请你视频通话…</div>
+      <div class="ic-q">“慢阻肺的病因是什么？想连视频看题讲解。”</div>
+      <div class="ic-wait"><span class="ic-dot"></span>已等待 12 秒</div>
+    </div>
+    <div class="ic-btns">
+      <div class="ic-col">
+        <div class="ic-btn reject" onclick="rejectIncomingCall()"><svg viewBox="0 0 24 24"><path d="M4 14c5-5 11-5 16 0l-2.5 2.5-2.8-1.8v-3a10 10 0 00-5.4 0v3l-2.8 1.8z"/></svg></div>
+        <span>挂断</span>
+      </div>
+      <div class="ic-col">
+        <div class="ic-btn accept" onclick="acceptIncomingCall()"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div>
+        <span>接听</span>
+      </div>
+    </div>
+    <div class="ic-hint">教师端发起 · 接听后进入视频答疑</div>
+  </div>
+</div>
+</div>
+  <!-- ===== 右侧 PRD 批注面板 ===== -->
+  <div id="annPanel">
+    <div class="ann-panel-head">功能 PRD<span class="ann-panel-sub">首页 · 学习 · 我的</span></div>
+    <div id="annCards"></div>
+    <div class="ann-reset" onclick="resetAnn()">恢复默认 PRD</div>
+  </div>
+</div>
+
+<script>
+/* ========== SVG 图标库（灰色线框，贴合真实 APP） ========== */
+const ICONS={
+download:'<path d="M12 4v10m0 0l-4-4m4 4l4-4"/><path d="M4 19h16"/>',
+star:'<path d="M12 3.5l2.7 5.4 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.8l6-.9z"/>',
+book:'<path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5z"/><path d="M4 16h16"/>',
+pencil:'<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>',
+play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/>',
+chat:'<path d="M4 5h16v11H8l-4 4z"/>',
+doc:'<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5"/>',
+coupon:'<path d="M3 8a2 2 0 000 4v4h18v-4a2 2 0 000-4V4H3z"/><path d="M13 4v16" stroke-dasharray="2.5 2.5"/>',
+shop:'<path d="M5 9l1.5 11h11L19 9"/><path d="M8.5 9a3.5 3.5 0 017 0"/>',
+qrcode:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3"/>',
+agree:'<path d="M6 3h9l5 5v13H6z"/><path d="M9 14.5l2 2 4-4.5"/>',
+refresh:'<path d="M4 12a8 8 0 0113.7-5.7L20 8.5"/><path d="M20 5v4h-4"/><path d="M20 12a8 8 0 01-13.7 5.7L4 15.5"/><path d="M4 19v-4h4"/>',
+img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+loc:'<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 015 0c0 2-2.5 2.3-2.5 4"/><circle cx="12" cy="17" r=".6"/>',
+wrench:'<path d="M14.5 6.5a4 4 0 015.5 5.5l-4.3 4.3L13.2 13.8l-3.4 3.4a4 4 0 01-5.5-5.5l4.3-4.3L11 10.2z"/>',
+feedback:'<path d="M4 4h16v12h-8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+heart:'<path d="M12 20s-7.5-5-7.5-10.5A4.5 4.5 0 0112 6.5a4.5 4.5 0 017.5 3C19.5 15 12 20 12 20z"/>',
+bell:'<path d="M6 9a6 6 0 0112 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 004 0"/>',
+ask:'<path d="M4 5h16v11H8l-4 4z"/><path d="M12 8.5v4m0 3.5h.01"/>',
+o2o:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+brain:'<path d="M12 3.5a4.5 4.5 0 00-4.5 4.5c0 3 4.5 5.5 4.5 5.5s4.5-2.5 4.5-5.5A4.5 4.5 0 0012 3.5z"/><path d="M12 13v6"/>',
+error:'<path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2z"/><path d="M9 9l6 6m0-6l-6 6"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+setting:'<circle cx="12" cy="12" r="3"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M19.5 4.5l-1.8 1.8M6.3 17.7l-1.8 1.8"/>'
+};
+function icon(name,size){const p=ICONS[name]||'';return '<svg viewBox="0 0 24 24" width="'+(size||20)+'" height="'+(size||20)+'" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';}
+document.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);});
+// 顶部图标放大
+document.querySelectorAll('.mine-top .topbar [data-icon] svg').forEach(s=>{s.setAttribute('width','21');s.setAttribute('height','21');});
+
+const TABS=['home','tiku','zhixue','study','mine'];
+let cur='home', curSub=null, mute=false;
+const subStack=[];
+
+function renderSub(page){
+  if(page==='ask-teachers') setAskTab(1);
+  if(page==='ask-book') renderBook();
+  if(page==='ask-records') {recMode='ask';recFilter=1;recStateFilter=2;document.querySelectorAll('#recTabs .rectab').forEach((p,i)=>p.classList.toggle('on',i===0));renderRecStateTabs();renderRecords();}
+  if(page==='o2o-records') {recMode='o2o';recFilter=3;recStateFilter=1;renderRecStateTabs();renderRecords();}
+  if(page==='ask-detail') renderRecordDetail();
+  if(page==='o2o-detail') renderO2oDetail();
+  if(page==='o2o-service') {updateO2oSwitch();renderO2oService();setO2oTab(o2oTabMode);}
+  if(page==='class-group-chat') renderGroupChat();
+  if(page==='class-group-setting') renderClassSetting();
+  if(page==='group-members') renderGroupMembers();
+  if(page==='ask-ai'){if(!AI_MSGS.length)AI_MSGS=[{role:'ai',text:aiAnswer(''),time:'刚刚'}];renderAIChat();}
+  if(page==='call') startCall();
+  if(page==='rate') renderStars();
+}
+/* ===== PRD 批注数据与渲染（大模块→小项，可编辑、localStorage 持久化） ===== */
+const DEFAULT_ANN=[
+  {m:'首页', items:[
+    {id:'home-o2o', t:'1对1服务', prd:'【功能描述】首页精选商品区提供「1对1服务」入口，学员可直接浏览老师并选购专属辅导。\n【需求背景】将 1对1 服务在首页露出，缩短选购路径、提升转化。\n【功能规则】\n1. 首页精选商品支持切换到「1对1服务」标签\n2. 展示老师卡片（姓名、科室、简介、好评率）\n3. 点击老师卡片进入服务详情页选购\n【验收标准】\n1. 首页可切换到 1对1 服务并展示老师列表\n2. 点击老师可进入详情页完成选购'}
+  ]},
+  {m:'学习', items:[
+    {id:'study-ask', t:'即时答疑', prd:'【功能描述】学员即时提问，通过 AI 快速获得解答；老师端可查看问题并通过 AI 辅助备课。\n【需求背景】解决学员临时有疑问却无人解答的痛点，降低答疑门槛。\n【功能规则】\n1. 输入问题后点击「问AI」，立即返回 AI 解答\n2. 按次计费：支持 1/3/5 次等多档，扣次后展示剩余次数\n3. 老师端可查看问题并通过 AI 辅助生成解答\n【验收标准】\n1. 提问后 3 秒内获得 AI 解答\n2. 按次扣费准确，剩余次数实时更新'},
+    {id:'study-book', t:'预约答疑', prd:'【功能描述】学员预约真人老师，在约定时间通过视频进行一对一答疑。\n【需求背景】满足需要真人深度讲解、互动答疑的场景。\n【功能规则】\n1. 选老师→选日期→选时段，时段冲突不可选\n2. 按次付费后预约成功\n3. 到点发起视频，完成后评分评价\n【验收标准】\n1. 预约全流程可完成，时段冲突正确校验\n2. 预约成功后可在记录中查看与取消'},
+    {id:'study-group', t:'班级群/班主任IM', prd:'【功能描述】班级群聊，班主任与学员通过文字、语音互动。\n【需求背景】建立班主任与学员的连接，提升督学与答疑效率。\n【功能规则】\n1. 支持文字、语音消息\n2. 公告、文件查看\n3. 班级服务页隐藏「学员列表」与「连线老师」入口\n【验收标准】\n1. 可收发消息、查看公告文件\n2. 班级服务页不出现学员列表与连线老师入口'}
+  ]},
+  {m:'我的', items:[
+    {id:'mine-o2o', t:'1对1服务', prd:'【功能描述】1对1服务支持按课时购买，课时可自由递增，购买弹窗展示当前商品配置的满减优惠券并自动抵扣。\n【需求背景】让学员按需购买课时，降低首次购买门槛，提升转化。\n【功能规则】\n1. 「1对1服务」页内提供「答疑」「1对1服务」两个子 Tab：答疑展示已购/剩余次数，按钮「预约老师」跳转即时答疑老师列表\n2. 1对1服务支持按课时购买：数量可递增/递减，实时计算合计金额\n3. 弹窗展示当前商品配置的满减券（满100减10 / 满200减30 / 满300减50），自动匹配最优券\n4. 购买后课时叠加到已购与剩余课时，可在服务记录中查看\n【验收标准】\n1. 答疑次数展示正确，预约老师可进入即时答疑页\n2. 课时增减与金额、优惠计算准确\n3. 购买后课时到账，已购/剩余课时同步'},
+    {id:'mine-records', t:'答疑/服务记录', prd:'【功能描述】答疑与1对1服务记录统一展示；答疑合并即时答疑与预约答疑，通过标签区分。\n【需求背景】减少记录分类层级，让学员按「答疑 / 1对1」快速查找历史服务。\n【功能规则】\n1. 服务记录分为「答疑」「1对1服务」两个分类\n2. 答疑记录按状态筛选（待开始 / 已完成 / 已取消 / 已过期），每条记录带「即时答疑」或「预约答疑」标签\n3. 即时答疑仅存在于已完成状态；待开始、已取消、已过期均为预约答疑\n4. 已完成记录可查看详情、答疑小结与评价\n【验收标准】\n1. 答疑分类可覆盖即时与预约两类记录，标签正确\n2. 状态筛选与记录详情完整，评价可提交与查看'}
+  ]}
+];
+/* 用户在 PRD 面板中编辑并保存到云端的版本（2026-12），部署时固化，避免 localStorage 跨域丢失 */
+const PRD_OVERRIDES={
+'home-o2o':`【功能描述】首页精选商品区提供「1对1服务」入口，学员可直接浏览老师并选购专属辅导。使用原有商品推荐功能
+【需求背景】将 1对1 服务在首页露出，缩短选购路径、提升转化。
+【功能规则】
+1. 首页精选商品支持切换到「1对1服务」标签
+2. 展示商品封面（讲师名称、讲师院校）
+3. 点击商品封面进入商品详情页选购--新增服务类型下1对1商品详情页类型
+4.商品详情页显示字段：讲师照片、擅长方向（非必填）讲师标签（非必填）讲师简介，服务说明基于1对1类型服务端写死（有改动app端不用发版）学员评分评价（上线前通过AI刷部分假数据）
+5.购买时按照后台基于当前商品配置的课时进行回显，配置几个显示几个（暂不考虑配置优惠券，该类型有划线价）点击购买后按照原有逻辑呈现`,
+'study-ask':`【功能描述】学员即时提问，通过 AI 快速获得解答；老师端可查看问题并通过 AI 辅助备课
+【需求背景】解决学员临时有疑问却无人解答的痛点，降低答疑门槛
+【功能规则】
+1.在课程、题库、智学处增加答疑入口，点击后打开弹窗，弹窗中需要回显当前是在某个课程小节上，取课程名称，过长时...显示，如果是题库则显示题库的科目章节，记录问题的弹窗，需要用户输入要咨询的问题，必填，推荐问题通过AI生成当前资源的相关内容，点击后快速放置在输入框内，可修改，点击右上角立即解答将内容提交至AI处，并进行回复，此为24小时在线的答疑兜底
+2.当点击问老师时，打开即时答疑列表
+，列表显示当前可接待的已启用的所有讲师（判断当前时间后台配置的可接待且启用的老师）老师区分两种状态：1.闲。可进行即时答疑，代表讲师无通话，2.忙：可进行预约答疑，忙代表老师已有通话（此处APP端需5s左右进行一次刷新，以此保证页面状态变更，如果遇上同时并发情况，按照优先原则谁先打谁通话，后置者则吐司提示：老师已有答疑咨询，请稍后重试！）
+如果当前时间列表没有可进行即时答疑的讲师，那么显示缺省页，缺省页增加一个预约答疑的入口，点击直接跳到预约答疑的Tab里
+3.讲师显示字段：讲师照片、名称、擅长方向、院校、简介、好评率、累计答疑次数（上线前预设，好评率按老师预置 96%–99%（默认 97%），范围限制 90%–99%。答疑次数：按老师预置 范围50–500 次，随机取值，后续真实发生，每发生1次+1次）
+
+营销逻辑
+1.功能上线后，会基于不同商品赠送免费使用次数（服务端需预留缓存，支持不同商品ID配置不同次数）
+2.如未配置次数或次数已用尽时，点击立即咨询显示该老师配置的次数档位以及价格，可进行购买（可重复购买）
+3.如果已有次数且当前老师为闲时，可直接进行语音拨打
+扣次逻辑
+1.按照实际接通扣减对应次数
+2.即时答疑每次通话时长最多10分钟，最少不限制
+时长逻辑
+1.服务类型的商品也需要配置有效期，按时长和按天数，订单按照配置的方式失效
+列表排序规则（即时答疑+预约答疑通用）
+1.空闲优先 → 好评率降序 → 累计次数降序 →创建讲师时间倒序`,
+'study-book':`【功能描述】学员预约真人老师，在约定时间通过视频进行一对一答疑。
+【需求背景】满足需要真人深度讲解、互动答疑的场景。
+【功能规则】
+1. 选老师→选日期（日期默认按照次日起展示未来7天）→选时段，时段冲突不可选（看该老师后台配置的时间和时段是否可约）
+2. 按次付费后预约成功
+3. 到点发起视频，完成后评分评价
+每个预约颗粒为半小时，如果当前已有预约，则置为已约满的状态，底部答疑问题为非必填项`,
+'study-group':`【功能描述】班级群聊，班主任与学员通过文字、语音互动。
+【需求背景】建立班主任与学员的连接，提升督学与答疑效率。
+【读取规则】
+1.当用户基于当前商品进入班级后，显示班级服务入口，如未进班或未配置班级则无入口
+2.班级服务右上角数字按照当前班级消息数量回显，最多99,如果用户开启了免打扰，则不显示具体数据
+3.进入详情页可以看到班主任老师基于督学发布的公共或文件内容，以及用户在班级群内发布的消息，上传图片、文件基于班主任对当前班级的设置，如开放则允许，不开放则无入口，公告默认显示最新公告，点击设置
+
+看学员列表和连接考试功能建议隐藏，待定---`,
+'mine-o2o':`【功能描述】我的页面展示 1对1 服务记录，支持查看已购课时、预约与评价。
+【需求背景】让学员可追溯自己的 1对1 服务，完成评价与复购闭环。
+【功能规则】
+1. 展示1对1服务已购课时与剩余课时（1对1服务仅支持预约）
+2. 支持查看服务记录与详情
+3. 已完成服务可评价
+4.如果未购买则显示购买页面，点击后打开首页的1对1服务或单独页面显示1对1服务的商品`,
+'mine-records':`【功能描述】展示学员历史答疑与服务记录，支持查看、评价与复购。
+【需求背景】让学员可追溯历史服务，完成评价闭环。
+【功能规则】
+1. 按类型（即时/预约/1对1）与状态筛选
+2.各状态详情
+（1）待开始-已预约讲师，但未到开始时间前均为待开始状态，可随时进行取消，如已到开始时间，则按钮变为发起视频，可由用户端发起视频通话，列表排序按照预约时间正序排列，即将开始的显示在上方
+（2）已完成-已完成本次答疑服务，点击后可进入详情页，点击去评价进入评分评价页面，如已评价则进入去查看页面，底部可重新编辑评价，后台存最新的评价内容，列表排序按照预约时间倒序排列，最新完成的显示在上分
+（3）已取消-可重新进行预约，点击后打开讲师的预约时间页面，列表排序按照预约时间倒序排列，最新取消的显示在上分
+（4）已过期-代表已预约讲师，但已超出预约时间，超出预约时间30分钟内的可以发起视频，大于30分钟则只能重新预约，列表排序按照预约时间正序排列，最新过期的显示在上方
+
+注：增加push通知，如果用户已预约老师，那么督学端需要push通知，告知老师已有用户预约了某个时段的答疑，同时如果用户端达到答疑时间前30分钟，则push通知，答疑时间将至，具体文案待完善，包括取消的通知
+
+取消暂时不设置处罚，只要未开始均可免责取消
+
+待定：
+1.用户端预约答疑扣1对1时长，还是即时答疑的次数？？？
+2.是否考虑爽约，增加已过期的状态？？场景：到达时间后双方未接通
+3.如果即时答疑设置通话时间最多10分钟，IM是否支持？增加倒计时提示？如果一次未打完，是否考虑弹出增加次数继续打？？？`
+};
+DEFAULT_ANN.forEach(g=>g.items.forEach(it=>{if(PRD_OVERRIDES[it.id]!=null)it.prd=PRD_OVERRIDES[it.id];}));
+const PRD_MARKERS={'home-o2o':'使用原有商品推荐功能','study-ask':'营销逻辑','study-book':'每个预约颗粒为半小时','study-group':'看学员列表和连接考试','mine-o2o':'1对1服务仅支持预约','mine-records':'待定：'};
+function mergePrdOverrides(list){
+  if(!Array.isArray(list)||!list.length)return JSON.parse(JSON.stringify(DEFAULT_ANN));
+  const base=JSON.parse(JSON.stringify(DEFAULT_ANN));
+  base.forEach(bg=>{
+    const g=list.find(x=>x.m===bg.m);
+    if(!g){list.push(bg);return;}
+    bg.items.forEach(bi=>{if(!(g.items||[]).some(x=>x.id===bi.id))g.items.push(bi);});
+  });
+  list.forEach(g=>{(g.items||[]).forEach(it=>{
+    const ov=PRD_OVERRIDES[it.id];if(ov==null)return;
+    const m=PRD_MARKERS[it.id];
+    if(!m||!String(it.prd||'').includes(m))it.prd=ov;
+  });});
+  return list;
+}
+const ANN_KEY='zzyk_prd_annotations';
+let ANNOTATIONS=mergePrdOverrides(loadAnn());
+function loadAnn(){
+  try{const s=localStorage.getItem(ANN_KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length&&a[0].items)return a;}}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_ANN));
+}
+function persistAnn(){try{localStorage.setItem(ANN_KEY,JSON.stringify(ANNOTATIONS));}catch(e){}}
+// 本地版：PRD 批注仅保存在浏览器 localStorage
+let cloud=null;
+async function loadCloudPrd(){}
+async function saveCloudPrd(id,content){
+  if(!cloud)return false;
+  try{const {error}=await cloud.database.from('prd_annotations').upsert({id,content});return !error;}catch(e){return false;}
+}
+function prdHtml(text){
+  return String(text||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/【([^】]+)】/g,'<span class="label">【$1】</span>')
+    .replace(/\n/g,'<br>');
+}
+function findAnn(id){
+  for(const g of ANNOTATIONS){const it=g.items.find(x=>x.id===id);if(it)return it;}
+  return null;
+}
+function renderAnn(){
+  const box=document.getElementById('annCards');
+  if(!ANNOTATIONS.length){box.innerHTML='<div class="ann-empty">暂无 PRD</div>';return;}
+  box.innerHTML=ANNOTATIONS.map(g=>`
+    <div class="ann-group">
+      <div class="ann-group-head">${g.m}</div>
+      ${g.items.map(it=>`
+        <div class="ann-card" id="ann-card-${it.id}">
+          <div class="ann-card-head"><span class="t">${it.t}</span><span class="ann-edit-btn" onclick="editAnn('${it.id}')">编辑</span></div>
+          <div class="ann-prd">${prdHtml(it.prd)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+function editAnn(id){
+  const a=findAnn(id);if(!a)return;
+  const card=document.getElementById('ann-card-'+id);
+  card.innerHTML=`<div class="ann-card-head"><span class="t">${a.t}</span><span class="ann-save-hint" id="ann-hint-${id}"></span></div>
+    <textarea class="ann-ta" id="ann-ta-${id}" oninput="autoSaveAnn('${id}')">${a.prd.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
+    <div class="ann-actions"><button class="ann-save" onclick="finishAnn()">完成</button></div>`;
+  const ta=document.getElementById('ann-ta-'+id);if(ta)ta.focus();
+}
+function finishAnn(){renderAnn();}
+let _annTimer=null;
+function autoSaveAnn(id){
+  const a=findAnn(id);const ta=document.getElementById('ann-ta-'+id);
+  if(!a||!ta)return;
+  a.prd=ta.value;
+  const hint=document.getElementById('ann-hint-'+id);
+  if(hint)hint.textContent='保存中…';
+  clearTimeout(_annTimer);
+  _annTimer=setTimeout(()=>{
+    persistAnn();
+    const h2=document.getElementById('ann-hint-'+id);
+    if(h2)h2.textContent='已自动保存';
+  },500);
+}
+async function resetAnn(){
+  if(!confirm('确定恢复所有 PRD 为默认内容？本地已保存的修改也会被覆盖。'))return;
+  ANNOTATIONS=JSON.parse(JSON.stringify(DEFAULT_ANN));
+  try{localStorage.removeItem(ANN_KEY);}catch(e){}
+  renderAnn();
+  toast('已恢复默认 PRD');
+}
+function go(page){
+  if(TABS.includes(page)){
+    curSub=null; subStack.length=0;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+    document.getElementById('pg-'+page).classList.add('show');
+    document.querySelectorAll('.sub').forEach(s=>s.classList.remove('show'));
+    document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.nav===page));
+    cur=page;
+    renderAnn();
+  } else {
+    subStack.push(curSub || cur);
+    curSub=page;
+    document.querySelectorAll('.sub').forEach(s=>s.classList.remove('show'));
+    const el=document.getElementById('sub-'+page);
+    if(el) el.classList.add('show');
+    renderSub(page);
+    renderAnn();
+  }
+}
+function subBack(){
+  document.querySelectorAll('.sub').forEach(s=>s.classList.remove('show'));
+  const prev=subStack.pop();
+  if(prev==null || TABS.includes(prev)){
+    curSub=null;
+    const tab=prev==null?cur:prev;
+    document.getElementById('pg-'+tab).classList.add('show');
+    document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on', n.dataset.nav===tab));
+    cur=tab;
+    renderAnn();
+  } else {
+    curSub=prev;
+    const el=document.getElementById('sub-'+prev);
+    if(el) el.classList.add('show');
+    renderSub(prev);
+    renderAnn();
+  }
+}
+function goReplace(page){
+  curSub=page;
+  document.querySelectorAll('.sub').forEach(s=>s.classList.remove('show'));
+  const el=document.getElementById('sub-'+page);
+  if(el) el.classList.add('show');
+  renderSub(page);
+  renderAnn();
+}
+
+function setShopTab(el){document.querySelectorAll('#shopTabs .pill').forEach(p=>p.classList.remove('on'));el.classList.add('on');renderShop(el.dataset.tab);}
+const ZHIXUE_GOODS=[{name:'2027智学启航班',label:'线上线下精准辅导，激发学习潜能！ · (含智能学习平板)',coupon:'减2141元',price:'3050',buy:'已购 1115',pic:'assets/zhixue1.png'},{name:'2027智学启航plus班',label:'线上线下精准辅导，激发学习潜能！ · (含智能学习平板)',coupon:'减3295元',price:'4750',buy:'已购 1113',pic:'assets/zhixue2.png'},{name:'2027智学启航vip班',label:'线上线下精准辅导，激发学习潜能！ · (含智能学习平板)',coupon:'减3743元',price:'6300',buy:'已购 986',pic:'assets/zhixue3.png'}];
+function goodsCard(g,onclick){return `<div onclick="${onclick}" style="display:flex;margin:0 16.8px 10px;background:#fff;border-radius:10px;overflow:hidden;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.04)"><div style="flex:none;width:99px;height:128px;position:relative;overflow:hidden">${g.cover?g.cover:`<img src="${g.pic}" style="width:100%;height:100%;object-fit:cover;display:block">${g.tag?`<span style="position:absolute;top:0;left:0;background:var(--brand);color:#fff;font-size:10px;padding:2px 6px;border-radius:0 0 6px 0">${g.tag}</span>`:''}`}</div><div style="flex:1;padding:12px 12px 10px;display:flex;flex-direction:column;min-width:0"><div style="font-size:15px;font-weight:600;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div><div style="font-size:12px;color:#999;margin-top:5px;line-height:1.5">${g.label}</div><div style="margin-top:auto"><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:11px;color:var(--brand);background:var(--brand-light);border-radius:4px;padding:2px 6px">${g.coupon}</span><span style="display:flex;align-items:baseline"><span style="font-size:11px;color:var(--brand)">${g.priceLabel||'券后价'}</span><span style="font-size:11px;color:var(--brand);margin:0 2px">¥</span><span style="font-size:19px;color:var(--brand);font-weight:700">${g.price}</span>${g.priceUnit?`<span style="font-size:11px;color:#999;margin-left:1px">${g.priceUnit}</span>`:''}</span></div><div style="font-size:11px;color:#999;margin-top:5px">${g.buy}</div></div></div></div>`;}
+function renderShop(tab){const c=document.getElementById('shopContent');
+  if(tab==='0'){c.innerHTML=ZHIXUE_GOODS.map(g=>goodsCard(g,'')).join('');}
+  else if(tab==='1'){c.innerHTML=O2O.map((x,i)=>{const t=o2oTeacher(x);return goodsCard({name:t.name,label:t.hospital+' · '+t.exp,coupon:(t.coupons&&t.coupons[0]?('满'+t.coupons[0].threshold+'减'+t.coupons[0].off):''),price:t.unit,priceLabel:'单价',priceUnit:'/课时',buy:'已购 '+t.buy+'人',cover:`<div style="width:100%;height:100%;background:linear-gradient(160deg,#FFF4F2,#FFE7E4);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative"><span style="position:absolute;top:-14px;right:-14px;width:52px;height:52px;border-radius:50%;background:rgba(255,64,54,.09)"></span><span style="position:absolute;bottom:-16px;left:-12px;width:56px;height:56px;border-radius:50%;background:rgba(255,64,54,.06)"></span><span style="position:absolute;top:6px;left:6px;background:var(--brand);color:#fff;font-size:9px;padding:1px 5px;border-radius:3px">1对1</span><span style="font-size:10px;color:var(--brand);font-weight:600;background:#fff;padding:2px 8px;border-radius:9px;border:1px solid #FFD9D5">${t.dept}</span><span style="font-size:19px;font-weight:700;color:#1A1A1A;margin-top:8px;letter-spacing:1px">${t.short}</span><span style="font-size:10px;color:var(--brand);margin-top:5px;font-weight:600">${t.exp.replace('医学经验','执业医师')}</span><span style="font-size:9px;color:#999;margin-top:4px;max-width:88px;text-align:center;line-height:1.3">${t.hospital}</span></div>`},'openO2oDetail('+i+')')}).join('');}
+  else c.innerHTML='<img src="assets/product-area.png" style="width:411.4px;height:40px;display:block">';
+}
+
+/* 学习页课程 */
+const LIVE_COURSES=[{img:'assets/course1.png',time:'2026-11-10 09:30',teacher:'昭昭老师',title:'产科疾病'},{img:'assets/course2.png',time:'2026-11-06 09:30',teacher:'昭昭讲师团队',title:'血液系统'}];
+const REPLAY_COURSES=[{name:'2027临床全程班（6本书）',major:'临床·临床执业医师',day:'有效期剩余385天',prog:'已学：0%',acts:['随堂练习','配套题库','配套资料','班级服务'],group:true},{name:'2027全系统临床执业笔试核心考点',major:'临床·临床执业医师',day:'有效期剩余385天',prog:'已学：0%',acts:['配套资料']}];
+
+/* ========== 班级群 & 班主任会话 IM（单一班级） ========== */
+const CLASS_GROUP={name:'2027临床全程班·1班',teacher:'昭昭老师',members:128};
+let groupUnread=6, groupMute=false, groupNickname='';
+const GROUP_MEMBERS=[
+  {name:'昭昭老师',owner:true,color:'#3B6DF0'},
+  {name:'张同学',color:'#FF4036'},
+  {name:'李同学',color:'#2BB673'},
+  {name:'王同学',color:'#FF9500'},
+  {name:'赵同学',color:'#9B59B6'},
+  {name:'刘同学',color:'#16A085'},
+  {name:'陈同学',color:'#E24B4A'},
+  {name:'杨同学',color:'#5B8CFF'},
+  {name:'周同学',color:'#639922'},
+  {name:'吴同学',color:'#BA7517'},
+  {name:'郑同学',color:'#D4537E'},
+  {name:'孙同学',color:'#378ADD'}
+];
+const CLASS_NOTICES=[
+  {title:'课程安排通知',text:'本周直播答疑调整为每周三、五晚20:00，请同学们提前安排好学习时间。',time:'11-11 10:00'},
+  {title:'开班公告',text:'欢迎加入2027临床全程班！本群由班主任负责，将定期发布课程公告、学习通知与复习资料，请同学们及时查收。',time:'11-08 09:00'},
+  {title:'资料更新通知',text:'消化系统知识点梳理已上传至班级文件，请及时下载学习。',time:'11-05 15:20'},
+  {title:'模拟考试通知',text:'本周六组织模拟考试，范围涵盖已学章节，请提前复习。',time:'11-03 09:00'}
+];
+const CLASS_FILES=[
+  {name:'呼吸系统高频考点.pdf',size:'2.4MB',time:'11-10 18:05'},
+  {name:'循环系统考点汇总.docx',size:'1.1MB',time:'11-08 10:00'},
+  {name:'消化系统知识点梳理.pdf',size:'3.6MB',time:'11-05 15:20'},
+  {name:'泌尿系统必背考点.pdf',size:'2.1MB',time:'11-02 14:00'},
+  {name:'内分泌系统速记表.xlsx',size:'0.8MB',time:'10-28 16:40'},
+  {name:'历年真题高频错题集.pdf',size:'5.2MB',time:'10-25 09:30'}
+];
+const GROUP_MSGS=[
+  {kind:'announce',title:'开班公告',text:'欢迎加入2027临床全程班！本群由班主任负责，将定期发布课程公告、学习通知与复习资料，请同学们置顶关注，及时查收。',time:'11-08 09:00'},
+  {kind:'text',author:'昭昭老师',role:'teacher',text:'同学们好，我是本班班主任昭昭老师。备考期间有任何疑问都可以在群里提出，我会集中解答。',time:'11-08 09:05'},
+  {kind:'notice',text:'【通知】今晚20:00 将进行「呼吸系统」直播答疑，请准时参加。',time:'11-10 18:00'},
+  {kind:'file',name:'呼吸系统高频考点.pdf',size:'2.4MB',time:'11-10 18:05'},
+  {kind:'text',author:'张同学',role:'student',text:'收到，谢谢老师！',time:'11-10 18:20'},
+  {kind:'voice',author:'张同学',role:'student',duration:12,time:'11-10 18:24'},
+  {kind:'voice',author:'李同学',role:'student',duration:8,time:'11-10 18:27'},
+  {kind:'text',author:'昭昭老师',role:'teacher',text:'不客气，有问题随时在群里提问～',time:'11-10 18:21'},
+  {kind:'notice',text:'【通知】本周六将组织一次模拟考试，请提前复习已学章节。',time:'11-11 09:00'}
+];
+function openGroupChat(){
+  groupUnread=0;
+  document.getElementById('chatGroupName').textContent=CLASS_GROUP.name;
+  document.getElementById('chatTeacher').textContent=CLASS_GROUP.teacher;
+  document.getElementById('chatMembers').textContent=CLASS_GROUP.members+'人';
+  renderStudy();
+  go('class-group-chat');
+}
+function renderGroupChat(){
+  document.getElementById('chatMsgs').innerHTML=GROUP_MSGS.map(m=>{
+    if(m.kind==='announce'){
+      return `<div style="background:#FFF7F5;border:1px solid #FFE3DF;border-radius:10px;padding:12px 14px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:#fff;background:var(--brand);padding:2px 8px;border-radius:6px">公告</span><span style="font-size:13px;font-weight:600;color:#1A1A1A">${m.title}</span></div>
+        <div style="font-size:13px;color:#555;line-height:1.7;margin-top:8px">${m.text}</div>
+        <div style="font-size:11px;color:#B0B6C0;margin-top:6px">${m.time}</div>
+      </div>`;
+    }
+    if(m.kind==='notice'){
+      return `<div style="display:flex;justify-content:center;margin-bottom:12px"><div style="background:#E8F0FE;border:1px solid #D3E3FC;border-radius:8px;padding:7px 12px;font-size:12px;color:#3B6DF0;max-width:86%;line-height:1.5">${m.text}</div></div>`;
+    }
+    if(m.kind==='image'){
+      const mine=m.role==='student';
+      return `<div style="display:flex;${mine?'flex-direction:row-reverse':''};margin-bottom:12px;gap:8px">
+        <div style="width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;background:${m.role==='teacher'?'#3B6DF0':'#2BB673'}">${m.role==='teacher'?'师':'我'}</div>
+        <div style="max-width:70%;display:flex;flex-direction:column;${mine?'align-items:flex-end':'align-items:flex-start'}">
+          <div style="font-size:11px;color:#B0B6C0;margin-bottom:4px">${m.author} · ${m.time}</div>
+          <div onclick="viewGroupImage('${m.src}')" style="border-radius:10px;overflow:hidden;cursor:pointer;background:#F5F6F8;box-shadow:0 1px 3px rgba(0,0,0,.06)"><img src="${m.src}" style="width:170px;height:122px;object-fit:cover;display:block"></div>
+        </div>
+      </div>`;
+    }
+    if(m.kind==='file'){
+      if(m.role==='student'){
+        return `<div style="display:flex;flex-direction:row-reverse;margin-bottom:12px;gap:8px">
+          <div style="width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;background:#2BB673">我</div>
+          <div style="max-width:76%;display:flex;flex-direction:column;align-items:flex-end">
+            <div style="font-size:11px;color:#B0B6C0;margin-bottom:4px">${m.author} · ${m.time}</div>
+            <div style="display:flex;align-items:center;gap:10px;background:#FFECEB;border-radius:10px;padding:12px 14px">
+              <span style="color:var(--brand);flex:none">${icon('doc',22)}</span>
+              <div style="min-width:0"><div style="font-size:13px;color:#333;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${m.name}</div><div style="font-size:11px;color:#999;margin-top:2px">${m.size}</div></div>
+              <div style="flex:none;font-size:12px;color:var(--brand);border:1px solid var(--brand);border-radius:12px;padding:4px 10px;cursor:pointer" onclick="event.stopPropagation();toast('资料已开始下载')">下载</div>
+            </div>
+          </div>
+        </div>`;
+      }
+      return `<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px">
+        <span style="color:var(--brand);flex:none">${icon('doc',24)}</span>
+        <div style="flex:1;min-width:0"><div style="font-size:13px;color:#333;font-weight:600">${m.name}</div><div style="font-size:11px;color:#999;margin-top:2px">${m.size} · 班主任上传</div></div>
+        <div style="flex:none;font-size:12px;color:var(--brand);border:1px solid var(--brand);border-radius:12px;padding:4px 12px;cursor:pointer" onclick="event.stopPropagation();toast('资料已开始下载')">下载</div>
+      </div>`;
+    }
+    if(m.kind==='voice'){
+      const mine=m.role==='student';
+      return `<div style="display:flex;${mine?'flex-direction:row-reverse':''};margin-bottom:12px;gap:8px">
+        <div style="width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;background:${m.role==='teacher'?'#3B6DF0':'#2BB673'}">${m.role==='teacher'?'师':'我'}</div>
+        <div style="max-width:70%;display:flex;flex-direction:column;${mine?'align-items:flex-end':'align-items:flex-start'}">
+          <div style="font-size:11px;color:#B0B6C0;margin-bottom:4px">${m.author} · ${m.time}</div>
+          <div onclick="playVoice(this,${m.duration})" style="display:flex;align-items:center;gap:8px;background:${mine?'#FFECEB':'#fff'};padding:9px 14px;border-radius:10px;cursor:pointer;min-width:76px">
+            <span class="vwave"><i></i><i></i><i></i></span>
+            <span style="font-size:13px;color:#333;font-weight:500">${m.duration}″</span>
+          </div>
+        </div>
+      </div>`;
+    }
+    const mine=m.role==='student';
+    return `<div style="display:flex;${mine?'flex-direction:row-reverse':''};margin-bottom:12px;gap:8px">
+      <div style="width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;background:${m.role==='teacher'?'#3B6DF0':'#2BB673'}">${m.role==='teacher'?'师':'我'}</div>
+      <div style="max-width:70%;display:flex;flex-direction:column;${mine?'align-items:flex-end':'align-items:flex-start'}">
+        <div style="font-size:11px;color:#B0B6C0;margin-bottom:4px">${m.author} · ${m.time}</div>
+        <div style="font-size:14px;color:#333;line-height:1.6;background:${mine?'#FFECEB':'#fff'};padding:9px 13px;border-radius:10px">${m.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function sendGroupMsg(){
+  const inp=document.getElementById('chatInput');
+  const v=inp.value.trim();
+  if(!v)return;
+  GROUP_MSGS.push({kind:'text',author:groupNickname||'我',role:'student',text:v,time:'刚刚'});
+  inp.value='';
+  renderGroupChat();
+  const el=document.getElementById('chatMsgs');
+  el.scrollTop=el.scrollHeight;
+}
+const GROUP_SAMPLE_IMGS=['assets/course1.png','assets/course2.png','assets/banner.png'];
+const GROUP_SAMPLE_FILES=[{name:'我的学习笔记.docx',size:'1.2MB'},{name:'错题整理.xlsx',size:'860KB'},{name:'复习计划表.pdf',size:'620KB'}];
+let groupImgIdx=0, groupFileIdx=0;
+function toggleGroupMore(){
+  const p=document.getElementById('groupMorePanel');
+  p.style.display=p.style.display==='none'?'block':'none';
+}
+function closeGroupMore(){document.getElementById('groupMorePanel').style.display='none';}
+function sendGroupImage(){
+  closeGroupMore();
+  const src=GROUP_SAMPLE_IMGS[groupImgIdx%GROUP_SAMPLE_IMGS.length];
+  groupImgIdx++;
+  GROUP_MSGS.push({kind:'image',author:groupNickname||'我',role:'student',src:src,time:'刚刚'});
+  renderGroupChat();
+  const el=document.getElementById('chatMsgs');el.scrollTop=el.scrollHeight;
+}
+function sendGroupFile(){
+  closeGroupMore();
+  const f=GROUP_SAMPLE_FILES[groupFileIdx%GROUP_SAMPLE_FILES.length];
+  groupFileIdx++;
+  GROUP_MSGS.push({kind:'file',author:groupNickname||'我',role:'student',name:f.name,size:f.size,time:'刚刚'});
+  renderGroupChat();
+  const el=document.getElementById('chatMsgs');el.scrollTop=el.scrollHeight;
+}
+function viewGroupImage(src){document.getElementById('groupImgPreview').src=src;document.getElementById('sub-group-img').classList.add('show');}
+function closeGroupImage(){document.getElementById('sub-group-img').classList.remove('show');}
+// ========== 语音通话（拨打班主任） ==========
+let voiceCallSec=0, voiceCallTimer=null, voiceConnectTimer=null;
+let voiceMuted=false, voiceSpeaker=false;
+function callTeacherVoice(){
+  voiceCallSec=0;
+  clearInterval(voiceCallTimer);
+  clearTimeout(voiceConnectTimer);
+  voiceMuted=false;voiceSpeaker=false;
+  document.getElementById('voiceCtlMute').style.background='rgba(255,255,255,.12)';
+  document.getElementById('voiceCtlSpeaker').style.background='rgba(255,255,255,.12)';
+  document.getElementById('voiceTimer').textContent='00:00';
+  document.getElementById('voiceLoading').style.display='block';
+  go('voice-call');
+  voiceConnectTimer=setTimeout(()=>{
+    document.getElementById('voiceLoading').style.display='none';
+    voiceCallTimer=setInterval(()=>{
+      voiceCallSec++;
+      const m=String(Math.floor(voiceCallSec/60)).padStart(2,'0'),s=String(voiceCallSec%60).padStart(2,'0');
+      document.getElementById('voiceTimer').textContent=m+':'+s;
+    },1000);
+  },2500);
+}
+function cancelVoiceCall(){
+  clearTimeout(voiceConnectTimer);
+  clearInterval(voiceCallTimer);
+  document.getElementById('voiceLoading').style.display='none';
+  subBack();
+}
+function endVoiceCall(){
+  clearInterval(voiceCallTimer);
+  clearTimeout(voiceConnectTimer);
+  document.getElementById('voiceLoading').style.display='none';
+  subBack();
+}
+function toggleVoiceMute(){
+  voiceMuted=!voiceMuted;
+  document.getElementById('voiceCtlMute').style.background=voiceMuted?'var(--brand)':'rgba(255,255,255,.12)';
+}
+function toggleVoiceSpeaker(){
+  voiceSpeaker=!voiceSpeaker;
+  document.getElementById('voiceCtlSpeaker').style.background=voiceSpeaker?'var(--brand)':'rgba(255,255,255,.12)';
+}
+const MIC_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>';
+const KEYBOARD_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>';
+let voiceMode=false, recording=false, recSec=0, recTimer=null, voicePlaying=null;
+function toggleVoiceInput(){
+  voiceMode=!voiceMode;
+  document.getElementById('chatInput').style.display=voiceMode?'none':'block';
+  document.getElementById('voiceHoldBtn').style.display=voiceMode?'flex':'none';
+  document.getElementById('voiceToggleIcon').innerHTML=voiceMode?KEYBOARD_SVG:MIC_SVG;
+}
+function startRecord(e){
+  if(!voiceMode)return;
+  if(e)e.preventDefault();
+  recording=true;recSec=0;
+  const b=document.getElementById('voiceHoldBtn');
+  b.textContent='松开 发送';
+  b.style.background='#E8F0FE';b.style.color='#3B6DF0';
+  recTimer=setInterval(()=>{recSec++;b.textContent='松开 发送 '+recSec+'″';},1000);
+}
+function endRecord(){
+  if(!recording)return;
+  recording=false;
+  clearInterval(recTimer);
+  const b=document.getElementById('voiceHoldBtn');
+  b.textContent='按住说话';
+  b.style.background='#F5F6F8';b.style.color='#333';
+  if(recSec>=1){
+    GROUP_MSGS.push({kind:'voice',author:groupNickname||'我',role:'student',duration:recSec,time:'刚刚'});
+    renderGroupChat();
+    const el=document.getElementById('chatMsgs');
+    el.scrollTop=el.scrollHeight;
+  }
+}
+function playVoice(el,sec){
+  if(voicePlaying && voicePlaying!==el){
+    voicePlaying.classList.remove('play');
+    clearTimeout(voicePlaying._t);
+  }
+  if(el.classList.contains('play')){
+    el.classList.remove('play');
+    clearTimeout(el._t);
+    voicePlaying=null;
+    return;
+  }
+  el.classList.add('play');
+  voicePlaying=el;
+  el._t=setTimeout(()=>{el.classList.remove('play');voicePlaying=null;},sec*1000);
+}
+function renderNoticeItem(n,top){
+  return `<div style="background:#FFF7F5;border:1px solid #FFE3DF;border-radius:10px;padding:12px 14px;margin-bottom:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:6px">${top?'<span style="font-size:10px;color:#fff;background:var(--brand);padding:1px 6px;border-radius:4px">置顶</span>':''}<span style="font-size:13px;font-weight:600;color:#1A1A1A">${n.title}</span></div>
+      <span style="font-size:11px;color:#B0B6C0">${n.time}</span>
+    </div>
+    <div style="font-size:13px;color:#555;line-height:1.7;margin-top:6px">${n.text}</div>
+  </div>`;
+}
+function renderFileItem(f){
+  return `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+    <span style="color:var(--brand);flex:none">${icon('doc',22)}</span>
+    <div style="flex:1;min-width:0"><div style="font-size:13px;color:#333;font-weight:600">${f.name}</div><div style="font-size:11px;color:#999;margin-top:2px">${f.size} · ${f.time}</div></div>
+    <div style="flex:none;font-size:12px;color:var(--brand);border:1px solid var(--brand);border-radius:12px;padding:4px 12px;cursor:pointer" onclick="event.stopPropagation();toast('资料已开始下载')">下载</div>
+  </div>`;
+}
+function renderClassSetting(){
+  document.getElementById('setGroupName').textContent=CLASS_GROUP.name;
+  document.getElementById('setGroupNotices').innerHTML=renderNoticeItem(CLASS_NOTICES[0],true);
+  document.getElementById('setGroupFiles').innerHTML=CLASS_FILES.slice(0,3).map(renderFileItem).join('');
+  updateMuteSwitch();
+}
+function openNoticeList(){
+  document.getElementById('noticeListBody').innerHTML=CLASS_NOTICES.map((n,i)=>renderNoticeItem(n,i===0)).join('');
+  document.getElementById('sub-notice-list').classList.add('show');
+}
+function closeNoticeList(){document.getElementById('sub-notice-list').classList.remove('show');}
+function openFileList(){
+  document.getElementById('fileListBody').innerHTML=CLASS_FILES.map(renderFileItem).join('');
+  document.getElementById('sub-file-list').classList.add('show');
+}
+function closeFileList(){document.getElementById('sub-file-list').classList.remove('show');}
+function updateMuteSwitch(){
+  document.getElementById('muteSwitch').style.background=groupMute?'#2BB673':'#E5E6E9';
+  document.getElementById('muteKnob').style.left=groupMute?'22px':'2px';
+}
+function toggleGroupMute(){
+  groupMute=!groupMute;
+  updateMuteSwitch();
+  renderStudy();
+  toast(groupMute?'已开启消息免打扰':'已关闭消息免打扰');
+}
+function renderGroupMembers(){
+  document.getElementById('groupMemberList').innerHTML=GROUP_MEMBERS.map(m=>`
+    <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)">
+      <div style="width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:600;background:${m.color}">${m.name[0]}</div>
+      <div style="flex:1;min-width:0;display:flex;align-items:center;gap:6px">
+        <span style="font-size:14px;color:#1A1A1A;font-weight:500">${m.name}</span>
+        ${m.owner?'<span style="font-size:10px;color:var(--brand);background:var(--brand-light);padding:1px 6px;border-radius:6px">群主</span>':''}
+      </div>
+    </div>`).join('')+'<div style="text-align:center;font-size:12px;color:#B0B6C0;padding:16px 0">共 '+CLASS_GROUP.members+' 人</div>';
+}
+function openNicknameEdit(){
+  document.getElementById('nicknameInput').value=groupNickname;
+  document.getElementById('sub-nickname').classList.add('show');
+}
+function closeNickname(){document.getElementById('sub-nickname').classList.remove('show');}
+function saveNickname(){
+  const v=document.getElementById('nicknameInput').value.trim();
+  groupNickname=v;
+  document.getElementById('nicknameValue').textContent=v||'未设置';
+  closeNickname();
+  toast('群昵称已保存');
+}
+function hl(text,kw){
+  if(!kw)return text;
+  const idx=text.indexOf(kw);
+  if(idx<0)return text;
+  return text.slice(0,idx)+'<span style="color:var(--brand);font-weight:600">'+kw+'</span>'+text.slice(idx+kw.length);
+}
+function doGroupSearch(){
+  const kw=document.getElementById('groupSearchInput').value.trim();
+  const el=document.getElementById('groupSearchResult');
+  if(!kw){el.innerHTML='';return;}
+  const results=GROUP_MSGS.filter(m=>{
+    if(m.kind==='text')return m.text.includes(kw);
+    if(m.kind==='announce')return m.title.includes(kw)||m.text.includes(kw);
+    if(m.kind==='notice')return m.text.includes(kw);
+    if(m.kind==='file')return m.name.includes(kw);
+    return false;
+  });
+  if(!results.length){el.innerHTML='<div style="text-align:center;color:#B0B6C0;font-size:13px;padding:40px 0">未找到相关内容</div>';return;}
+  el.innerHTML=results.map(r=>{
+    let label='',content='',color='#333';
+    if(r.kind==='text'){label=r.author;content=hl(r.text,kw);color=r.role==='student'?'#2BB673':'#3B6DF0';}
+    else if(r.kind==='announce'){label='公告 · '+r.title;content=hl(r.text,kw);color='#FF4036';}
+    else if(r.kind==='notice'){label='通知';content=hl(r.text,kw);color='#3B6DF0';}
+    else if(r.kind==='file'){label='文件';content=hl(r.name,kw);color='#FF4036';}
+    return `<div style="background:#fff;border-radius:10px;padding:13px 14px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:12px;font-weight:600;color:${color}">${label}</span><span style="font-size:11px;color:#B0B6C0">${r.time}</span></div>
+      <div style="font-size:13px;color:#333;line-height:1.6;margin-top:6px">${content}</div>
+    </div>`;
+  }).join('');
+}
+function renderStudy(){
+  const live=LIVE_COURSES.map(c=>`<div onclick="go('video')" style="display:flex;background:#fff;border-radius:10px;margin:0 16px 12px;overflow:hidden;cursor:pointer"><img src="${c.img}" style="width:146px;height:82px;object-fit:cover;flex:none"><div style="flex:1;padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0"><div style="font-size:11px;color:#999">${c.time}</div><div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;color:#333;font-weight:600">${c.teacher}</span><span style="font-size:11px;color:#FF4036;border:1px solid #FF4036;border-radius:10px;padding:2px 9px">观看回放</span></div><div style="font-size:14px;color:#1A1A1A;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.title}</div></div></div>`).join('');
+  const replay=REPLAY_COURSES.map(c=>`<div onclick="go('video')" style="background:#fff;border-radius:10px;margin:0 16px 12px;padding:14px 16px;cursor:pointer"><div style="font-size:15px;color:#1A1A1A;font-weight:600">${c.name}</div><div style="font-size:12px;color:#999;margin-top:5px">${c.major}</div><div style="display:flex;justify-content:space-between;margin-top:10px"><span style="font-size:12px;color:#999">${c.day}</span><span style="font-size:12px;color:#999">${c.prog}</span></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">${c.acts.map(a=>a==='班级服务'?`<span onclick="event.stopPropagation();openGroupChat()" style="position:relative;font-size:12px;color:#FF4036;background:#FFF1F0;border:1px solid #FFD9D5;border-radius:13px;padding:5px 13px;cursor:pointer">班级服务${(!groupMute&&groupUnread>0)?`<span style="position:absolute;top:-7px;right:-8px;min-width:17px;height:17px;border-radius:9px;background:var(--brand);color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;padding:0 5px">${groupUnread>99?'99+':groupUnread}</span>`:''}</span>`:`<span style="font-size:12px;color:#333;background:#F5F6F8;border-radius:13px;padding:5px 13px">${a}</span>`).join('')}</div></div>`).join('');
+  document.getElementById('studyList').innerHTML=live
+    +`<div style="display:flex;align-items:center;padding:4px 16px 10px"><span style="font-size:17px;font-weight:700;color:#1A1A1A">录播</span><span style="font-size:12px;color:#999;margin-left:auto">过期课程 ›</span></div>`
+    +replay
+    +`<div style="display:flex;align-items:center;padding:4px 16px 10px"><span style="font-size:17px;font-weight:700;color:#1A1A1A">音频</span><span style="font-size:12px;color:#999;margin-left:auto">过期音频 ›</span></div>`
+    +REPLAY_COURSES.map(c=>`<div onclick="go('video')" style="background:#fff;border-radius:10px;margin:0 16px 12px;padding:14px 16px;cursor:pointer"><div style="font-size:15px;color:#1A1A1A;font-weight:600">${c.name}</div><div style="font-size:12px;color:#999;margin-top:5px">${c.major}</div><div style="display:flex;justify-content:space-between;margin-top:10px"><span style="font-size:12px;color:#999">${c.day}</span><span style="font-size:12px;color:#999">${c.prog}</span></div></div>`).join('');
+}
+renderStudy();
+
+
+/* 老师数据（唯一数据源：答疑老师与1对1老师共用） */
+const TEACHERS=[
+{t:'李',c:'#FF4036',name:'李老师',dept:'呼吸内科',school:'北京大学医学部',hospital:'北京协和医院',exp:'15年医学经验',intro:'擅长呼吸系统疾病（慢阻肺、哮喘、肺部感染等）的诊疗与考点讲解，讲课通俗易懂、重点突出，善于用口诀帮助记忆，深受学员好评。',busy:false,paid:false,avatar:'assets/teachers/teacher-li.png',rate:'98%',count:356,tags:['深入浅出','耐心细致','考点精准','好评98%']},
+{t:'王',c:'#3B6DF0',name:'王老师',dept:'心血管内科',school:'复旦大学医学院',hospital:'上海瑞金医院',exp:'12年医学经验',intro:'擅长心血管系统疾病（冠心病、心衰、心律失常）的诊疗与考点讲解，逻辑清晰、层层递进，善于结合心电图与临床案例举一反三。',busy:false,paid:true,avatar:'assets/teachers/teacher-wang.png',rate:'97%',count:289,tags:['逻辑清晰','重点突出','举一反三','好评97%']},
+{t:'张',c:'#2BB673',name:'张老师',dept:'消化内科',school:'四川大学华西医学院',hospital:'四川大学华西医院',exp:'18年医学经验',intro:'擅长消化系统疾病（胃炎、消化性溃疡、肝病）的诊疗与考点讲解，临床经验丰富，善于梳理鉴别诊断要点，考点把握精准。',busy:true,paid:false,avatar:'assets/teachers/teacher-zhang.png',rate:'99%',count:412,tags:['经验丰富','讲解通俗','押题精准','好评99%']},
+{t:'刘',c:'#FF9500',name:'刘老师',dept:'神经内科',school:'协和医学院',hospital:'北京协和医院',exp:'10年医学经验',intro:'擅长神经内科常见病（脑血管病、癫痫、头痛）的诊疗与考点讲解，讲解深入浅出，善于用定位思路帮助学员记忆。',busy:false,paid:false,avatar:'assets/teachers/teacher-liu.png',rate:'96%',count:198},
+{t:'陈',c:'#9B59B6',name:'陈老师',dept:'内分泌科',school:'湘雅医学院',hospital:'中南大学湘雅医院',exp:'9年医学经验',intro:'擅长内分泌代谢疾病（糖尿病、甲状腺疾病）的诊疗与考点讲解，注重考点梳理与真题结合，讲解细致耐心。',busy:true,paid:true,avatar:'assets/teachers/teacher-chen.png',rate:'95%',count:167},
+{t:'赵',c:'#16A085',name:'赵老师',dept:'肾内科',school:'同济医学院',hospital:'华中科技大学同济医院',exp:'14年医学经验',intro:'擅长肾内科疾病（肾炎、肾功能不全）的诊疗与考点讲解，重点突出、条理清晰，善于总结常考易错点。',busy:false,paid:false,avatar:'assets/teachers/teacher-zhao.png',rate:'97%',count:234}
+];
+// 1对1服务：仅售前3位老师，商品信息引用 TEACHERS 索引
+// boughtLessons=已购总课时，remainO2oLessons=剩余课时，1对1为预约开小灶服务
+const O2O=[{ti:0,name:'李老师1对1答疑',price:199,unit:19.9,original:29.9,buy:128,owned:true,boughtLessons:20,remainO2oLessons:12,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:1,name:'王老师1对1答疑',price:199,unit:19.9,original:29.9,buy:96,owned:false,boughtLessons:0,remainO2oLessons:0,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:2,name:'张老师1对1答疑',price:229,unit:22.9,original:34.9,buy:73,owned:false,boughtLessons:0,remainO2oLessons:0,coupons:[{threshold:100,off:15},{threshold:200,off:35},{threshold:300,off:60}]}];
+function o2oTeacher(o){const t=TEACHERS[o.ti];return {short:t.name,dept:t.dept,school:t.school,hospital:t.hospital,exp:t.exp,intro:t.intro,avatar:t.avatar,tags:t.tags,name:o.name,price:o.price,unit:o.unit,original:o.original,coupons:o.coupons,buy:o.buy,owned:o.owned,boughtLessons:o.boughtLessons,remainO2oLessons:o.remainO2oLessons,ti:o.ti};}
+let askTabMode=1;
+
+function setAskTab(m){askTabMode=m;
+  document.getElementById('askTab1').style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(m===1?'background:var(--brand);color:#fff;font-weight:600':'color:#666');
+  document.getElementById('askTab2').style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(m===2?'background:var(--brand);color:#fff;font-weight:600':'color:#666');
+  renderAskList();
+}
+function renderAskList(){
+  const el=document.getElementById('askList');
+  if(askTabMode===1){
+    const sorted=[...TEACHERS].sort((a,b)=>(a.busy?1:0)-(b.busy?1:0));
+    el.innerHTML=sorted.map(t=>{
+      const i=TEACHERS.indexOf(t);
+      return `<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px"><div class="avatar" style="overflow:hidden"><img src="${t.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;color:#1A1A1A">${t.name}</span><span style="font-size:11px;color:#999">${t.dept}</span></div><div style="font-size:12px;color:#999;margin-top:5px">${t.hospital} · ${t.exp}</div><div style="display:flex;align-items:center;gap:10px;margin-top:7px"><span style="font-size:12px;color:#FF9500;font-weight:600">★ 好评率 ${t.rate}</span><span style="font-size:12px;color:#999">累计答疑 ${t.count} 次</span></div><div style="font-size:12px;color:#666;line-height:1.6;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%">${t.intro}</div><div style="margin-top:7px"><span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:10px;background:${t.busy?'#F0F1F3':'#E8F8F0'};color:${t.busy?'#999':'#2BB673'}"><span class="dot" style="background:${t.busy?'#C0C4CC':'#2BB673'}"></span>${t.busy?'忙 · 答疑中':'闲 · 可立即咨询'}</span></div></div>${t.busy?`<div style="flex:none;border:1px solid #D9DCE1;color:#999;border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer" onclick="openBook(${i})">去预约</div>`:`<div style="flex:none;background:var(--brand);color:#fff;border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer" onclick="tryConsult(${i})">立即咨询</div>`}</div>`;
+    }).join('');
+  } else {
+    el.innerHTML=TEACHERS.map((t,i)=>`<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px;cursor:pointer" onclick="openBook(${i})"><div class="avatar" style="overflow:hidden"><img src="${t.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;color:#1A1A1A">${t.name}</span><span style="font-size:11px;color:#999">${t.dept}</span></div><div style="font-size:12px;color:#999;margin-top:5px">${t.hospital} · ${t.exp}</div><div style="display:flex;align-items:center;gap:10px;margin-top:7px"><span style="font-size:12px;color:#FF9500;font-weight:600">★ 好评率 ${t.rate}</span><span style="font-size:12px;color:#999">累计答疑 ${t.count} 次</span></div><div style="font-size:12px;color:#666;line-height:1.6;margin-top:6px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%">${t.intro}</div></div><div style="flex:none;background:var(--brand);color:#fff;border-radius:16px;padding:7px 14px;font-size:13px">预约时间</div></div>`).join('');
+  }
+}
+
+let askPayCount=1, askPayTarget=null, askPayIntent='consult';
+let remainCount=3, askBoughtCount=10, lastCallSec=0;
+let callType='即时答疑', callRecordId=null, callTeacherName='', callTeacherDept='', callTeacherSchool='', callTeacherAvatar='';
+let callBalanceWarned=false, callLowMode=false;
+const ASK_PAY_UNIT=19.9; // 按次购买 · 每次单价
+function tryConsult(i){
+  const t=TEACHERS[i];
+  if(!t.paid || remainCount<=0){
+    askPayTarget=i; askPayIntent='consult'; askPayCount=1;
+    renderAskPaySpec();
+    document.getElementById('sub-ask-pay').classList.add('show');
+    return;
+  }
+  remainCount--;
+  startCallWith(t.name,t.dept,t.c,t.avatar,'即时答疑',null,t.hospital+' · '+t.exp);
+}
+function closeAskPay(){document.getElementById('sub-ask-pay').classList.remove('show');}
+function renderAskPaySpec(){
+  const n=askPayCount;
+  const unit=ASK_PAY_UNIT;
+  const total=n*unit;
+  // 满减优惠券（可多张）
+  const coupons=[
+    {threshold:100, off:10},
+    {threshold:200, off:30},
+    {threshold:300, off:50}
+  ];
+  // 自动匹配最优可用券
+  let best=null;
+  for(const c of coupons){ if(total>=c.threshold && (!best || c.off>best.off)) best=c; }
+  const discount=best?best.off:0;
+  const finalPrice=total-discount;
+  const couponHtml=coupons.map(c=>{
+    const usable=total>=c.threshold;
+    const active=best&&best.threshold===c.threshold;
+    return `<div style="flex:none;display:flex;align-items:center;background:${active?'#FFF1F0':'#F7F8FA'};border:1px solid ${active?'#FFB3AC':'#E9EBEE'};border-radius:10px;overflow:hidden">
+      <div style="background:${usable?'linear-gradient(135deg,#FF7A45,#FF4036)':'#D4D8DE'};color:#fff;padding:8px 11px;font-size:13px;font-weight:700">减${c.off}</div>
+      <div style="padding:7px 10px;font-size:11px;color:${usable?'#8A5A00':'#B0B6C0'};border-left:1px dashed ${active?'#FFB3AC':'#E9EBEE'}">满${c.threshold}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('askPaySpecs').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:#999;margin-bottom:8px">优惠券${best?`<span style="color:#FF4036;font-weight:600;margin-left:6px">已享「满${best.threshold}减${best.off}」</span>`:''}</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${couponHtml}</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#F8F9FB;border-radius:12px;padding:16px">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">按次购买</div>
+        <div style="font-size:11px;color:#B0B6C0;margin-top:4px">单次¥${unit} · 原价 ¥39.9</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div onclick="askPayDec()" style="width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #E5E6E9;color:#333;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">−</div>
+        <span id="askPayCount" style="font-size:20px;font-weight:700;color:#1A1A1A;min-width:30px;text-align:center">${n}</span>
+        <div onclick="askPayInc()" style="width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">＋</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:#999">
+      <span>${discount>0?`已减 ¥${discount}`:''}</span>
+      <span>合计 ${discount>0?`<span style="text-decoration:line-through;color:#B0B6C0;margin-right:6px">¥${total.toFixed(1)}</span>`:''}<span style="font-size:20px;font-weight:700;color:#FF4036">¥${finalPrice.toFixed(1)}</span></span>
+    </div>`;
+  document.getElementById('askPayPrice').textContent='¥'+finalPrice.toFixed(1);
+}
+function askPayInc(){if(askPayCount<99){askPayCount++;renderAskPaySpec();}}
+function askPayDec(){if(askPayCount>1){askPayCount--;renderAskPaySpec();}}
+function buyAskPay(){
+  closeAskPay();
+  remainCount += askPayCount;
+  askBoughtCount += askPayCount;
+  if(askPayIntent==='recharge'){
+    // 通话中续费：回到通话继续，重置余额告警
+    callBalanceWarned=false;callLowMode=false;
+    updateCallRemain();
+    o2oAskOwned=true;
+    if(document.getElementById('o2oAskBody'))renderO2oAskPanel();
+    toast('购买成功，已到账 '+askPayCount+' 次');
+    return;
+  }
+  if(askPayTarget!=null){
+    const t=TEACHERS[askPayTarget];
+    t.paid=true;
+    if(askPayIntent==='book'){go('ask-book');}
+    else{remainCount--;startCallWith(t.name,t.dept,t.c,t.avatar,'即时答疑',null,t.hospital+' · '+t.exp);}
+  }
+}
+function renderSuggest(){const qs=['慢阻肺的病因是什么？','慢阻肺的发病机制如何理解？','慢阻肺的诊断依据如何评判？','慢阻肺与哮喘如何鉴别？'];document.getElementById('qSuggest').innerHTML=qs.map(q=>`<div onclick="document.getElementById('qText').value='${q}'" style="background:#F7F8FA;border:1px solid #EEF0F2;border-radius:14px;padding:6px 12px;font-size:12px;color:#555;cursor:pointer">${q}</div>`).join('');document.getElementById('qText').value='';}
+function openAskNote(){renderSuggest();document.getElementById('sub-ask-note').classList.add('show');}
+function closeAskNote(){document.getElementById('sub-ask-note').classList.remove('show');}
+
+/* ========== 问 AI（AI 答疑对话） ========== */
+let AI_MSGS=[];
+function aiAnswer(q){
+  if(!q)return '你好，我是医学助手。把你在学习中遇到的问题告诉我，我会为你详细解答。';
+  if(/慢阻肺|COPD|copd/.test(q)){
+    return '慢阻肺（COPD）是以持续气流受限为特征的慢性呼吸系统疾病。\n\n【病因】吸烟是首要危险因素，其次为空气污染、职业性粉尘与化学物质、感染等。\n\n【诊断】吸入支气管扩张剂后 FEV1/FVC < 0.70，可明确存在持续性气流受限。\n\n【治疗】① 戒烟；② 支气管扩张剂为基础治疗；③ 重者联合吸入糖皮质激素；④ 必要时长期家庭氧疗。\n\n需要我继续讲解鉴别诊断或治疗药物吗？';
+  }
+  if(/哮喘/.test(q)){
+    return '支气管哮喘是以慢性气道炎症和气道高反应性为特征的异质性疾病。\n\n【典型表现】反复发作的喘息、气急、胸闷、咳嗽，多在夜间及凌晨发作。\n\n【与慢阻肺鉴别】哮喘气流受限大多可逆，慢阻肺则为持续性不可逆。\n\n需要我继续讲诊断标准吗？';
+  }
+  return '好的，我来帮你梳理这个考点。\n\n从医学考试角度，建议重点掌握：\n① 病因与发病机制；\n② 典型临床表现；\n③ 诊断依据；\n④ 治疗原则。\n\n你可以继续追问具体方向，或返回选择老师进行视频答疑。';
+}
+function askAI(){
+  const q=document.getElementById('qText').value.trim();
+  if(!q){toast('请先输入你要问的问题');return;}
+  closeAskNote();
+  AI_MSGS=[];
+  if(q){
+    AI_MSGS.push({role:'user',text:q,time:'刚刚'});
+    AI_MSGS.push({role:'ai',text:aiAnswer(q),time:'刚刚'});
+  } else {
+    AI_MSGS.push({role:'ai',text:aiAnswer(''),time:'刚刚'});
+  }
+  renderAIChat();
+  go('ask-ai');
+}
+function goAskTeachers(){
+  const q=document.getElementById('qText').value.trim();
+  if(!q){toast('请先输入你要问的问题');return;}
+  closeAskNote();
+  go('ask-teachers');
+}
+function renderAIChat(){
+  document.getElementById('aiChatMsgs').innerHTML=AI_MSGS.map(m=>{
+    const mine=m.role==='user';
+    const avatar=m.role==='user'?'我':'医';
+    const avBg=m.role==='user'?'#2BB673':'linear-gradient(135deg,#3B6DF0,#5B8CFF)';
+    return `<div style="display:flex;${mine?'flex-direction:row-reverse':''};margin-bottom:14px;gap:8px">
+      <div style="width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;background:${avBg}">${avatar}</div>
+      <div style="max-width:74%;display:flex;flex-direction:column;${mine?'align-items:flex-end':'align-items:flex-start'}">
+        <div style="font-size:11px;color:#B0B6C0;margin-bottom:4px">${mine?'我':'医学助手'} · ${m.time}</div>
+        <div style="font-size:14px;color:#333;line-height:1.7;background:${mine?'#FFECEB':'#fff'};padding:10px 14px;border-radius:10px;white-space:pre-wrap">${m.text}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function sendAIMsg(){
+  const inp=document.getElementById('aiChatInput');
+  const v=inp.value.trim();
+  if(!v)return;
+  AI_MSGS.push({role:'user',text:v,time:'刚刚'});
+  inp.value='';
+  renderAIChat();
+  AI_MSGS.push({role:'ai',text:aiAnswer(v),time:'刚刚'});
+  renderAIChat();
+  const el=document.getElementById('aiChatMsgs');
+  el.scrollTop=el.scrollHeight;
+}
+
+let bookTeacher=0, bookDay=1, bookSlot=-1, bookType='预约答疑';
+const BOOK_WD=['周日','周一','周二','周三','周四','周五','周六'];
+const BOOK_DISABLED=[2,4];
+// 当天不开放预约：不展示今天，从明天开始
+const BOOK_DAYS=(function(){const arr=[];for(let i=0;i<8;i++){const d=new Date();d.setDate(d.getDate()+i);arr.push({i:i,label:BOOK_WD[d.getDay()],md:(d.getMonth()+1)+'月'+d.getDate()+'日',disabled:BOOK_DISABLED.includes(i),tip:'不可约'});}return arr;})();
+const BOOK_SLOTS=(function(){const arr=[];for(let h=9;h<18;h++){const hh=String(h).padStart(2,'0');arr.push(hh+':00');arr.push(hh+':30');}return arr;})();
+let BOOK_SLOT_DISABLED=['10:00','11:30','14:00','16:30'];
+const BOOK_QUESTIONS={'呼吸内科':['慢阻肺的病因是什么？','慢阻肺的诊断依据？','慢阻肺的治疗方案？'],'心血管内科':['冠心病的危险因素？','心衰的分级与治疗？','心律失常如何鉴别？'],'消化内科':['消化性溃疡的病因？','胃炎与溃疡如何鉴别？','肝硬化的并发症？'],'神经内科':['脑梗死的溶栓指征？','癫痫的发作类型？'],'内分泌科':['糖尿病的诊断标准？','甲亢的治疗选择？'],'肾内科':['肾炎的临床表现？','肾衰竭的分期？']};
+function openBook(i){bookTeacher=i;bookDay=1;bookSlot=-1;bookType='预约答疑';const q=document.getElementById('bookQText');if(q)q.value='';if(!TEACHERS[i].paid || remainCount<=0){askPayTarget=i;askPayIntent='book';askPayCount=1;renderAskPaySpec();document.getElementById('sub-ask-pay').classList.add('show');return;}go('ask-book');}
+function bookO2o(i){bookTeacher=i;bookDay=1;bookSlot=-1;bookType='1对1答疑';const q=document.getElementById('bookQText');if(q)q.value='';go('ask-book');}
+function selBookQ(el){document.getElementById('bookQText').value=el.textContent.trim();}
+function renderBook(){
+  const t=TEACHERS[bookTeacher];
+  document.getElementById('bookTeacherAvatar').src=t.avatar;
+  document.getElementById('bookTeacherName').textContent=t.name;
+  document.getElementById('bookTeacherDept').textContent=t.dept;
+  document.getElementById('bookTeacherSchool').textContent=t.hospital+' · '+t.exp;
+  const daysHtml=BOOK_DAYS.filter(d=>d.i>0).map(d=>d.disabled?'<div style="border:1px solid #F0F1F3;border-radius:10px;padding:8px 0;text-align:center;background:#F7F8FA;opacity:.6"><div style="font-size:12px;color:#B0B6C0">'+d.label+'</div><div style="font-size:11px;color:#B0B6C0;margin-top:2px">'+d.md+'</div><div style="font-size:9px;color:#C0C4CC;margin-top:3px">'+d.tip+'</div></div>':'<div onclick="selBookDay('+d.i+')" style="border:1px solid '+(d.i===bookDay?'var(--brand)':'#E5E6E9')+';border-radius:10px;padding:8px 0;text-align:center;cursor:pointer;background:'+(d.i===bookDay?'var(--brand-light)':'#fff')+'"><div style="font-size:12px;color:'+(d.i===bookDay?'var(--brand)':'#333')+'">'+d.label+'</div><div style="font-size:11px;color:'+(d.i===bookDay?'var(--brand)':'#999')+';margin-top:2px">'+d.md+'</div></div>').join('');
+  document.getElementById('bookDays').innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">'+daysHtml+'</div>';
+  document.getElementById('bookSlots').innerHTML=BOOK_SLOTS.map((s,i)=>BOOK_SLOT_DISABLED.includes(s)?'<div style="border:1px solid #F0F1F3;border-radius:8px;padding:8px 0;font-size:13px;text-align:center;background:#F7F8FA;opacity:.55"><div style="color:#C0C4CC">'+s+'</div><div style="font-size:9px;color:#C0C4CC;margin-top:2px">已约满</div></div>':`<div onclick="selBookSlot(${i})" style="border:1px solid ${i===bookSlot?'var(--brand)':'#E5E6E9'};border-radius:8px;padding:8px 0;font-size:13px;text-align:center;cursor:pointer;color:${i===bookSlot?'var(--brand)':'#333'};background:${i===bookSlot?'var(--brand-light)':'#fff'}">${s}</div>`).join('');
+  const qs=BOOK_QUESTIONS[t.dept]||['这个知识点如何理解？','有哪些重点考点？'];
+  document.getElementById('bookQSuggest').innerHTML=qs.map(q=>'<div onclick="selBookQ(this)" style="background:#F7F8FA;border:1px solid #EEF0F2;border-radius:14px;padding:6px 12px;font-size:12px;color:#555;cursor:pointer">'+q+'</div>').join('');
+}
+function selBookDay(i){bookDay=i;bookSlot=-1;renderBook();}
+function selBookSlot(i){bookSlot=i;renderBook();}
+function bookOk(){
+  if(bookSlot<0){alert('请先选择时段');return;}
+  const d=BOOK_DAYS[bookDay];
+  const slot=BOOK_SLOTS[bookSlot];
+  const q=document.getElementById('bookQText').value.trim();
+  const t=TEACHERS[bookTeacher];
+  // 计算预约开始时间戳（今天+bookDay天，拼接时段时分）
+  const now=new Date();
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+bookDay,parseInt(slot),parseInt(slot.split(':')[1]));
+  // 预约成功后：按次扣费，占用该时段（加入已约满），并生成一条「待开始」记录
+  remainCount--;
+  if(!BOOK_SLOT_DISABLED.includes(slot)) BOOK_SLOT_DISABLED.push(slot);
+  RECORDS.push({id:Date.now(),n:t.name,d:t.dept,school:t.hospital+' · '+t.exp,type:bookType,time:d.md+' '+slot,slot:slot,bookTs:start.getTime(),ts:Date.now(),state:'待开始',question:q,avatar:t.avatar});
+  toast('预约成功，已短信通知老师');
+  goO2oService('record');
+}
+
+let callSec=0, callTimer, callConnectTimer=null;
+let callShare=false, callMsgOpen=false, callQOpen=false, callMuted=false, callCamOff=false, callSpeaker=false;
+function resetCallCtl(){
+  callShare=false;callMsgOpen=false;callQOpen=false;callMuted=false;callCamOff=false;callSpeaker=false;
+  document.getElementById('callShare').style.display='none';
+  document.getElementById('callMiniTeacher').style.display='none';
+  document.getElementById('callMsg').style.display='none';
+  document.getElementById('callQBody').style.display='none';
+  document.getElementById('callQArrow').textContent='▾';
+  ['ctlMute','ctlCam','ctlShare','ctlMsg','ctlSpeaker'].forEach(id=>document.getElementById(id).style.background='rgba(255,255,255,.12)');
+}
+function startCall(){
+  callSec=0;clearInterval(callTimer);clearTimeout(callConnectTimer);resetCallCtl();
+  callBalanceWarned=false;callLowMode=false;
+  // 进入「连接中」状态：显示 Loading，2.5 秒后接通
+  document.getElementById('callLoading').style.display='block';
+  document.getElementById('callTimer').textContent='00:00';
+  updateCallRemain();
+  callConnectTimer=setTimeout(()=>{
+    document.getElementById('callLoading').style.display='none';
+    callTimer=setInterval(()=>{
+      callSec++;
+      const m=String(Math.floor(callSec/60)).padStart(2,'0'),s=String(callSec%60).padStart(2,'0');
+      document.getElementById('callTimer').textContent=m+':'+s;
+      tickBalance();
+    },1000);
+  },2500);
+}
+// 按次收费：进入通话时已扣次，通话中无需再按分钟检查余额
+function tickBalance(){
+  updateCallRemain();
+}
+function updateCallRemain(){
+  const el=document.getElementById('callRemain');
+  if(el) el.textContent='剩余 '+remainCount+' 次';
+}
+function openBalance(){
+  document.getElementById('balanceRemain').textContent='剩余 '+remainCount+' 次';
+  document.getElementById('sub-balance').classList.add('show');
+}
+function closeBalance(){document.getElementById('sub-balance').classList.remove('show');}
+function balanceRecharge(){
+  closeBalance();
+  askPayTarget=null;askPayIntent='recharge';askPayCount=1;
+  renderAskPaySpec();
+  document.getElementById('sub-ask-pay').classList.add('show');
+}
+function balanceNo(){
+  closeBalance();
+  callLowMode=true;
+  updateCallRemain();
+}
+function cancelConnecting(){
+  clearTimeout(callConnectTimer);
+  clearInterval(callTimer);
+  document.getElementById('callLoading').style.display='none';
+  subBack();
+}
+function startCallWith(name,dept,c,avatar,type,recordId,school){
+  callType=type||'即时答疑';
+  callRecordId=recordId||null;
+  callTeacherName=name;
+  callTeacherDept=dept||'';
+  callTeacherSchool=school||'';
+  callTeacherAvatar=avatar||'';
+  const full=dept&&name.indexOf('·')<0?(name+' · '+dept):name;
+  document.getElementById('callName').textContent=full;
+  document.getElementById('callVideoLabel').textContent=name;
+  document.getElementById('callMiniLabel').textContent=name;
+  // 连接中 Loading 层的信息
+  document.getElementById('callLoadingName').textContent=full;
+  if(avatar){
+    document.getElementById('callAvatar').src=avatar;
+    document.getElementById('callMiniTeacherImg').src=avatar;
+    document.getElementById('callMsgTeacherAvatar').src=avatar;
+    document.getElementById('rateAvatar').src=avatar;
+    document.getElementById('callLoadingAvatar').src=avatar;
+  }
+  const qel=document.getElementById('qText');
+  const q=(qel&&qel.value.trim())||'慢阻肺的病因是什么？';
+  document.getElementById('callQTitle').textContent=q;
+  document.getElementById('callQFull').textContent=q;
+  go('call');
+}
+/* ---------- 模拟来电（教师发起视频） ---------- */
+function demoIncomingCall(){document.getElementById('incomingCall').classList.add('show');}
+function rejectIncomingCall(){
+  document.getElementById('incomingCall').classList.remove('show');
+  toast('已拒绝视频来电');
+}
+function acceptIncomingCall(){
+  document.getElementById('incomingCall').classList.remove('show');
+  const t=TEACHERS[0];
+  const q=document.getElementById('qText');
+  if(q)q.value='慢阻肺的病因是什么？想连视频看题讲解。';
+  startCallWith(t.name,t.dept,t.c,t.avatar,'即时答疑',null,t.hospital+' · '+t.exp);
+}
+function endCall(){
+  clearInterval(callTimer);
+  clearTimeout(callConnectTimer);
+  document.getElementById('callLoading').style.display='none';
+  document.getElementById('sub-balance').classList.remove('show');
+  lastCallSec=callSec;
+  // 按次收费：进入通话时已扣次，挂断不再扣费
+  // 更新评分页信息
+  rateRecordId=null;
+  document.getElementById('rateName').textContent=callTeacherName+(callTeacherDept?' · '+callTeacherDept:'');
+  document.getElementById('rateDur').textContent=fmtDur(callSec);
+  goReplace('rate');
+}
+function fmtDur(sec){const m=Math.floor(sec/60),s=sec%60;return m+'分'+String(s).padStart(2,'0')+'秒';}
+function toggleCallQ(){callQOpen=!callQOpen;document.getElementById('callQBody').style.display=callQOpen?'block':'none';document.getElementById('callQArrow').textContent=callQOpen?'▴':'▾';}
+function toggleShare(){
+  callShare=!callShare;
+  document.getElementById('callShare').style.display=callShare?'block':'none';
+  document.getElementById('callMiniTeacher').style.display=callShare?'block':'none';
+  document.getElementById('ctlShare').style.background=callShare?'var(--brand)':'rgba(255,255,255,.12)';
+}
+function toggleCallMsg(){callMsgOpen=!callMsgOpen;document.getElementById('callMsg').style.display=callMsgOpen?'block':'none';document.getElementById('ctlMsg').style.background=callMsgOpen?'var(--brand)':'rgba(255,255,255,.12)';}
+function toggleMute(){callMuted=!callMuted;document.getElementById('ctlMute').style.background=callMuted?'var(--brand)':'rgba(255,255,255,.12)';}
+function toggleCam(){callCamOff=!callCamOff;document.getElementById('ctlCam').style.background=callCamOff?'var(--brand)':'rgba(255,255,255,.12)';}
+function toggleSpeaker(){callSpeaker=!callSpeaker;document.getElementById('ctlSpeaker').style.background=callSpeaker?'var(--brand)':'rgba(255,255,255,.12)';}
+
+let rateStars=5, rateRecordId=null;
+const RATE_TAGS=['讲课很细致','解释得通俗易懂','思路清晰','重点突出','很有耐心','回答专业','举一反三','时间控制得好','讲解节奏偏快','重点不够突出','解答不够详细','有点着急','回复较慢'];
+let rateTagPicked=[];
+function renderStars(){
+  const r=rateRecordId?RECORDS.find(x=>x.id===rateRecordId):null;
+  if(r&&r.rated&&r.stars){
+    rateStars=r.stars;
+    rateTagPicked=(r.tags||[]).slice();
+    document.getElementById('rateText').value=r.review||'';
+  } else {
+    rateStars=5;
+    rateTagPicked=[];
+    document.getElementById('rateText').value='';
+  }
+  const el=document.getElementById('stars');
+  el.innerHTML='★★★★★'.split('').map((_,i)=>`<span id="st${i}" onclick="setStar(${i})" style="color:${i<rateStars?'#FF9500':'#E0E2E6'}">★</span>`).join('');
+  renderRateTags();
+}
+function renderRateTags(){
+  document.getElementById('rateTags').innerHTML=RATE_TAGS.map((t,i)=>`<span id="rt${i}" onclick="toggleRateTag(${i})" style="font-size:13px;color:${rateTagPicked.includes(i)?'var(--brand)':'#666'};background:${rateTagPicked.includes(i)?'var(--brand-light)':'#F5F6F8'};border:1px solid ${rateTagPicked.includes(i)?'#FFD9D5':'#F0F1F3'};border-radius:14px;padding:6px 13px;cursor:pointer;transition:.12s">${t}</span>`).join('');
+}
+function toggleRateTag(i){
+  const idx=rateTagPicked.indexOf(i);
+  const el=document.getElementById('rt'+i);
+  if(idx>-1){
+    rateTagPicked.splice(idx,1);
+    el.style.color='#666';el.style.background='#F5F6F8';el.style.borderColor='#F0F1F3';
+  } else {
+    rateTagPicked.push(i);
+    el.style.color='var(--brand)';el.style.background='var(--brand-light)';el.style.borderColor='#FFD9D5';
+  }
+  document.getElementById('rateText').value=rateTagPicked.map(k=>RATE_TAGS[k]).join('，');
+}
+function setStar(i){rateStars=i+1;for(let k=0;k<5;k++)document.getElementById('st'+k).style.color=k<rateStars?'#FF9500':'#E0E2E6';}
+function rateOk(){
+  const stars=rateStars;
+  const review=document.getElementById('rateText').value.trim();
+  const tags=rateTagPicked.slice();
+  // 评分后：优先关联待评价记录（rateRecordId），其次通话记录（callRecordId），否则新增一条
+  if(rateRecordId){
+    const r=RECORDS.find(x=>x.id===rateRecordId);
+    if(r){r.rated=true;r.state='已完成';r.stars=stars;r.review=review;r.tags=tags;}
+  } else if(callRecordId){
+    const r=RECORDS.find(x=>x.id===callRecordId);
+    if(r){r.state='已完成';r.rated=true;r.duration=fmtDur(lastCallSec);r.stars=stars;r.review=review;r.tags=tags;}
+  } else {
+    const now=new Date();
+    const timeStr=(now.getMonth()+1)+'-'+now.getDate()+' '+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    RECORDS.push({id:Date.now(),n:callTeacherName,d:callTeacherDept,school:callTeacherSchool,type:callType,time:timeStr,duration:fmtDur(lastCallSec),ts:Date.now(),state:'已完成',rated:true,stars:stars,review:review,tags:tags,avatar:callTeacherAvatar,content:'本次答疑已结束，感谢你的评价。'});
+  }
+  rateRecordId=null;
+  goReplaceO2oService('record');
+}
+
+let recFilter=1, recStateFilter=2, recMode='ask';
+const _nowTs=Date.now();
+function _fmtBookTime(t){const d=new Date(t);return (d.getMonth()+1)+'月'+d.getDate()+'日 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+const RECORDS=[
+{id:1,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:'11-10 10:00',ts:new Date(2026,10,10,10,0).getTime(),state:'进行中',question:'想系统了解一下脑血管病的鉴别诊断，尤其是脑梗死和脑出血的影像学区分。',avatar:'assets/teachers/teacher-liu.png'},
+{id:2,n:'王老师',d:'心血管',school:'上海瑞金医院 · 12年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs+3*3600*1000),bookTs:_nowTs+3*3600*1000,ts:_nowTs,state:'待开始',question:'冠心病的危险因素有哪些？另外心绞痛和心肌梗死如何鉴别？',avatar:'assets/teachers/teacher-wang.png'},
+{id:3,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs+1*3600*1000),bookTs:_nowTs+1*3600*1000,ts:_nowTs,state:'待开始',avatar:'assets/teachers/teacher-chen.png'},
+{id:4,n:'李老师',d:'呼吸内科',school:'北京协和医院 · 15年医学经验',type:'即时答疑',time:'11-10 14:30',duration:'12分08秒',ts:new Date(2026,10,10,14,30).getTime(),state:'已完成',rated:false,avatar:'assets/teachers/teacher-li.png',content:'本次答疑围绕「慢阻肺的病因与诊断」展开。李老师结合你的提问重点讲解了：① 慢阻肺首要病因是吸烟，其次为空气污染与职业粉尘；② 诊断核心为吸入支气管扩张剂后 FEV1/FVC＜0.70；③ 与哮喘的鉴别要点。已梳理 3 个需重点记忆的考点。'},
+{id:5,n:'张老师',d:'消化内科',school:'四川大学华西医院 · 18年医学经验',type:'即时答疑',time:'11-09 20:10',duration:'08分45秒',ts:new Date(2026,10,9,20,10).getTime(),state:'已完成',rated:true,stars:5,review:'老师讲得很细致，把消化性溃疡的病因和治疗思路梳理得很清楚，还给了记忆口诀。',tags:[0,2,5],avatar:'assets/teachers/teacher-zhang.png',content:'本次答疑围绕「消化性溃疡的诊治」展开。张老师重点讲解了：① 幽门螺杆菌感染是主要病因；② 胃溃疡与十二指肠溃疡的疼痛节律差异；③ 根除 Hp 的四联疗法方案。已生成 5 道配套练习题供巩固。'},
+{id:6,n:'李老师',d:'呼吸内科',school:'北京协和医院 · 15年医学经验',type:'1对1答疑',time:'11-08 15:00',duration:'25分30秒',ts:new Date(2026,10,8,15,0).getTime(),state:'已完成',rated:false,avatar:'assets/teachers/teacher-li.png',content:'本次 1对1 视频答疑围绕「慢阻肺诊断与鉴别」展开。李老师结合你的薄弱点，重点讲解了肺功能检查的判读方法、COPD 与哮喘的鉴别诊断，并给出 3 条高频考点记忆口诀。'},
+{id:7,n:'王老师',d:'心血管内科',school:'上海瑞金医院 · 12年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs+2*3600*1000),bookTs:_nowTs+2*3600*1000,ts:_nowTs-3600*1000,state:'待开始',question:'想系统梳理一下心律失常的鉴别诊断思路。',avatar:'assets/teachers/teacher-wang.png'},
+{id:8,n:'李老师',d:'呼吸内科',school:'北京协和医院 · 15年医学经验',type:'1对1答疑',time:_fmtBookTime(_nowTs+5*3600*1000),bookTs:_nowTs+5*3600*1000,ts:_nowTs-3600*1000,state:'待开始',avatar:'assets/teachers/teacher-li.png'},
+{id:9,n:'张老师',d:'消化内科',school:'四川大学华西医院 · 18年医学经验',type:'预约答疑',time:'11-07 09:00',ts:new Date(2026,10,7,9,0).getTime(),state:'已取消',question:'想咨询一下慢性胃炎和消化性溃疡的饮食调理注意事项。',avatar:'assets/teachers/teacher-zhang.png'},
+{id:10,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'预约答疑',time:'11-06 20:00',ts:new Date(2026,10,6,20,0).getTime(),state:'已取消',avatar:'assets/teachers/teacher-chen.png'},
+{id:11,n:'赵老师',d:'肾内科',school:'华中科技大学同济医院 · 14年医学经验',type:'即时答疑',time:'11-11 13:00',ts:new Date(2026,10,11,13,0).getTime(),state:'进行中',question:'想咨询一下肾炎的临床表现和肾衰竭的分期判断。',avatar:'assets/teachers/teacher-zhao.png'},
+{id:12,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:'11-09 15:30',duration:'18分20秒',ts:new Date(2026,10,9,15,30).getTime(),state:'已完成',rated:false,avatar:'assets/teachers/teacher-liu.png',content:'本次预约答疑围绕「脑血管病鉴别诊断」展开。刘老师重点讲解了：① 脑梗死与脑出血的鉴别要点；② TIA 的临床表现与处理原则；③ 癫痫用药的选择。已梳理 4 个高频考点。'},
+{id:13,n:'张老师',d:'消化内科',school:'四川大学华西医院 · 18年医学经验',type:'1对1答疑',time:'11-11 12:30',ts:new Date(2026,10,11,12,30).getTime(),state:'进行中',question:'想系统梳理一下消化性溃疡的诊断要点和用药方案。',avatar:'assets/teachers/teacher-zhang.png'},
+{id:14,n:'王老师',d:'心血管内科',school:'上海瑞金医院 · 12年医学经验',type:'1对1答疑',time:'11-05 16:00',ts:new Date(2026,10,5,16,0).getTime(),state:'已取消',question:'想系统梳理一下冠心病和心衰的诊断与治疗。',avatar:'assets/teachers/teacher-wang.png'},
+{id:15,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'1对1答疑',time:'11-04 19:00',ts:new Date(2026,10,4,19,0).getTime(),state:'已取消',question:'想咨询一下糖尿病的诊断标准和用药调整。',avatar:'assets/teachers/teacher-chen.png'},
+{id:16,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs-20*60*1000),bookTs:_nowTs-20*60*1000,ts:_nowTs-20*60*1000,state:'已过期',question:'想咨询一下脑血管病的用药注意事项。',avatar:'assets/teachers/teacher-liu.png'},
+{id:17,n:'王老师',d:'心血管内科',school:'上海瑞金医院 · 12年医学经验',type:'1对1答疑',time:_fmtBookTime(_nowTs-2*3600*1000),bookTs:_nowTs-2*3600*1000,ts:_nowTs-2*3600*1000,state:'已过期',question:'想系统梳理一下冠心病的心电图判读。',avatar:'assets/teachers/teacher-wang.png'},
+{id:18,n:'赵老师',d:'肾内科',school:'华中科技大学同济医院 · 14年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs-5*60*1000),bookTs:_nowTs-5*60*1000,ts:_nowTs-3600*1000,state:'待开始',question:'想咨询一下肾功能不全的饮食注意事项。',avatar:'assets/teachers/teacher-zhao.png'},
+{id:19,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:'11-08 16:00',duration:'15分40秒',ts:new Date(2026,10,8,16,0).getTime(),state:'已完成',rated:true,stars:5,review:'老师讲解很清晰，脑血管病的鉴别诊断思路一下理顺了。',tags:[1,4],avatar:'assets/teachers/teacher-liu.png',content:'本次预约答疑围绕「脑血管病鉴别诊断」展开，重点讲解了脑梗死与脑出血的影像学区分要点。'},
+{id:20,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs-3*3600*1000),bookTs:_nowTs-3*3600*1000,ts:_nowTs-3*3600*1000,state:'已过期',question:'想咨询一下糖尿病的用药调整和饮食管理。',avatar:'assets/teachers/teacher-chen.png'},
+{id:21,n:'李老师',d:'呼吸内科',school:'北京协和医院 · 15年医学经验',type:'1对1答疑',time:'11-07 14:00',duration:'30分20秒',ts:new Date(2026,10,7,14,0).getTime(),state:'已完成',rated:true,stars:4,review:'1对1答疑很细致，慢阻肺的诊断要点讲得很透。',tags:[2,5],avatar:'assets/teachers/teacher-li.png',content:'本次 1对1 答疑围绕「慢阻肺诊断与治疗」展开，重点讲解了肺功能判读与长期管理方案。'},
+{id:22,n:'赵老师',d:'肾内科',school:'华中科技大学同济医院 · 14年医学经验',type:'1对1答疑',time:_fmtBookTime(_nowTs-15*60*1000),bookTs:_nowTs-15*60*1000,ts:_nowTs-15*60*1000,state:'已过期',question:'想咨询一下肾炎的诊断和治疗方案。',avatar:'assets/teachers/teacher-zhao.png'}
+];
+function setRecTab(f,el){recFilter=f;const tabsId=recMode==='svc'?'#svcRecTabs':'#recTabs';document.querySelectorAll(tabsId+' .rectab').forEach(p=>p.classList.remove('on'));el.classList.add('on');recStateFilter=REC_TYPE_STATES[f][0];renderRecStateTabs();renderRecords();}
+function setRecStateTab(f,el){recStateFilter=f;const cid=recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?'svcRecStateTabs':'recStateTabs');document.querySelectorAll('#'+cid+' .recchip').forEach(p=>p.classList.remove('on'));el.classList.add('on');renderRecords();}
+function stateColor(s){return s==='待开始'?'#FF9500':(s==='进行中'?'#FF4036':(s==='已取消'?'#B0B6C0':(s==='已过期'?'#FF8A3D':'#999')));}
+const REC_STATES=['','待开始','进行中','已完成','已取消','已过期'];
+// 各类型可选的状态（索引）：即时答疑无「待开始/已取消/已过期」
+const REC_TYPE_STATES={1:[3],2:[1,3,4,5],3:[1,3,4,5],4:[1,3,4,5]};
+function renderRecStateTabs(){
+  const idxs=REC_TYPE_STATES[recFilter]||[1,2,3,4];
+  let html='';
+  for(const i of idxs){
+    html+='<div class="recchip'+(recStateFilter===i?' on':'')+'" data-state="'+i+'" onclick="setRecStateTab('+i+',this)"><span class="sd"></span>'+REC_STATES[i]+'</div>';
+  }
+  document.getElementById(recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?'svcRecStateTabs':'recStateTabs')).innerHTML=html;
+}
+function recTime(r){return r.bookTs!=null?r.bookTs:r.ts;}
+function sortRecords(list){
+  const prog=list.filter(r=>r.state==='进行中');
+  const wait=list.filter(r=>r.state==='待开始').sort((a,b)=>recTime(a)-recTime(b)); // 距开始最近的在最上
+  const done=list.filter(r=>r.state==='已完成').sort((a,b)=>recTime(b)-recTime(a));
+  const exp=list.filter(r=>r.state==='已过期').sort((a,b)=>recTime(b)-recTime(a));
+  const end=list.filter(r=>r.state==='已取消').sort((a,b)=>recTime(b)-recTime(a));
+  return [...prog,...wait,...done,...exp,...end];
+}
+function recActionBtn(r){
+  const b=(t,c,s)=>`<div onclick="event.stopPropagation();${c}" style="font-size:12px;padding:5px 12px;border-radius:14px;cursor:pointer;${s}">${t}</div>`;
+  if(r.state==='进行中')return b('继续答疑',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
+  if(r.state==='待开始'){
+    const reached=r.bookTs&&r.bookTs<=Date.now();
+    if(reached)return b('发起视频',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
+    return b('取消预约',`openCancelFromList(${r.id})`,'background:#F5F6F8;color:#666;');
+  }
+  if(r.state==='已完成'&&!r.rated)return b('去评价',`rateFromList(${r.id})`,'background:var(--brand);color:#fff;');
+  if(r.state==='已完成'&&r.rated)return b('去查看',`openRecordDetail(${r.id})`,'background:#F5F6F8;color:#666;');
+  if(r.state==='已过期'){
+    const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
+    if(overMs<30*60*1000)return b('发起视频',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
+    return b('重新预约',`rebook(${r.id})`,'border:1px solid var(--brand);color:var(--brand);');
+  }
+  if(r.state==='已取消')return b('重新预约',`rebook(${r.id})`,'border:1px solid var(--brand);color:var(--brand);');
+  return '';
+}
+function renderRecords(){
+let recs;
+// 类型筛选
+if(recFilter===4)recs=RECORDS.filter(r=>r.type==='预约答疑'||(r.type==='即时答疑'&&r.state==='已完成'));
+else if(recFilter===1)recs=RECORDS.filter(r=>r.type==='即时答疑');
+else if(recFilter===2)recs=RECORDS.filter(r=>r.type==='预约答疑');
+else recs=RECORDS.filter(r=>r.type==='1对1答疑');
+// 状态筛选
+recs=recs.filter(r=>r.state===REC_STATES[recStateFilter]);
+recs=sortRecords(recs);
+document.getElementById(recMode==='o2o'?'o2oRecordList':(recMode==='svc'?'svcRecordList':'recordList')).innerHTML=recs.map(r=>`<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openRecordDetail(${r.id})"><div class="avatar" style="width:44px;height:44px;overflow:hidden"><img src="${r.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;color:#1A1A1A;font-weight:600">${r.n}<span style="font-size:11px;color:#999;font-weight:400;margin-left:6px">${r.d}</span></div><div style="margin-top:5px"><span style="display:inline-flex;align-items:center;font-size:10px;line-height:1;padding:3px 7px;border-radius:5px;font-weight:600;background:${r.type==='即时答疑'?'#EAF1FF':(r.type==='1对1答疑'?'#F3EEFF':'#FFF1F0')};color:${r.type==='即时答疑'?'#2F6BFF':(r.type==='1对1答疑'?'#6B4EE6':'#E8352F')}">${r.type}</span></div><div style="font-size:11px;color:#B0B6C0;margin-top:3px">${r.time}</div></div><div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px">${recActionBtn(r)}</div></div>`).join('');}
+let curRecordId=null;
+function openRecordDetail(id){curRecordId=id;go('ask-detail');}
+function openCancelFromList(id){curRecordId=id;openCancel();}
+function rateFromList(id){
+  rateRecordId=id;curRecordId=id;
+  const r=RECORDS.find(x=>x.id===id);
+  if(r){
+    document.getElementById('rateAvatar').src=r.avatar;
+    document.getElementById('rateName').textContent=r.n+(r.d?' · '+r.d:'');
+    document.getElementById('rateDur').textContent=r.duration||'';
+  }
+  go('rate');
+}
+let editQId=null;
+function openEditQuestion(id){
+  editQId=id;
+  const r=RECORDS.find(x=>x.id===id);
+  document.getElementById('editQText').value=r.question||'';
+  document.getElementById('sub-edit-q').classList.add('show');
+}
+function closeEditQ(){document.getElementById('sub-edit-q').classList.remove('show');}
+function saveEditQ(){
+  const r=RECORDS.find(x=>x.id===editQId);
+  if(r){
+    const v=document.getElementById('editQText').value.trim();
+    r.question=v;
+  }
+  closeEditQ();
+  toast('问题已更新');
+  renderRecordDetail();
+}
+function rebook(id){
+  const r=RECORDS.find(x=>x.id===id);
+  if(!r)return;
+  const ti=TEACHERS.findIndex(t=>t.name===r.n);
+  openBook(ti>=0?ti:0);
+  const q=document.getElementById('bookQText');
+  if(q&&r.question)q.value=r.question;
+}
+function openCancel(){
+  const r=RECORDS.find(x=>x.id===curRecordId);
+  if(!r)return;
+  const leftMs=(r.bookTs||Date.now())-Date.now();
+  const leftMin=leftMs/60000;
+  if(leftMin<=30){
+    toast('距开始不足30分钟，暂不支持取消');
+    return;
+  }
+  document.getElementById('cancelTip').innerHTML='确定要取消本次预约吗？<br>取消后该时段将释放。';
+  document.getElementById('cancelBtn').textContent='确认取消';
+  document.getElementById('sub-cancel').classList.add('show');
+}
+function closeCancel(){document.getElementById('sub-cancel').classList.remove('show');}
+function confirmCancel(){
+  closeCancel();
+  const r=RECORDS.find(x=>x.id===curRecordId);
+  if(r){
+    r.state='已取消';
+    if(r.slot){const i=BOOK_SLOT_DISABLED.indexOf(r.slot);if(i>-1)BOOK_SLOT_DISABLED.splice(i,1);}
+    toast('已取消预约，老师该时段已释放');
+  }
+  goO2oService('record');
+}
+function renderRecordDetail(){const r=RECORDS.find(x=>x.id===curRecordId);if(!r)return;
+let acts='';
+if(r.state==='进行中')acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','预约答疑',${r.id},'${r.school}')">发起视频呼叫</div>`;
+else if(r.state==='待开始'){
+  if(r.bookTs&&r.bookTs<=Date.now())acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">发起视频</div>`;
+  else acts=`<div style="height:46px;margin-top:24px;border:1px solid #D9DCE1;color:#666;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer" onclick="openCancel()">取消预约</div>`;
+}
+else if(r.state==='已完成'&&!r.rated)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rateFromList(${r.id})">去评价</div>`;
+else if(r.state==='已完成'&&r.rated)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rateFromList(${r.id})">编辑评价</div>`;
+else if(r.state==='已过期'){
+  const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
+  if(overMs<30*60*1000)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">发起视频</div>`;
+  else acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rebook(${r.id})">重新预约</div>`;
+}
+else if(r.state==='已取消')acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rebook(${r.id})">重新预约</div>`;
+const timeLabel=r.type==='预约答疑'?'预约时间':'答疑时间';
+const durationRow=r.duration?`<div style="border-top:1px solid var(--line)"></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px"><span style="color:#999">答疑时长</span><span style="color:#333">${r.duration}</span></div>`:'';
+const doneExtra=r.state==='已完成'?`<div style="background:linear-gradient(135deg,#FFF7F5,#FFF3F1);border:1px solid #FFE3DF;border-radius:10px;padding:16px;margin-top:12px"><div style="font-size:14px;font-weight:600;color:#1A1A1A">答疑小结</div><div style="font-size:13px;color:#555;line-height:1.8;margin-top:8px">${r.content}</div></div>`:'';
+const rateExtra=(r.state==='已完成'&&r.rated)?`<div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px"><div style="font-size:14px;font-weight:600;color:#1A1A1A">我的评价</div><div style="font-size:17px;color:#FF9500;letter-spacing:2px;margin-top:10px">${'★'.repeat(r.stars||5)}${'☆'.repeat(5-(r.stars||5))}</div>${r.review?`<div style="font-size:13px;color:#555;line-height:1.7;margin-top:8px">${r.review}</div>`:''}${(r.tags&&r.tags.length)?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${r.tags.filter(i=>RATE_TAGS[i]).map(i=>`<span style="font-size:12px;color:var(--brand);background:var(--brand-light);border:1px solid #FFD9D5;border-radius:14px;padding:4px 12px">${RATE_TAGS[i]}</span>`).join('')}</div>`:''}</div>`:'';
+let questionExtra='';
+if(r.state==='待开始'||r.state==='已取消'||r.state==='已过期'){
+  if(r.question){
+    questionExtra=`<div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px"><div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:14px;font-weight:600;color:#1A1A1A">答疑问题</div><span style="font-size:12px;color:var(--brand);cursor:pointer" onclick="openEditQuestion(${r.id})">修改</span></div><div style="font-size:13px;color:#555;line-height:1.7;margin-top:8px">${r.question}</div></div>`;
+  } else {
+    questionExtra=`<div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer" onclick="openEditQuestion(${r.id})"><div><div style="font-size:14px;font-weight:600;color:#1A1A1A">答疑问题</div><div style="font-size:12px;color:#999;margin-top:4px">提前填写问题，方便老师了解你的疑问</div></div><span style="font-size:13px;color:var(--brand)">填写 ›</span></div>`;
+  }
+} else if(r.state==='进行中'&&r.question){
+  questionExtra=`<div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px"><div style="font-size:14px;font-weight:600;color:#1A1A1A">答疑问题</div><div style="font-size:13px;color:#555;line-height:1.7;margin-top:8px">${r.question}</div></div>`;
+}
+const stateTxt=r.state+(r.state==='已完成'&&r.rated?' · 已评价':'');
+document.getElementById('detailBody').innerHTML=`<div style="background:#fff;border-radius:10px;padding:16px;display:flex;align-items:center;gap:12px"><div class="avatar" style="width:56px;height:56px;overflow:hidden;flex:none"><img src="${r.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:16px;font-weight:600;color:#1A1A1A">${r.n}</span><span style="font-size:12px;color:#999">${r.d}</span></div><div style="font-size:12px;color:#999;margin-top:5px">${r.school}</div><div style="font-size:12px;color:${stateColor(r.state)};margin-top:5px">${stateTxt}</div></div></div><div style="background:#fff;border-radius:10px;padding:16px;margin-top:12px"><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px"><span style="color:#999">服务类型</span><span style="color:#333">${r.type}</span></div>${durationRow}<div style="border-top:1px solid var(--line)"></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px"><span style="color:#999">${timeLabel}</span><span style="color:#333">${r.time}</span></div></div>${doneExtra}${rateExtra}${questionExtra}${acts}`;}
+
+let o2oCur=0, o2oPayCount=1;
+function openO2oDetail(i){o2oCur=i;go('o2o-detail');}
+function renderO2oDetail(){
+  const x=o2oTeacher(O2O[o2oCur]);
+  document.getElementById('o2oAvatar').src=x.avatar;
+  document.getElementById('o2oName').textContent=x.name;
+  document.getElementById('o2oDept').textContent=x.dept;
+  document.getElementById('o2oTags').innerHTML=(x.tags||[]).map(t=>`<span style="font-size:12px;color:#E8352F;background:#FFF1F0;border:1px solid #FFD9D5;border-radius:6px;padding:4px 10px;font-weight:500">${t}</span>`).join('');
+  document.getElementById('o2oIntro').textContent=x.intro+' 毕业于'+x.school+'，'+x.exp+'。';
+  document.getElementById('o2oPrice').textContent=(x.unit||19.9).toFixed(1);
+  renderO2oReviews();
+}
+const O2O_REVIEWS=[{u:'张同学',stars:5,txt:'李老师讲得很细，慢阻肺的诊断标准一下就理清了，还给了记忆口诀。',time:'3天前'},{u:'刘同学',stars:5,txt:'很有耐心，我基础差问了很久，老师全程没有不耐烦，讲得特别清楚。',time:'1周前'},{u:'王同学',stars:4,txt:'解释得很到位，举一反三，帮我把哮喘和慢阻肺的鉴别点串起来了。',time:'2周前'}];
+function renderO2oReviews(){
+  document.getElementById('o2oReviews').innerHTML=O2O_REVIEWS.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:#3B6DF0;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center">${r.u[0]}</div><span style="font-size:13px;color:#333;font-weight:600;margin-left:10px">${r.u}</span><span style="font-size:13px;color:#FF9500;margin-left:10px;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><span style="font-size:11px;color:#B0B6C0;margin-left:auto">${r.time}</span></div><div style="font-size:13px;color:#555;line-height:1.7;margin-top:10px">${r.txt}</div></div>`).join('')+'<div style="text-align:center;font-size:12px;color:#999;padding:16px 0 4px;cursor:pointer">查看全部 128 条评价 ›</div>';
+}
+function openO2oSpec(){
+  o2oPayCount=1;
+  const t=o2oTeacher(O2O[o2oCur]);
+  document.getElementById('o2oPayTeacher').textContent=t.short+' · '+t.dept;
+  renderO2oSpec();
+  document.getElementById('sub-o2o-spec').classList.add('show');
+}
+function closeO2oSpec(){document.getElementById('sub-o2o-spec').classList.remove('show');}
+function renderO2oSpec(){
+  const o=O2O[o2oCur];
+  const unit=o.unit||19.9, original=o.original||29.9;
+  const n=o2oPayCount;
+  const total=n*unit;
+  const coupons=o.coupons||[];
+  // 自动匹配当前课时下最优满减券
+  let best=null;
+  for(const c of coupons){if(total>=c.threshold&&(!best||c.off>best.off))best=c;}
+  const discount=best?best.off:0;
+  const finalPrice=total-discount;
+  const couponHtml=coupons.map(c=>{
+    const usable=total>=c.threshold;
+    const active=best&&best.threshold===c.threshold;
+    return `<div style="flex:none;display:flex;align-items:center;background:${active?'#FFF1F0':'#F7F8FA'};border:1px solid ${active?'#FFB3AC':'#E9EBEE'};border-radius:10px;overflow:hidden">
+      <div style="background:${usable?'linear-gradient(135deg,#FF7A45,#FF4036)':'#D4D8DE'};color:#fff;padding:8px 11px;font-size:13px;font-weight:700">减${c.off}</div>
+      <div style="padding:7px 10px;font-size:11px;color:${usable?'#8A5A00':'#B0B6C0'};border-left:1px dashed ${active?'#FFB3AC':'#E9EBEE'}">满${c.threshold}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('o2oSpecs').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;color:#999;margin-bottom:8px">优惠券${best?`<span style="color:#FF4036;font-weight:600;margin-left:6px">已享「满${best.threshold}减${best.off}」</span>`:'<span style="margin-left:6px">未满足满减门槛</span>'}</div>
+      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:2px">${couponHtml}</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#F8F9FB;border-radius:12px;padding:16px">
+      <div>
+        <div style="font-size:14px;font-weight:600;color:#1A1A1A">按课时购买</div>
+        <div style="font-size:11px;color:#B0B6C0;margin-top:4px">单课时¥${unit.toFixed(1)} · 原价 ¥${original.toFixed(1)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div onclick="o2oPayDec()" style="width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid #E5E6E9;color:#333;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">−</div>
+        <span id="o2oPayCount" style="font-size:20px;font-weight:700;color:#1A1A1A;min-width:30px;text-align:center">${n}</span>
+        <div onclick="o2oPayInc()" style="width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;font-size:20px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">＋</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:#999">
+      <span>${discount>0?`已减 ¥${discount}`:'暂无可用满减券'}</span>
+      <span>合计 ${discount>0?`<span style="text-decoration:line-through;color:#B0B6C0;margin-right:6px">¥${total.toFixed(1)}</span>`:''}<span style="font-size:20px;font-weight:700;color:#FF4036">¥${finalPrice.toFixed(1)}</span></span>
+    </div>`;
+  document.getElementById('o2oSpecPrice').textContent='¥'+finalPrice.toFixed(1);
+}
+function o2oPayInc(){if(o2oPayCount<99){o2oPayCount++;renderO2oSpec();}}
+function o2oPayDec(){if(o2oPayCount>1){o2oPayCount--;renderO2oSpec();}}
+function buyO2O(){
+  closeO2oSpec();
+  const add=o2oPayCount;
+  O2O[o2oCur].owned=true;
+  O2O[o2oCur].boughtLessons+=add;
+  O2O[o2oCur].remainO2oLessons+=add;
+  toast('购买成功，已到账 '+add+' 课时');
+  go('o2o-service');
+}
+// 课时格式化：课时数入参，输出「X课时」
+function fmtRemain(n){return n+'课时';}
+let o2oTabMode='teacher';
+function goO2oService(tab){o2oTabMode=tab||'teacher';go('o2o-service');}
+function goReplaceO2oService(tab){o2oTabMode=tab||'teacher';goReplace('o2o-service');}
+let o2oSvcSub='ask', o2oAskOwned=true;
+function setO2oSvcTab(mode,el){
+  o2oSvcSub=mode;
+  const ask=mode==='ask';
+  document.getElementById('o2oAskPanel').style.display=ask?'block':'none';
+  document.getElementById('o2oSvcPanel').style.display=ask?'none':'block';
+  document.querySelectorAll('#o2oSvcTabs .rectab').forEach((p,i)=>p.classList.toggle('on',(i===0)===ask));
+  if(ask)renderO2oAskPanel();
+}
+function renderO2oAskCounts(){renderO2oAskPanel();}
+function renderO2oAskPanel(){
+  const body=document.getElementById('o2oAskBody');if(!body)return;
+  const sw=document.getElementById('o2oAskSwitch'),knob=document.getElementById('o2oAskKnob');
+  if(sw)sw.style.background=o2oAskOwned?'#2BB673':'#E5E6E9';
+  if(knob)knob.style.left=o2oAskOwned?'22px':'2px';
+  if(!o2oAskOwned){
+    body.innerHTML=`<div style="background:#fff;border-radius:10px;padding:28px 16px;text-align:center">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">${icon('ask',26)}</div>
+      <div style="font-size:14px;font-weight:600;color:#333">暂未购买答疑次数</div>
+      <div style="font-size:11px;color:#999;margin-top:6px;line-height:1.6">购买后可预约老师发起答疑</div>
+      <div class="btn-brand" style="height:40px;margin:16px auto 0;width:150px;font-size:13px" onclick="openAskRecharge()">去购买次数</div>
+    </div>`;
+    return;
+  }
+  body.innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px">
+    <div style="width:44px;height:44px;border-radius:12px;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none">${icon('ask',22)}</div>
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;color:#1A1A1A">答疑次数</span><span style="font-size:10px;color:var(--brand);background:var(--brand-light);padding:2px 6px;border-radius:4px;font-weight:600">按次</span></div>
+      <div style="font-size:12px;color:#999;margin-top:4px">已购 <span style="color:#333;font-weight:600">${askBoughtCount}</span> 次 · 剩余 <span style="color:var(--brand);font-weight:600">${remainCount}</span> 次</div>
+      <div style="font-size:11px;color:#B0B6C0;margin-top:3px">可预约老师，发起答疑</div>
+    </div>
+    <div style="flex:none;border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap" onclick="go('ask-teachers')">预约老师</div>
+  </div>`;
+}
+function toggleAskOwned(){o2oAskOwned=!o2oAskOwned;renderO2oAskPanel();}
+function openAskRecharge(){
+  askPayTarget=null;askPayIntent='recharge';askPayCount=1;renderAskPaySpec();
+  document.getElementById('sub-ask-pay').classList.add('show');
+}
+function setO2oTab(tab){
+  o2oTabMode=tab;
+  const isTeacher=tab==='teacher';
+  document.getElementById('o2oTeacherPanel').style.display=isTeacher?'block':'none';
+  document.getElementById('o2oRecordPanel').style.display=isTeacher?'none':'block';
+  const t1=document.getElementById('o2oTabTeacher');
+  const t2=document.getElementById('o2oTabRecord');
+  t1.style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(isTeacher?'background:var(--brand);color:#fff;font-weight:600':'color:#666');
+  t2.style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(isTeacher?'color:#666':'background:var(--brand);color:#fff;font-weight:600');
+  if(isTeacher){
+    setO2oSvcTab(o2oSvcSub);
+  }else{
+    // 仅在首次进入「服务记录」时初始化类型/状态筛选；从预约/评分/详情页返回时保留原 tab 与状态
+    const firstSvc=recMode!=='svc';
+    recMode='svc';
+    if(firstSvc){
+      recFilter=4;recStateFilter=REC_TYPE_STATES[4][0];
+      document.querySelectorAll('#svcRecTabs .rectab').forEach((p,i)=>p.classList.toggle('on',i===0));
+    }
+    renderRecStateTabs();renderRecords();
+  }
+}
+function renderO2oService(){
+  const owned=O2O.filter(x=>x.owned);
+  const list=owned.length?owned.map(x=>{const t=o2oTeacher(x);return `<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px"><div class="avatar" style="overflow:hidden"><img src="${t.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#1A1A1A">${t.short} · ${t.dept}</div><div style="font-size:12px;color:#999;margin-top:4px">${t.hospital} · ${t.exp}</div><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span style="font-size:12px;color:#666">已购 ${fmtRemain(t.boughtLessons)}</span><span style="font-size:12px;color:var(--brand);font-weight:600">剩余 ${fmtRemain(t.remainO2oLessons)}</span></div></div><div style="flex:none"><div style="border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer" onclick="bookO2o(${t.ti})">预约时间</div></div></div>`}).join(''):`<div style="text-align:center;padding:60px 20px;color:#999"><div style="font-size:40px;margin-bottom:12px">🎓</div><div style="font-size:14px">暂未购买1对1服务</div><div style="font-size:12px;margin-top:6px">购买后可与专属老师预约时间开小灶</div><div class="btn-brand" style="height:42px;margin:20px auto 0;width:180px" onclick="goShopO2o()">去选购老师</div></div>`;
+  document.getElementById('o2oServiceList').innerHTML=list;
+}
+function goShopO2o(){
+  go('home');
+  document.querySelectorAll('#shopTabs .pill').forEach(p=>p.classList.toggle('on', p.dataset.tab==='1'));
+  renderShop('1');
+}
+function toggleO2oOwned(){
+  O2O[0].owned=!O2O[0].owned;
+  updateO2oSwitch();
+  renderO2oService();
+}
+function updateO2oSwitch(){
+  const on=O2O[0].owned;
+  const sw=document.getElementById('o2oOwnedSwitch');
+  const knob=document.getElementById('o2oOwnedKnob');
+  if(sw)sw.style.background=on?'#2BB673':'#E5E6E9';
+  if(knob)knob.style.left=on?'22px':'2px';
+}
+
+function fit(){const ph=document.querySelector('.phone');const w=ph?ph.offsetWidth:411.4;const h=ph?ph.offsetHeight:731.4;if(location.search.indexOf('flat')>-1){const s=Math.min(411.4/w,731.4/h);document.getElementById('stage').style.transform='scale('+s+')';return;}const s=Math.min(window.innerWidth/w,window.innerHeight/h)*0.84;document.getElementById('stage').style.transform='scale('+s+')';}
+window.addEventListener('resize',fit);fit();
+function tick(){const d=new Date();document.getElementById('clock').textContent=d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0');}
+tick();setInterval(tick,30000);
+renderShop('0');
+renderAnn();
+loadCloudPrd();
+const initPage=new URLSearchParams(location.search).get('page');
+if(initPage) go(initPage);
+// 返回应用导航（重新选择医考/督学）
+function goBackNav(){
+  const sc=new URLSearchParams(location.search).get('sharecode');
+  location.href='index.html?v=20261207'+(sc?'&sharecode='+encodeURIComponent(sc):'');
+}
+// 轻量吐司提示
+let _toastTimer=null;
+function toast(msg){
+  let el=document.getElementById('toast');
+  if(!el){
+    el=document.createElement('div');
+    el.id='toast';
+    el.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:999;background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:11px 20px;border-radius:8px;max-width:78%;text-align:center;line-height:1.5;pointer-events:none;transition:opacity .25s;';
+    document.querySelector('.screen').appendChild(el);
+  }
+  el.textContent=msg;
+  el.style.opacity='1';
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>{el.style.opacity='0';},2000);
+}
+</script>
+</body>
+</html>

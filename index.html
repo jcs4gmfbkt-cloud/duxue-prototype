@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>昭昭医考 · 原型导航</title>
+<style>
+  :root{
+    --brand:#FF4036;
+    --brand-deep:#E8352F;
+    --ink:#1A1A1A;
+    --sub:#666;
+    --muted:#999;
+    --line:#EDEDED;
+    --bg:#F6F7F9;
+    --card:#fff;
+    --blue:#165DFF;
+    --green:#00B578;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(160deg,#FFF1F0 0%,#F6F7F9 40%,#F0F6FF 100%);min-height:100vh;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:48px 20px 64px}
+  .head{text-align:center;margin-bottom:40px}
+  .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--brand-deep));color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 24px rgba(255,64,54,.28)}
+  .head h1{font-size:24px;font-weight:700;letter-spacing:.5px}
+  .head p{color:var(--muted);font-size:14px;margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;cursor:pointer;text-decoration:none;color:inherit;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.08);border-color:transparent}
+  .card::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .card.yikao::before{background:linear-gradient(90deg,var(--brand),#FF8A7A)}
+  .card.duxue::before{background:linear-gradient(90deg,var(--blue),#6EA8FF)}
+  .card .icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
+  .card.yikao .icon{background:#FFF1F0;color:var(--brand)}
+  .card.duxue .icon{background:#EAF1FF;color:var(--blue)}
+  .card h2{font-size:18px;font-weight:700;margin-bottom:8px}
+  .card .desc{font-size:13px;color:var(--sub);line-height:1.7;flex:1}
+  .card .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+  .card .tag{font-size:12px;color:var(--sub);background:#F5F6F8;border-radius:20px;padding:4px 12px}
+  .card .go{margin-top:18px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:4px}
+  .card.yikao .go{color:var(--brand)}
+  .card.duxue .go{color:var(--blue)}
+  .foot{text-align:center;color:var(--muted);font-size:12px;margin-top:36px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <div class="logo">昭</div>
+      <h1>昭昭医考 · 原型导航</h1>
+      <p>请选择要查看的原型</p>
+    </div>
+    <div class="grid">
+      <a class="card yikao" href="yikao.html?v=20261207">
+        <div class="icon">📱</div>
+        <h2>医考APP</h2>
+        <div class="desc">昭昭医考 C 端 App 高保真原型，覆盖题库、学习、即时答疑、预约答疑、1对1服务、班级群等核心功能。</div>
+        <div class="tags"><span class="tag">题库</span><span class="tag">1对1服务</span><span class="tag">即时答疑</span><span class="tag">班级群</span></div>
+        <div class="go">进入医考APP →</div>
+      </a>
+      <a class="card duxue" href="duxue.html?v=20261207">
+        <div class="icon">👩‍🏫</div>
+        <h2>督学APP</h2>
+        <div class="desc">督学（老师端）增量原型，覆盖预约答疑、接听视频、AI 答疑备课辅助、班级群 IM 等功能。</div>
+        <div class="tags"><span class="tag">预约答疑</span><span class="tag">AI答疑</span><span class="tag">接听视频</span><span class="tag">班级群</span></div>
+        <div class="go">进入督学APP →</div>
+      </a>
+    </div>
+    <div class="foot">高保真交互原型 · 仅供产品评审与演示使用</div>
+  </div>
+  <script>
+    // 跳转时自动携带 sharecode，避免子页面提示「链接不完整」
+    var sc = new URLSearchParams(location.search).get('sharecode');
+    if (sc) {
+      document.querySelectorAll('.card').forEach(function (card) {
+        var h = card.getAttribute('href');
+        card.setAttribute('href', h + (h.indexOf('?') > -1 ? '&' : '?') + 'sharecode=' + encodeURIComponent(sc));
+      });
+    }
+  </script>
+</body>
+</html>

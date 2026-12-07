@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store">
+<title>督学APP增量原型 · 1对1答疑 + 班级群IM</title>
+<style>
+:root{
+  --primary:#2F7BF6;
+  --primary-deep:#1D63DB;
+  --primary-soft:#EAF2FE;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --text-1:#1C2333;
+  --text-2:#6B7486;
+  --text-3:#9AA3B2;
+  --line:#EDF0F5;
+  --orange:#FF9D2B;
+  --green:#22B573;
+  --red:#F0453C;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(28,42,80,.05),0 6px 20px rgba(28,42,80,.07);
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  background:linear-gradient(160deg,#EDF2FA 0%,#F6F8FC 60%);
+  min-height:100vh;
+  overflow-x:hidden;
+  color:var(--text-1);
+  display:flex;flex-direction:column;align-items:center;
+  padding:32px 16px 60px;
+}
+/* ===== 页头说明 ===== */
+.page-head{max-width:920px;width:100%;margin-bottom:26px}
+.page-head h1{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.page-head h1 em{font-style:normal;color:var(--primary)}
+.page-head p{font-size:13px;color:var(--text-2);margin-top:6px;line-height:1.7}
+.perm-toggle{
+  margin-top:14px;display:inline-flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid var(--line);border-radius:99px;
+  padding:9px 16px 9px 12px;font-size:13px;color:var(--text-1);
+  box-shadow:var(--shadow);cursor:pointer;user-select:none;
+}
+.switch{width:42px;height:24px;border-radius:99px;background:#D4DCE8;position:relative;transition:background .25s var(--ease);flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .25s var(--ease)}
+.perm-toggle.on .switch{background:var(--green)}
+.perm-toggle.on .switch::after{transform:translateX(18px)}
+.perm-toggle .tag{font-size:12px;font-weight:600;color:var(--green)}
+.perm-toggle:not(.on) .tag{color:var(--text-3)}
+
+/* ===== 布局：手机 + 说明 ===== */
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;justify-content:center}
+.notes{width:300px;display:flex;flex-direction:column;gap:14px}
+.note-card{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.note-card h3{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.note-card h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--primary);flex:none}
+.note-card ul{list-style:none;margin-top:10px}
+.note-card li{font-size:12.5px;color:var(--text-2);line-height:1.75;padding-left:14px;position:relative}
+.note-card li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:#C6D8F7}
+.note-card li b{color:var(--text-1)}
+
+/* ===== 手机框架 ===== */
+.phone{
+  width:min(392px,calc(100vw - 32px));height:800px;background:#0E1524;border-radius:46px;padding:10px;
+  box-shadow:0 24px 60px rgba(20,35,70,.25);position:relative;flex:none;
+}
+.phone-screen{
+  width:100%;height:100%;background:var(--bg);border-radius:37px;overflow:hidden;
+  position:relative;
+}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#0E1524;border-radius:0 0 16px 16px;z-index:60}
+.statusbar{height:44px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:14px;font-weight:600;color:var(--text-1);background:transparent;position:relative;z-index:5}
+.statusbar .right{display:flex;gap:5px;align-items:center;font-size:12px}
+
+/* 页面 */
+.page{position:absolute;inset:0;padding-top:44px;display:none;flex-direction:column;background:var(--bg)}
+.page.active{display:flex}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* TabBar */
+.tabbar{height:78px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 8px 22px;flex:none;position:relative}
+.tabbar.hide{display:none}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--text-3);cursor:pointer;transition:color .2s}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--primary);font-weight:600}
+.tab .badge{position:absolute;top:-4px;right:14px;background:var(--red);color:#fff;font-size:10px;padding:1px 5px;border-radius:99px}
+.tab{position:relative}
+
+/* ===== 通用组件 ===== */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.chip{font-size:10px;padding:2px 7px;border-radius:6px;font-weight:600}
+.chip.blue{background:var(--primary-soft);color:var(--primary)}
+.chip.orange{background:#FFF3E3;color:#E08A00}
+.chip.green{background:#E6F7EF;color:#17945C}
+.chip.gray{background:#F0F2F6;color:var(--text-2)}
+.chip.red{background:#FDECEB;color:var(--red)}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:600;border-radius:10px;transition:all .15s var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-ghost{background:var(--primary-soft);color:var(--primary)}
+
+/* ===== 工作台 ===== */
+.home-hero{background:linear-gradient(150deg,#DCEDFF 0%,#EFF6FF 55%,var(--bg) 100%);padding:14px 20px 20px;margin-top:-44px;padding-top:58px}
+.hero-row{display:flex;justify-content:space-between;align-items:center}
+.campus{font-size:20px;font-weight:800;display:flex;align-items:center;gap:6px}
+.campus svg{width:16px;height:16px;stroke:var(--primary);fill:none;stroke-width:2}
+.hello{display:flex;align-items:center;gap:10px;margin-top:16px}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8FBDF9,#5E9BF0);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.hello .t{font-size:16px;font-weight:700}
+.date{margin-left:auto;font-size:12px;color:var(--text-2);display:flex;align-items:center;gap:5px}
+.date svg{width:14px;height:14px;stroke:var(--primary);fill:none;stroke-width:2}
+
+.stat-card{margin:16px 16px 0;padding:18px 8px 14px;display:flex}
+.stat-cell{flex:1;text-align:center;position:relative}
+.stat-cell+.stat-cell::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
+.stat-cell .num{font-size:22px;font-weight:800;color:var(--text-1)}
+.stat-cell .lab{font-size:12px;color:var(--text-2);margin-top:4px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 16px 0}
+.mini-card{padding:14px 16px;cursor:pointer;transition:transform .15s var(--ease)}
+.mini-card:active{transform:scale(.98)}
+.mini-head{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600}
+.mini-head svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round}
+.mini-card .val{font-size:20px;font-weight:800;margin-top:10px}
+.mini-foot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--text-2);display:flex;justify-content:space-between;align-items:center}
+.mini-foot .link{color:var(--primary);display:flex;align-items:center;gap:2px}
+.mini-foot svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ★ 工作台双入口（答疑 / 1对1答疑，按权限分别显示） */
+.entry-caption{margin:14px 16px 0;font-size:11px;color:var(--text-3);letter-spacing:.01em}
+.entry-caption b{color:var(--text-2)}
+.entry-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 16px 0}
+.entry-card{border-radius:14px;padding:13px 13px 11px;color:#fff;cursor:pointer;position:relative;overflow:hidden;transition:transform .15s var(--ease);min-height:112px}
+.entry-card:active{transform:scale(.98)}
+.entry-card.ask{background:linear-gradient(135deg,#2F7BF6 0%,#5A9BFF 100%);box-shadow:0 6px 18px rgba(47,123,246,.28)}
+.entry-card.o2o{background:linear-gradient(135deg,#5B4BE8 0%,#8E7BFF 100%);box-shadow:0 6px 18px rgba(91,75,232,.28)}
+.entry-card::after{content:"";position:absolute;right:-26px;top:-26px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.14)}
+.e-ic{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.e-ic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.e-title{font-size:15.5px;font-weight:800;margin-top:9px;letter-spacing:.02em;position:relative;z-index:1}
+.e-sub{font-size:10.5px;opacity:.82;margin-top:2px;position:relative;z-index:1}
+.e-foot{font-size:10.5px;opacity:.9;margin-top:7px;position:relative;z-index:1}
+.e-badge{position:absolute;top:10px;right:10px;background:#fff;color:var(--primary);font-size:9.5px;font-weight:800;border-radius:99px;padding:2px 7px;z-index:2}
+.e-badge.red{color:#E03B32;animation:pulseBadge 1.8s infinite}
+@keyframes pulseBadge{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.entry-grid.single{grid-template-columns:1fr}
+.entry-grid.single .entry-card{display:flex;align-items:center;gap:12px;padding:15px 16px;min-height:0}
+/* 未授权入口必须彻底不渲染，优先级高于单列布局 */
+.entry-grid .entry-card.off{display:none!important}
+.entry-grid.single .e-ic{width:40px;height:40px;border-radius:12px}
+.entry-grid.single .e-ic svg{width:22px;height:22px}
+.entry-grid.single .e-body{flex:1}
+.entry-grid.single .e-title{margin-top:0;font-size:16px}
+.entry-grid.single .e-sub{font-size:11px;margin-top:2px}
+.entry-grid.single .e-foot{display:none}
+.entry-grid.single .e-badge{position:static;margin-left:auto;padding:5px 10px;font-size:10.5px;flex:none}
+.qa-off-hint{display:none;margin:14px 16px 0;padding:14px 16px;font-size:12.5px;color:var(--text-3);line-height:1.7;border:1px dashed #D5DCE8;background:#FBFCFE}
+.qa-off-hint.show{display:block}
+/* 预约答疑日期筛选条 */
+.date-bar{position:relative;display:flex;align-items:center;gap:8px;margin:12px 16px 2px}
+.date-scroll{display:flex;gap:8px;flex:1;min-width:0;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.date-scroll::-webkit-scrollbar{display:none}
+.date-chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--text-2);font-size:12px;font-family:inherit;padding:6px 12px;border-radius:99px;cursor:pointer;transition:all .2s var(--ease);display:flex;align-items:center;gap:3px}
+.date-chip .ds{color:var(--text-3);font-size:10.5px}
+.date-chip .n{color:var(--text-3);font-size:11px}
+.date-chip.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(47,123,246,.22)}
+.date-chip.active .ds,.date-chip.active .n{color:rgba(255,255,255,.75)}
+.date-chip.picker{border-style:dashed;color:var(--text-2);flex:none;background:#fff}
+.date-bar .date-chip.picker.active{border-style:solid;background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(47,123,246,.22)}
+/* 日期选择 · 底部日历面板 */
+.dp-mask{position:absolute;inset:0;background:rgba(15,23,42,.38);z-index:62;display:none}
+.dp-mask.show{display:block;animation:fadeIn .18s var(--ease)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.dp-sheet{position:absolute;left:0;right:0;bottom:0;z-index:63;background:#fff;border-radius:20px 20px 0 0;padding:14px 16px 22px;transform:translateY(100%);transition:transform .24s var(--ease);box-shadow:0 -8px 30px rgba(20,35,70,.18)}
+.dp-sheet.show{transform:translateY(0)}
+.dp-head{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px}
+.dp-title{font-size:15px;font-weight:700}
+.dp-nav{width:32px;height:32px;border-radius:50%;background:#F2F4F8;border:none;font-size:18px;color:var(--text-1);cursor:pointer;line-height:1;padding:0}
+.dp-week{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--text-3);text-align:center;padding-bottom:6px}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.dp-day{height:40px;border:none;background:transparent;border-radius:10px;font-family:inherit;font-size:13.5px;color:var(--text-1);cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
+.dp-day.empty{visibility:hidden}
+.dp-day.today{color:var(--primary);font-weight:700;background:var(--primary-soft)}
+.dp-day.sel{background:var(--primary);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(47,123,246,.3)}
+.dp-day .dot{position:absolute;bottom:5px;width:4px;height:4px;border-radius:50%;background:var(--primary)}
+.dp-day.sel .dot{background:#fff}
+.dp-foot{display:flex;gap:10px;margin-top:12px}
+.dp-btn{flex:1;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--text-2);font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.dp-btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+/* 工作台 · 今日答疑数量条 */
+.ask-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 16px 0}
+.stat-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:transform .15s var(--ease)}
+.stat-item:active{transform:scale(.98)}
+.stat-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.stat-ic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stat-ic.orange{background:linear-gradient(135deg,#FF8A3C,#FFB05C)}
+.stat-ic.blue{background:linear-gradient(135deg,#2F7BF6,#6AA6FF)}
+.stat-label{font-size:11px;color:var(--text-3)}
+.stat-val{font-size:20px;font-weight:800;color:var(--text);line-height:1.2;margin-top:2px}
+.stat-val .unit{font-size:10.5px;font-weight:500;color:var(--text-3);margin-left:2px}
+.stat-item.alert .stat-val{color:#E03B32}
+/* 权限预设条 */
+.perm-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.perm-label{font-size:12.5px;color:var(--text-2)}
+.perm-chip{border:1px solid var(--line);background:#fff;color:var(--text-2);font-size:12px;font-family:inherit;padding:7px 12px;border-radius:99px;cursor:pointer;transition:all .2s var(--ease)}
+.perm-chip.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;box-shadow:0 4px 12px rgba(47,123,246,.25)}
+.perm-demo{border:none;background:#111827;color:#fff;font-size:12px;font-family:inherit;padding:8px 14px;border-radius:99px;cursor:pointer;font-weight:600}
+/* ★ 来电浮层（微信视频通话式） */
+.call-overlay{position:absolute;inset:0;z-index:80;display:none;flex-direction:column;background:radial-gradient(120% 80% at 50% 0%,#2B3550 0%,#0E1116 60%,#080A0F 100%);color:#fff;padding:36px 24px 30px}
+.call-overlay.show{display:flex;animation:coIn .28s var(--ease)}
+@keyframes coIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+.co-topbar{display:flex;justify-content:center;font-size:12px;color:rgba(255,255,255,.6)}
+.co-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:-10px}
+.co-ring-wrap{position:relative;width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+.co-ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(120,200,255,.5);animation:ringOut 2.4s ease-out infinite}
+.co-ring.d2{animation-delay:.8s}
+.co-ring.d3{animation-delay:1.6s}
+@keyframes ringOut{0%{transform:scale(.72);opacity:.85}100%{transform:scale(1.35);opacity:0}}
+.co-ava{width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#FFB56B,#FF8F3C);color:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700;box-shadow:0 12px 36px rgba(0,0,0,.5);position:relative;z-index:1}
+.co-name{font-size:22px;font-weight:700;margin-top:20px;letter-spacing:.02em}
+.co-action{font-size:13px;color:rgba(255,255,255,.62);margin-top:8px}
+.co-cls{font-size:11.5px;color:rgba(255,255,255,.42);margin-top:6px}
+.co-qcard{display:flex;gap:9px;align-items:flex-start;margin-top:22px;padding:12px 14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:12px;max-width:290px}
+.co-qtag{flex:none;width:18px;height:18px;border-radius:5px;background:var(--primary);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.co-qtext{font-size:12.5px;line-height:1.65;color:rgba(255,255,255,.82)}
+.co-wait{display:flex;align-items:center;gap:6px;margin-top:16px;font-size:11.5px;color:rgba(255,255,255,.55)}
+.co-dot{width:6px;height:6px;border-radius:50%;background:#FFB020;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:.3}50%{opacity:1}}
+.co-btns{display:flex;justify-content:center;gap:42px;padding-bottom:8px}
+.co-btn-col{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.75)}
+.co-btn{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s var(--ease)}
+.co-btn:active{transform:scale(.93)}
+.co-btn svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.co-btn.reject{background:#F0453C;box-shadow:0 10px 26px rgba(240,69,60,.4)}
+.co-btn.accept{background:#22B573;box-shadow:0 10px 26px rgba(34,181,115,.45);animation:acceptPulse 1.6s infinite}
+@keyframes acceptPulse{0%,100%{box-shadow:0 10px 26px rgba(34,181,115,.45)}50%{box-shadow:0 10px 34px rgba(34,181,115,.75)}}
+.co-btn.voice{background:rgba(255,255,255,.18)}
+.co-hint{text-align:center;font-size:10.5px;color:rgba(255,255,255,.32);margin-top:14px}
+/* 即时答疑来电卡片 */
+.inc-card{position:relative;margin:12px 16px 0;padding:16px;border:1px solid #FFD9D6;box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.14);overflow:hidden}
+.inc-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#F0453C,#FF8A7A)}
+.inc-top{display:flex;align-items:center;gap:10px}
+.inc-tag{display:inline-flex;align-items:center;gap:5px;background:#FDECEB;color:#E03B32;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px}
+.inc-tag .blip{width:6px;height:6px;border-radius:50%;background:#F0453C;animation:blink 1s infinite}
+.inc-actions{display:flex;gap:9px;margin-top:13px}
+.inc-actions .btn{flex:1;height:40px;font-size:13.5px}
+.btn-reject{background:#F2F4F8;color:var(--text-2)}
+.btn-accept{background:#22B573;color:#fff;box-shadow:0 4px 12px rgba(34,181,115,.3)}
+
+/* ===== 班级页 ===== */
+.page-head-bar{padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:center}
+.page-head-bar h2{font-size:21px;font-weight:800}
+.search-btn{font-size:13px;color:var(--text-2);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.search-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.class-card{margin:12px 16px 0;padding:16px;cursor:pointer;transition:transform .15s var(--ease)}
+.class-card:active{transform:scale(.985)}
+.class-top{display:flex;justify-content:space-between;gap:8px}
+.class-name{font-size:16px;font-weight:700;line-height:1.4;flex:1}
+.class-tags{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}
+.class-stats{display:flex;margin-top:14px}
+.cs{flex:1;text-align:center;position:relative}
+.cs+.cs::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:1px;background:var(--line)}
+.cs .num{font-size:19px;font-weight:800}
+.cs .lab{font-size:11px;color:var(--text-2);margin-top:2px}
+.class-actions{display:flex;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ca{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--text-2);cursor:pointer;padding:4px 0;border-radius:8px}
+.ca svg{width:18px;height:18px;stroke:var(--text-2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ca.im svg{stroke:var(--primary)}
+.ca.im{color:var(--primary);font-weight:600}
+.ca.im .dot{position:absolute;transform:translate(14px,-14px);background:var(--red);color:#fff;font-size:9px;padding:0 4px;border-radius:99px}
+.ca{position:relative}
+
+/* ===== 简单占位页（学员/我的） ===== */
+.simple-list{margin:12px 16px 0;padding:4px 16px}
+.simple-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.simple-row:last-child{border-bottom:none}
+.simple-row .ic{width:34px;height:34px;border-radius:10px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;flex:none}
+.simple-row .ic svg{width:18px;height:18px;stroke:var(--primary);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.simple-row .arr{margin-left:auto;color:#C4CBD6}
+
+/* ===== 详情页通用头 ===== */
+.detail-head{height:52px;display:flex;align-items:center;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);flex:none;gap:10px}
+.back-btn{width:32px;height:32px;border-radius:50%;background:#F2F4F8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.back-btn svg{width:17px;height:17px;stroke:var(--text-1);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.detail-head .title{font-size:16px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-head .act{margin-left:auto;font-size:13px;color:var(--primary);font-weight:600;cursor:pointer;display:flex;align-items:center;gap:3px;flex:none;white-space:nowrap}
+.detail-head .act svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* ===== 1对1视频通话页（镜像医考APP学员端 sub-call） ===== */
+.video-stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 30%,#23304A 0%,#0E1116 70%);overflow:hidden}
+.remote-video{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.v-avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#FFB56B,#FF8F3C);color:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700;box-shadow:0 0 0 10px rgba(255,255,255,.06),0 20px 60px rgba(0,0,0,.5)}
+.v-top{position:absolute;top:44px;left:0;right:0;padding:0 16px;display:flex;align-items:center;z-index:10;color:#fff}
+.v-cname{font-size:16px;font-weight:600}
+.v-csub{font-size:12px;opacity:.7;margin-top:3px;letter-spacing:.02em}
+.v-netbadge{margin-left:auto;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;font-size:11px}
+.v-netbadge .ndot{width:6px;height:6px;border-radius:50%;background:#2BB673}
+.v-qcard{position:absolute;top:104px;left:14px;right:14px;z-index:10;background:rgba(26,29,38,.94);border:1px solid rgba(255,255,255,.12);border-radius:12px;overflow:hidden}
+.v-qhead{display:flex;align-items:center;gap:9px;padding:11px 14px;cursor:pointer}
+.v-qtag{flex:none;width:20px;height:20px;border-radius:6px;background:var(--primary);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.v-qtitle{flex:1;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-qarrow{flex:none;color:#9AA0AE;font-size:12px}
+.v-qbody{padding:0 14px 13px}
+.v-qfull{font-size:13px;color:#D2D6E0;line-height:1.65}
+.v-qtip{margin-top:8px;font-size:11px;color:#5C6270}
+.v-name-tag{position:absolute;top:110px;left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:700}
+.v-share{position:absolute;inset:0;padding:150px 18px 190px;z-index:6;background:#0B0E14}
+.share-card{background:#fff;border-radius:14px;padding:18px;height:100%;display:flex;flex-direction:column;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.share-head{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.share-title{font-size:17px;font-weight:700;color:#1A1A1A;margin-top:10px}
+.share-row{border-left:3px solid;border-radius:8px;padding:11px 13px;font-size:13px;color:#333;line-height:1.5;margin-top:10px}
+.pip-self{position:absolute;right:14px;top:214px;width:92px;height:140px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,.25);background:linear-gradient(160deg,#5A4A38,#3A2F26);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;z-index:7}
+.pip-label{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px}
+.v-msgpanel{position:absolute;left:0;right:0;bottom:112px;margin:0 14px;z-index:9;background:rgba(22,25,32,.97);border-radius:14px;border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.v-msg-head{padding:12px 14px;font-size:13px;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+.v-msg-body{padding:14px;max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.v-msg-row{display:flex;gap:8px;align-items:flex-start}
+.v-msg-ava{width:28px;height:28px;border-radius:50%;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.v-msg-bub{background:rgba(255,255,255,.1);border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:13px;color:#fff;max-width:72%;line-height:1.5}
+.v-msg-input{display:flex;gap:8px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);align-items:center;font-size:13px;color:#8A8F9B}
+.v-msg-input span{flex:1;background:rgba(255,255,255,.08);border-radius:16px;padding:8px 14px}
+.v-msg-input i{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;cursor:pointer}
+.v-controls{position:absolute;bottom:40px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:13px;z-index:10}
+.vc{width:50px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;background:rgba(255,255,255,.12);cursor:pointer;position:relative}
+.vc span{font-size:10px;color:#fff}
+.vc svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s var(--ease)}
+.vc:active svg{transform:scale(.9)}
+.vc.off{opacity:.55}
+.vc.off::after{content:"✕";position:absolute;top:-4px;right:2px;color:var(--red);font-weight:800;font-size:13px}
+.vc.hangup{width:56px;height:56px;border-radius:50%;background:var(--primary)}
+.v-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10.5px;color:rgba(255,255,255,.35)}
+
+/* ===== 1对1答疑列表页 ===== */
+.seg{display:flex;background:#EDEFF4;border-radius:10px;padding:3px;margin:14px 16px 0;flex:none}
+.seg button{flex:1;height:34px;border:none;background:transparent;border-radius:8px;font-size:12.5px;font-family:inherit;color:var(--text-2);cursor:pointer;font-weight:600;transition:all .2s var(--ease)}
+.seg button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.qa-card{margin:12px 16px 0;padding:15px 16px;cursor:pointer}
+.qa-card-top{display:flex;align-items:center;gap:8px}
+.qa-card-top .name{font-size:15px;font-weight:700}
+.qa-card-top .meta{font-size:11px;color:var(--text-3)}
+.qa-card-top .time{margin-left:auto;font-size:11px;color:var(--text-3)}
+.qa-q{margin-top:10px;font-size:13.5px;color:var(--text-2);line-height:1.65;background:#F7F9FC;border-radius:10px;padding:10px 12px}
+.qa-card-foot{margin-top:12px;display:flex;align-items:center;gap:8px}
+.qa-card-foot .btn{height:32px;padding:0 16px;font-size:13px}
+.qa-card-foot .wait{margin-left:auto;font-size:11px;color:var(--orange);font-weight:600}
+
+/* 三态列表卡片 */
+.qa-status{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px}
+.qa-status.soon{background:#FDECEB;color:#E03B32}
+.qa-status.wait{background:#EEF2F8;color:#6B7486}
+.qa-status.done{background:#E6F7EF;color:#17945C}
+.qa-status.expired{background:#FFF3E6;color:#E8890C}
+.qa-status.cancelled{background:#F1F3F5;color:#9AA3B2}
+.qa-when{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--text-1);font-weight:600}
+.qa-when svg{width:14px;height:14px;stroke:var(--text-3);fill:none;stroke-width:1.8;stroke-linecap:round}
+.qa-when .rel{font-weight:400;color:var(--orange);font-size:11.5px}
+.qa-card.soon{box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.12);border:1px solid #FFD9D6}
+.qa-actions{display:flex;gap:8px;margin-top:12px}
+.qa-actions .btn{flex:1;height:36px;font-size:13px}
+.btn-disabled{background:#F1F3F7;color:#A9B1BF;cursor:not-allowed}
+.qa-metrics{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--text-2)}
+.qa-metrics b{color:var(--text-1);font-size:13px}
+.star-mini{color:#FFB400;letter-spacing:1px;font-size:11px}
+
+/* 答疑详情页 */
+.d-hero{display:flex;align-items:center;gap:12px;margin:14px 16px 0;padding:16px}
+.d-ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#FFB56B,#FF8F3C);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;flex:none}
+.d-name{font-size:16px;font-weight:700}
+.d-meta{font-size:11.5px;color:var(--text-3);margin-top:3px}
+.d-block{margin:12px 16px 0;padding:16px}
+.d-block-title{font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.d-edit{font-size:11.5px;color:var(--primary);font-weight:600;cursor:pointer}
+.d-kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-2);padding:7px 0;border-bottom:1px dashed #F0F2F6}
+.d-kv:last-child{border-bottom:none}
+.d-kv b{color:var(--text-1);font-weight:600}
+.d-q{font-size:13px;color:var(--text-1);line-height:1.7;background:#F7F9FC;border-radius:10px;padding:11px 13px}
+.d-attach{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--text-2);cursor:pointer}
+.d-note{font-size:13px;color:var(--text-1);line-height:1.75;margin-top:8px;background:#F7F9FC;border-radius:10px;padding:12px 13px}
+.d-rate-row{display:flex;align-items:center;gap:14px;margin-top:10px}
+.d-score{font-size:30px;font-weight:800;color:#FF8A00;line-height:1}
+.d-stars{color:#FFB400;font-size:14px;letter-spacing:2px}
+.d-ratetime{font-size:10.5px;color:var(--text-3);margin-top:4px}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.d-comment{font-size:12.5px;color:var(--text-2);line-height:1.7;margin-top:10px;background:#FFFBEF;border-radius:10px;padding:10px 12px}
+.d-timeline{margin-top:10px}
+.tl-item{display:flex;gap:10px;font-size:12px;color:var(--text-2);line-height:1.6;padding-bottom:12px;position:relative}
+.tl-item::before{content:"";position:absolute;left:3.5px;top:12px;bottom:0;width:1px;background:#E7EBF2}
+.tl-item:last-child{padding-bottom:0}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:#C6D8F7;flex:none;margin-top:5px;position:relative;z-index:1}
+.tl-dot.done{background:var(--green)}
+.tl-item b{color:var(--text-1)}
+.d-foot{position:absolute;bottom:0;left:0;right:0;padding:10px 16px 26px;background:#fff;border-top:1px solid var(--line);display:flex;gap:10px}
+/* ===== AI 答疑（老师备课辅助） ===== */
+.ai-btn{width:100%;margin-top:12px;height:42px;border-radius:10px;border:1px dashed var(--primary);background:var(--primary-soft);color:var(--primary);font-size:13.5px;font-weight:700;cursor:pointer;transition:.15s}
+.ai-btn:hover{background:#DCEBFF}
+.ai-msgs{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-top:12px;scrollbar-width:none}
+.ai-msgs::-webkit-scrollbar{display:none}
+.ai-msg{display:flex;gap:8px;align-items:flex-start}
+.ai-msg.me{flex-direction:row-reverse}
+.ai-avatar{width:28px;height:28px;border-radius:50%;background:#EAF1FF;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.ai-msg.me .ai-avatar{background:#E8EFFB}
+.ai-bubble{font-size:12.5px;line-height:1.75;color:var(--text-1);background:#F3F7FF;border-radius:4px 12px 12px 12px;padding:10px 12px;max-width:82%}
+.ai-msg.me .ai-bubble{background:#EAF1FF;border-radius:12px 4px 12px 12px}
+.ai-input-row{display:flex;gap:8px;margin-top:12px}
+.ai-input-row input{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:13px;outline:none;background:#F7F9FC}
+.ai-input-row input:focus{border-color:var(--primary)}
+.ai-input-row .btn{height:40px;padding:0 16px;flex:none}
+
+/* ===== 聊天页（1对1 / 班群共用） ===== */
+.chat-wrap{flex:1;overflow-y:auto;padding:14px 14px 10px;scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
+.chat-wrap::-webkit-scrollbar{display:none}
+.msg-time{text-align:center;font-size:11px;color:var(--text-3)}
+.msg{display:flex;gap:9px;max-width:82%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .m-avatar{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700}
+.msg .m-avatar.stu{background:linear-gradient(135deg,#FFB56B,#FF8F3C)}
+.msg .m-avatar.tea{background:linear-gradient(135deg,#5A9BFF,#2F7BF6)}
+.msg .bubble{background:#fff;border-radius:4px 14px 14px 14px;padding:10px 13px;font-size:14px;line-height:1.6;box-shadow:0 1px 3px rgba(28,42,80,.06)}
+.msg.me .bubble{background:var(--primary);color:#fff;border-radius:14px 4px 14px 14px;box-shadow:0 2px 8px rgba(47,123,246,.25)}
+.msg .m-name{font-size:10.5px;color:var(--text-3);margin-bottom:4px}
+.announce{background:linear-gradient(120deg,#FFF7E9,#FFFDF7);border:1px solid #FFE7BF;border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:#8A5A17}
+.announce .a-title{font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:4px;color:#B0731A}
+.announce .a-title svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.file-card{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:11px 13px;box-shadow:0 1px 3px rgba(28,42,80,.06);max-width:82%}
+.file-card .f-ic{width:38px;height:38px;border-radius:10px;background:#FDECEB;display:flex;align-items:center;justify-content:center;flex:none}
+.file-card .f-ic svg{width:19px;height:19px;stroke:var(--red);fill:none;stroke-width:1.8;stroke-linecap:round}
+.file-card .f-name{font-size:13px;font-weight:600}
+.file-card .f-size{font-size:11px;color:var(--text-3);margin-top:2px}
+.file-card .dl{margin-left:auto;font-size:12px;color:var(--primary);font-weight:600}
+.input-bar{flex:none;background:#fff;border-top:1px solid var(--line);padding:9px 12px 24px;display:flex;align-items:center;gap:9px}
+.input-bar .tool{width:36px;height:36px;border-radius:50%;background:#F2F4F8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.input-bar .tool svg{width:19px;height:19px;stroke:var(--text-2);fill:none;stroke-width:1.8;stroke-linecap:round}
+.input-bar .fake-input{flex:1;height:38px;background:#F2F4F8;border-radius:19px;display:flex;align-items:center;padding:0 14px;font-size:13px;color:var(--text-3)}
+.send-btn{width:38px;height:38px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;border:none}
+.send-btn svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mute-banner{flex:none;background:#FFF3E3;color:#B06E00;font-size:12px;padding:8px 16px;display:flex;align-items:center;gap:6px}
+.mute-banner svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* ===== 查找聊天内容 ===== */
+.search-panel{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;background:var(--bg)}
+.search-panel.show{display:flex;animation:coIn .22s var(--ease)}
+.sp-head{height:52px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.sp-box{flex:1;height:36px;display:flex;align-items:center;gap:7px;background:#F2F4F8;border-radius:18px;padding:0 12px}
+.sp-box svg{width:16px;height:16px;stroke:var(--text-3);fill:none;stroke-width:1.8;stroke-linecap:round;flex:none}
+.sp-box input{flex:1;border:none;outline:none;background:transparent;font-size:13px;font-family:inherit;color:var(--text)}
+.sp-box input::placeholder{color:var(--text-3)}
+.sp-tags{display:flex;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.sp-tag{border:1px solid var(--line);background:#fff;color:var(--text-2);font-size:12px;font-family:inherit;padding:5px 12px;border-radius:99px;cursor:pointer}
+.sp-tag.active{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.sp-body{flex:1;overflow-y:auto;padding:10px 14px;scrollbar-width:none}
+.sp-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:9px;cursor:pointer;display:flex;gap:9px;align-items:flex-start;transition:box-shadow .15s var(--ease)}
+.sp-item:active{box-shadow:0 2px 10px rgba(47,123,246,.15)}
+.sp-item .avatar{width:30px;height:30px;font-size:12px;flex:none}
+.sp-meta{font-size:10.5px;color:var(--text-3);margin-bottom:3px}
+.sp-meta b{color:var(--text-2);font-weight:600}
+.sp-text{font-size:12.5px;line-height:1.6;color:var(--text);word-break:break-all}
+.hl{background:#FFE58F;border-radius:2px;padding:0 1px}
+.sp-empty{text-align:center;color:var(--text-3);font-size:13px;padding:64px 0;line-height:1.8}
+.sp-empty span{font-size:11px}
+/* 点击搜索结果后消息定位闪烁 */
+.msg.locate{animation:flashBg 2s var(--ease)}
+@keyframes flashBg{0%,40%{background:#FFF3C2;border-radius:10px}100%{background:transparent}}
+/* ===== 移除群成员确认弹窗 ===== */
+.confirm-mask{position:absolute;inset:0;z-index:70;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:32px}
+.confirm-mask.show{display:flex;animation:coIn .2s var(--ease)}
+.confirm-box{background:#fff;border-radius:16px;width:100%;max-width:300px;padding:22px 20px 16px;text-align:center}
+.confirm-ava{width:52px;height:52px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:700}
+.confirm-name{font-size:15px;font-weight:700;margin-top:10px}
+.confirm-tip{font-size:12px;color:var(--text-3);line-height:1.7;margin-top:7px}
+.confirm-btns{display:flex;gap:10px;margin-top:16px}
+.confirm-btns .btn{flex:1;height:40px;font-size:13.5px}
+.btn-danger{background:#F0453C;color:#fff;box-shadow:0 4px 12px rgba(240,69,60,.3)}
+
+/* ===== 群管理页 ===== */
+.mgmt-section{margin:14px 16px 0;padding:16px}
+.mgmt-title{font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.mgmt-title .more{font-size:12px;color:var(--text-3);font-weight:400}
+textarea.draft{width:100%;margin-top:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;line-height:1.6;resize:none;color:var(--text-1);outline:none;background:#FAFBFD}
+textarea.draft:focus{border-color:var(--primary);background:#fff}
+.publish-btn{margin-top:10px;width:100%;height:40px;font-size:14px}
+.pub-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.pub-item:last-child{border-bottom:none}
+.pub-item .p-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.pub-item .p-ic svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round}
+.pub-item .p-name{font-size:13px;font-weight:600}
+.pub-item .p-meta{font-size:11px;color:var(--text-3);margin-top:2px}
+.member-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.member-row:last-child{border-bottom:none}
+.member-row .avatar{width:34px;height:34px;font-size:12px}
+.member-row .m-name{font-size:13.5px;font-weight:600}
+.member-row .m-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+.mini-switch{margin-left:auto;width:42px;height:24px;border-radius:99px;background:#D4DCE8;position:relative;cursor:pointer;flex:none;transition:background .25s var(--ease)}
+.mini-switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .25s var(--ease)}
+.mini-switch.on{background:var(--red)}
+.mini-switch.green.on{background:var(--green)}
+.mini-switch.on::after{transform:translateX(18px)}
+.mute-label{margin-left:auto;font-size:11px;color:var(--red);font-weight:600;background:#FDECEB;padding:3px 8px;border-radius:6px}
+
+/* Toast */
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);background:rgba(23,29,45,.88);color:#fff;font-size:13px;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:99;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:760px){.notes{width:100%}}
+/* ===== PRD 批注面板（右侧，可编辑，云同步） ===== */
+.ann-panel{position:absolute;left:calc(100% + 28px);top:0;width:320px;max-height:800px;overflow-y:auto;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:18px 16px;z-index:60}
+.ann-panel-head{font-size:15px;font-weight:700;color:var(--text-1);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.ann-panel-head::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--primary);flex:none}
+.ann-panel-sub{font-size:11px;color:var(--text-3);font-weight:400;margin-left:auto}
+#annCards{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.ann-group{margin-bottom:4px}
+.ann-group-head{font-size:14px;font-weight:700;color:var(--text-1);margin:14px 0 10px;display:flex;align-items:center;gap:7px}
+.ann-group-head::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--primary)}
+.ann-group:first-child .ann-group-head{margin-top:0}
+.ann-group .ann-card{margin-bottom:10px}
+.ann-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 13px 11px}
+.ann-card-head{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.ann-card-head .t{font-size:14px;font-weight:700;color:var(--text-1);flex:1}
+.ann-edit-btn{font-size:11px;color:var(--primary);cursor:pointer;padding:3px 10px;border:1px solid #D3E3FB;border-radius:12px;background:var(--primary-soft);flex:none;transition:.12s;white-space:nowrap}
+.ann-edit-btn:hover{background:var(--primary);color:#fff}
+.ann-save-hint{font-size:11px;color:var(--green);font-weight:400;margin-left:auto}
+.ann-prd{font-size:12.5px;color:#555;line-height:1.7;word-break:break-word}
+.ann-prd .label{color:var(--primary);font-weight:700}
+.ann-empty{font-size:12px;color:var(--text-3);padding:10px 6px;line-height:1.6}
+.ann-ta{width:100%;min-height:200px;font-size:12.5px;color:var(--text-1);line-height:1.7;border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;font-family:inherit;box-sizing:border-box;outline:none;display:block}
+.ann-ta:focus{border-color:var(--primary)}
+.ann-actions{display:flex;gap:8px;margin-top:10px}
+.ann-save{flex:1;height:32px;background:var(--primary);color:#fff;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none}
+.ann-cancel{flex:1;height:32px;background:var(--bg);color:var(--text-2);border-radius:8px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;border:none}
+.ann-reset{font-size:11px;color:var(--text-3);cursor:pointer;text-align:center;margin-top:16px;padding:6px;user-select:none}
+.ann-reset:hover{color:var(--primary)}
+/* 返回应用导航 */
+.back-nav{position:fixed;top:16px;left:16px;z-index:9999;display:inline-flex;align-items:center;gap:5px;background:rgba(17,17,20,.85);color:#fff;font-size:13px;font-weight:600;padding:9px 16px;border-radius:20px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.25);user-select:none;transition:.15s}
+.back-nav:hover{background:#000;transform:translateY(-1px)}
+
+/* ================= 视觉优化 v3 · 保持原有蓝色主色 ================= */
+:root{
+  --primary:#2F7BF6;
+  --primary-deep:#1D63DB;
+  --primary-soft:#EAF2FE;
+  --bg:#F4F6FA;
+  --surface:#FFFFFF;
+  --text:#1C2333;
+  --text-1:#1C2333;
+  --text-2:#6B7486;
+  --text-3:#9AA3B2;
+  --line:#EDF0F5;
+  --orange:#FF9D2B;
+  --green:#22B573;
+  --red:#F0453C;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(28,42,80,.05),0 10px 24px rgba(28,42,80,.06);
+}
+body{
+  background:linear-gradient(160deg,#EDF2FA 0%,#F6F8FC 62%);
+  color:var(--text-1);
+}
+.page-head h1{font-size:24px;letter-spacing:-.02em}
+.page-head h1 em{color:var(--primary)}
+.nav-back{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--text-2);text-decoration:none;margin-bottom:12px}
+.nav-back:hover{color:var(--primary)}
+.perm-chip{border-radius:12px}
+.perm-chip.active{background:var(--primary);border-color:var(--primary);box-shadow:0 6px 16px rgba(47,123,246,.22)}
+.perm-demo{background:#111827;border-radius:12px}
+
+/* 手机外壳 */
+.phone{background:#0E1524;border-radius:46px;padding:9px;box-shadow:0 30px 70px rgba(20,35,70,.25)}
+.phone-screen{border-radius:38px;background:var(--bg)}
+.notch{top:12px;width:104px;height:24px;border-radius:99px;background:#0A0F1C}
+.statusbar{font-size:13px;font-weight:600;color:var(--text-1)}
+.page{background:var(--bg)}
+
+/* 底部导航：悬浮胶囊 */
+.tabbar{height:70px;margin:6px 12px 12px;padding:6px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 10px 24px rgba(28,42,80,.08)}
+.tab{border-radius:14px;gap:2px;font-size:10.5px;color:var(--text-3)}
+.tab.active{background:var(--primary-soft);color:var(--primary);font-weight:700}
+.tab svg{width:21px;height:21px}
+.tab .badge{top:2px;right:16px}
+
+/* 通用卡片 */
+.card{border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.chip{border-radius:8px}
+
+/* 工作台 */
+.home-hero{background:linear-gradient(150deg,#DCEDFF 0%,#EFF6FF 55%,var(--bg) 100%);padding:58px 22px 22px}
+.campus{font-size:21px;letter-spacing:-.01em}
+.avatar{background:linear-gradient(135deg,#8FBDF9,#5E9BF0)}
+.hello .t{font-size:17px}
+.date{font-size:11.5px;color:var(--text-2)}
+.stat-card{padding:20px 6px 16px}
+.stat-cell .num{font-size:23px;letter-spacing:-.02em}
+.entry-card{border-radius:18px;min-height:116px}
+.entry-card.ask{background:linear-gradient(135deg,#2F7BF6 0%,#5A9BFF 100%);box-shadow:0 10px 22px rgba(47,123,246,.26)}
+.entry-card.o2o{background:linear-gradient(135deg,#5B4BE8 0%,#8E7BFF 100%);box-shadow:0 10px 22px rgba(91,75,232,.26)}
+.e-ic{background:rgba(255,255,255,.2);border-radius:12px}
+.e-badge{color:var(--primary)}
+.e-badge.red{color:#E03B32}
+.mini-card{padding:15px 16px}
+.mini-head{font-size:13.5px}
+.mini-card .val{font-size:21px}
+
+/* 班级 */
+.page-head-bar h2{font-size:22px;letter-spacing:-.02em}
+.class-card{padding:17px}
+
+/* 分段控件 */
+.seg{background:#EDEFF4;border-radius:14px;padding:4px}
+.seg button{height:34px;border-radius:11px;color:var(--text-2)}
+.seg button.active{background:#fff;color:var(--primary);box-shadow:0 2px 6px rgba(28,42,80,.08)}
+.seg-status{margin-top:10px}
+.seg-status button{height:32px;font-size:11.5px}
+
+/* 即时答疑日期入口 */
+.date-row{display:flex;align-items:center;justify-content:space-between;margin:14px 16px 2px}
+.date-row-label{font-size:12px;color:var(--text-3);letter-spacing:.04em}
+.date-cal{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--text-1);font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px rgba(28,42,80,.05)}
+.date-cal svg{width:15px;height:15px;stroke:var(--primary);fill:none;stroke-width:1.9;stroke-linecap:round}
+.date-cal:active{transform:scale(.97)}
+
+/* 答疑卡片 */
+.qa-card{padding:16px;border-radius:18px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(28,42,80,.03)}
+.qa-card.soon{border-color:#FFD9D6;box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.12)}
+.qa-card-top .name{font-size:15px;letter-spacing:-.01em}
+.qa-status{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+.qa-status::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.qa-status.soon{background:#FDECEB;color:#E03B32}
+.qa-status.wait{background:#EEF2F8;color:#6B7486}
+.qa-status.done{background:#E6F7EF;color:#17945C}
+.qa-status.expired{background:#FFF3E6;color:#E8890C}
+.qa-status.cancelled{background:#F1F3F5;color:#9AA3B2}
+.qa-when{font-size:12.5px}
+.qa-q{background:#F7F9FC;border-radius:12px;color:var(--text-2)}
+.qa-metrics b{font-size:13.5px}
+.inc-card{border-color:#FFD9D6;box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.14)}
+.inc-card::before{background:linear-gradient(180deg,#F0453C,#FF8A7A)}
+.inc-tag{background:#FDECEB;color:#E03B32}
+.inc-tag .blip{background:#F0453C}
+.btn-accept{background:var(--green);box-shadow:0 6px 14px rgba(34,181,115,.25)}
+
+/* 按钮 */
+.btn{border-radius:12px}
+.btn-call{background:var(--primary-soft);color:var(--primary);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:4px}
+.btn-call svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn-call.is-off{background:#F1F3F7;color:#A9B1BF;cursor:not-allowed}
+.btn-primary{box-shadow:0 6px 14px rgba(47,123,246,.18)}
+.btn-disabled{background:#F1F3F7;color:#A9B1BF}
+.btn-reject{background:#F2F4F8;color:var(--text-2)}
+
+/* 详情 */
+.detail-head{height:54px;background:#fff;border-bottom:1px solid var(--line)}
+.back-btn{background:#F2F4F8}
+.d-hero{padding:18px}
+.d-block{padding:17px}
+.d-q,.d-note{background:#F7F9FC}
+.d-comment{background:#FFFBEF}
+.ai-bubble{background:#F3F7FF}
+.d-phone{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-2);margin-top:3px}
+.d-phone svg{width:13px;height:13px;stroke:var(--text-3);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ai-prep-tip{font-size:11.5px;color:var(--text-3);line-height:1.7;margin-top:6px}
+.ai-btn.open{background:#fff;border-style:solid}
+.ai-sections{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ai-sec{background:#F7F9FC;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ai-sec-t{font-size:12px;font-weight:700;color:var(--primary-deep);margin-bottom:3px}
+.ai-sec-b{font-size:12.5px;line-height:1.7;color:var(--text-2)}
+.ai-chat-title{font-size:11.5px;color:var(--text-3);margin:14px 0 8px;letter-spacing:.02em}
+.ai-input-row input{background:#F7F9FC}
+
+/* 聊天 */
+.chat-wrap{background:var(--bg)}
+.msg .bubble{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(28,42,80,.04)}
+.msg.me .bubble{background:var(--primary);border-color:var(--primary)}
+.file-card{border:1px solid var(--line);box-shadow:none}
+.input-bar{background:rgba(255,255,255,.96);border-top:1px solid var(--line)}
+.input-bar .fake-input{background:#F2F4F8}
+.send-btn{background:var(--primary)}
+
+/* 弹层与细节 */
+.toast{background:rgba(23,29,45,.9)}
+.confirm-box{border-radius:20px}
+.file-card>div:nth-child(2){flex:1;min-width:0}
+.file-card .f-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-card .dl{white-space:nowrap;flex:none}
+.ann-panel{border-radius:18px;box-shadow:0 1px 2px rgba(28,42,80,.04),0 12px 30px rgba(28,42,80,.08)}
+.v-name-tag{display:none}
+
+/* 通话中 AI 助教 */
+#callAiBody{max-height:46vh;overflow-y:auto;scrollbar-width:none}
+#callAiBody::-webkit-scrollbar{display:none}
+.v-ai-quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.v-ai-quick button{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);color:#D6DAE3;font-size:11px;padding:5px 10px;border-radius:99px;font-family:inherit;cursor:pointer}
+.v-ai-quick button:active{background:rgba(255,255,255,.14)}
+.v-ai-msgs{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:180px;overflow-y:auto;scrollbar-width:none}
+.v-ai-msgs::-webkit-scrollbar{display:none}
+.v-ai-msg{display:flex;gap:7px;align-items:flex-start}
+.v-ai-msg.me{flex-direction:row-reverse}
+.v-ai-ava{width:24px;height:24px;border-radius:7px;background:rgba(127,216,165,.18);color:#8FE0AF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.v-ai-msg.me .v-ai-ava{background:rgba(47,123,246,.2);color:#9CC4FF}
+.v-ai-bub{background:rgba(255,255,255,.1);border-radius:4px 10px 10px 10px;padding:8px 11px;font-size:12px;line-height:1.65;color:#E8EAF0;max-width:78%;word-break:break-word}
+.v-ai-msg.me .v-ai-bub{background:rgba(47,123,246,.9);border-radius:10px 4px 10px 10px}
+.v-ai-actions{margin-top:4px;font-size:10.5px;color:#8FBCFF;cursor:pointer;display:inline-block}
+.v-ai-input{display:flex;gap:7px;margin-top:10px}
+.v-ai-input input{flex:1;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;padding:0 10px;font-size:12px;outline:none;font-family:inherit}
+.v-ai-input input::placeholder{color:#6E7484}
+.v-ai-input button{height:34px;padding:0 14px;border-radius:9px;border:none;background:#2F7BF6;color:#fff;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;flex:none}
+.v-ai-bub{white-space:pre-line}
+/* 通话中 AI 底部面板 */
+.v-ai-sheet{position:absolute;inset:0;z-index:55;display:none}
+.v-ai-sheet.show{display:flex;align-items:flex-end;animation:fadeIn .18s var(--ease)}
+.v-ai-sheet-mask{position:absolute;inset:0;background:rgba(4,6,10,.45)}
+.v-ai-sheet-body{position:relative;width:100%;height:74%;background:#161922;border-radius:18px 18px 0 0;border-top:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;padding:14px 14px 20px;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+.v-ai-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.v-ai-sheet-title{font-size:15px;font-weight:700;color:#fff}
+.v-ai-sheet-title span{font-size:10px;font-weight:600;color:#8FE0AF;background:rgba(127,216,165,.14);padding:2px 6px;border-radius:99px;margin-left:4px;vertical-align:2px}
+.v-ai-sheet-sub{font-size:11px;color:#8A90A0;margin-top:4px;line-height:1.5}
+.v-ai-close{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);color:#B8BECC;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;flex:none}
+.v-ai-sheet-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0 6px;scrollbar-width:none}
+.v-ai-sheet-msgs::-webkit-scrollbar{display:none}
+
+/* 布局：手机 + PRD 面板并排 */
+.stage{gap:24px;align-items:flex-start}
+.ann-panel{position:static;left:auto;top:auto;width:320px;max-height:none;overflow:visible;flex:none}
+.notes{display:none}
+
+</style>
+</head>
+<body>
+
+
+<div class="page-head">
+  <a class="nav-back" href="index.html?v=20261207">← 返回原型导航</a>
+  <h1>督学APP 增量原型 · <em>1对1答疑</em> + <em>班级群IM</em>（老师端）</h1>
+  <p>基于现有督学APP（工作台/班级/学员/我的）增量设计：① 工作台新增「1对1答疑」独立入口（按老师权限显示），「答疑（即时/预约）」由「今日答疑」两张统计卡承担（显示当日数量，点击直达列表）；② 班级卡片新增「群聊」入口，班主任可进行群内答疑回复、发布公告/资料、禁言管理。点击手机内元素可跳转体验。</p>
+  <div class="perm-bar">
+    <span class="perm-label">模拟老师权限：</span>
+    <button class="perm-chip active" data-preset="a" onclick="setPreset('a',this)">A老师 · 仅即时/预约答疑</button>
+    <button class="perm-chip" data-preset="b" onclick="setPreset('b',this)">B老师 · 仅1对1答疑</button>
+    <button class="perm-chip" data-preset="all" onclick="setPreset('all',this)">两个都有</button>
+    <button class="perm-demo" onclick="showIncoming()">▶ 模拟学员发起即时答疑</button>
+  </div>
+</div>
+
+<div class="stage">
+  <!-- ============ 手机 ============ -->
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="phone-screen">
+
+      <!-- ===== 页1：工作台 ===== -->
+      <div class="page active" id="pg-home">
+        <div class="scroll">
+          <div class="home-hero">
+            <div class="statusbar" style="position:absolute;top:0;left:0;right:0"><span>16:46</span><span class="right">▮▮▮ 5G&nbsp;94▾</span></div>
+            <div class="hero-row">
+              <div class="campus">主校区 <svg viewBox="0 0 24 24"><path d="M7 16l-4-4 4-4M17 8l4 4-4 4M3 12h18"/></svg></div>
+            </div>
+            <div class="hello">
+              <div class="avatar">张</div>
+              <div class="t">Hi 张晓欢</div>
+              <div class="date"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>2026年11月11日 星期三</div>
+            </div>
+          </div>
+
+          <div class="card stat-card">
+            <div class="stat-cell"><div class="num">-</div><div class="lab">回访总数</div></div>
+            <div class="stat-cell"><div class="num">-</div><div class="lab">通知总数</div></div>
+            <div class="stat-cell"><div class="num">-</div><div class="lab">作业总数</div></div>
+          </div>
+
+          <!-- ★ 新增：两个独立入口（按老师权限分别显示） -->
+          <div class="entry-caption" id="entryCaption">当前身份：A老师 · 仅开放「答疑（即时/预约）」</div>
+          <div class="entry-grid">
+            <div class="entry-card ask" id="entryAsk" onclick="go('pg-ask')">
+              <div class="e-ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.3c-1.5 0-2.9-.3-4.1-1L3 20l1.3-4.1A8.2 8.2 0 013 11.5 8.4 8.4 0 0111.5 3 8.4 8.4 0 0121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></div>
+              <div class="e-badge red" id="entryAskBadge">1 来电</div>
+              <div class="e-body"><div class="e-title">答疑</div><div class="e-sub">即时答疑 · 预约答疑</div><div class="e-foot">接听学员视频呼叫 ›</div></div>
+            </div>
+            <div class="entry-card o2o" id="entryO2O" onclick="go('pg-o2o')">
+              <div class="e-ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div>
+              <div class="e-badge">1 即将开始</div>
+              <div class="e-body"><div class="e-title">1对1答疑</div><div class="e-sub">专属老师 · 按时长计费</div><div class="e-foot">查看答疑排期 ›</div></div>
+            </div>
+          </div>
+          <div class="qa-off-hint" id="qaOffHint">当前老师未配置「答疑（即时/预约）」与「1对1答疑」能力，相关入口已隐藏。<br>配置路径：管理后台 › 督学老师管理 › 答疑服务配置</div>
+
+          <div class="grid2">
+            <div class="card mini-card">
+              <div class="mini-head">新增学员 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+              <div class="val">-</div>
+              <div class="mini-foot"><span></span></div>
+            </div>
+            <div class="card mini-card">
+              <div class="mini-head">24h内待回访 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+              <div class="val">-</div>
+              <div class="mini-foot"><span></span></div>
+            </div>
+            <div class="card mini-card" onclick="go('pg-class')">
+              <div class="mini-head">24h内新增班级 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+              <div class="val">-</div>
+              <div class="mini-foot"><span>班级：<b style="color:var(--primary)">1718</b></span><span class="link"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>
+            </div>
+            <div class="card mini-card">
+              <div class="mini-head">24h内新增学员 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>
+              <div class="val">-</div>
+              <div class="mini-foot"><span>学员：<b style="color:var(--primary)">93946</b></span><span class="link"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></div>
+            </div>
+          </div>
+          <div style="height:20px"></div>
+        </div>
+        <div class="tabbar" data-tabbar></div>
+      </div>
+
+      <!-- ===== 页2：班级 ===== -->
+      <div class="page" id="pg-class">
+        <div class="scroll">
+          <div class="page-head-bar">
+            <h2>班级</h2>
+            <div class="search-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>搜索</div>
+          </div>
+          <div id="classList"></div>
+          <div style="height:20px"></div>
+        </div>
+        <div class="tabbar" data-tabbar></div>
+      </div>
+
+      <!-- ===== 页3：学员（示意） ===== -->
+      <div class="page" id="pg-stu">
+        <div class="scroll">
+          <div class="page-head-bar"><h2>学员</h2><div class="search-btn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>搜索</div></div>
+          <div class="card simple-list">
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>学员列表<span class="arr">›</span></div>
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></div>学员排名<span class="arr">›</span></div>
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>待回访学员<span class="arr">›</span></div>
+          </div>
+        </div>
+        <div class="tabbar" data-tabbar></div>
+      </div>
+
+      <!-- ===== 页4：我的（示意） ===== -->
+      <div class="page" id="pg-me">
+        <div class="scroll">
+          <div class="page-head-bar"><h2>我的</h2></div>
+          <div class="card simple-list">
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></div>个人信息与角色权限<span class="arr">›</span></div>
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>答疑服务配置（教师能力）<span class="arr">›</span></div>
+            <div class="simple-row"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 01-.4 2.3l2 1.6-2 3.4-2.4-1a7 7 0 01-2 1.2L13.8 22h-3.6l-.4-2.5a7 7 0 01-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 015 12"/></svg></div>设置<span class="arr">›</span></div>
+          </div>
+        </div>
+        <div class="tabbar" data-tabbar></div>
+      </div>
+
+      <!-- ===== 页5-A：答疑（即时 / 预约） ===== -->
+      <div class="page" id="pg-ask">
+        <div class="detail-head">
+          <div class="back-btn" onclick="go('pg-home')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="title">答疑 <span style="font-size:11px;color:var(--text-3);font-weight:400">即时 / 预约</span></div>
+          <div class="act" onclick="showIncoming()">模拟来电</div>
+        </div>
+        <div class="seg" id="askSeg">
+          <button class="active" onclick="askTab(this,0)">即时答疑</button>
+          <button onclick="askTab(this,1)">预约答疑</button>
+        </div>
+        <div class="seg seg-status" id="bookSeg" style="display:none">
+          <button class="active" onclick="bookTab(this,0)">未开始</button>
+          <button onclick="bookTab(this,1)">已完成</button>
+          <button onclick="bookTab(this,2)">已过期</button>
+          <button onclick="bookTab(this,3)">已取消</button>
+        </div>
+        <div class="scroll" id="askListWrap"></div>
+
+        <!-- 日期选择（底部日历面板） -->
+        <div class="dp-mask" id="dpMask" onclick="closeAskDatePicker()"></div>
+        <div class="dp-sheet" id="dpSheet">
+          <div class="dp-head">
+            <button class="dp-nav" onclick="dpShift(-1)" aria-label="上个月">‹</button>
+            <div class="dp-title" id="dpTitle">2026年12月</div>
+            <button class="dp-nav" onclick="dpShift(1)" aria-label="下个月">›</button>
+          </div>
+          <div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="dp-grid" id="dpGrid"></div>
+          <div class="dp-foot">
+            <button class="dp-btn" onclick="dpPickToday()">回到今天</button>
+            <button class="dp-btn primary" onclick="closeAskDatePicker()">完成</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 页5-B：1对1答疑（专属老师·付费时长） ===== -->
+      <div class="page" id="pg-o2o">
+        <div class="detail-head">
+          <div class="back-btn" onclick="go('pg-home')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="title">1对1答疑</div>
+          <div class="act" onclick="toast('1对1答疑数据：接单量 / 时长消耗 / 好评率')">数据看板</div>
+        </div>
+        <div class="seg" id="o2oSeg">
+          <button class="active" onclick="o2oTab(this,0)">即将开始 (1)</button>
+          <button onclick="o2oTab(this,1)">未开始 (1)</button>
+          <button onclick="o2oTab(this,2)">已完成 (1)</button>
+        </div>
+        <div class="scroll" id="o2oListWrap"></div>
+      </div>
+
+      <!-- ===== 页6：1对1视频通话（与医考APP学员端镜像对齐） ===== -->
+      <div class="page" id="pg-video-call" style="background:#0E1116">
+        <div class="video-stage">
+          <div class="statusbar" style="color:#fff;position:absolute;top:0;left:0;right:0;z-index:10"><span>16:46</span><span class="right">▮▮▮ 5G&nbsp;94▾</span></div>
+
+          <!-- 顶部信息：学员名 + 计时 + 学员剩余权益时长 + 网络状态 -->
+          <div class="v-top">
+            <div>
+              <div class="v-cname" id="callName">李同学</div>
+              <div class="v-csub"><span id="callTimer">00:00</span> · 视频答疑中 · <span style="color:#FFD6D2">学员剩余 2.5 小时</span></div>
+            </div>
+            <div class="v-netbadge"><span class="ndot"></span>网络良好</div>
+          </div>
+
+          <!-- 问题悬浮卡（可折叠，学员提交的答疑问题） -->
+          <div class="v-qcard">
+            <div class="v-qhead" onclick="toggleCallQ()">
+              <span class="v-qtag">问</span>
+              <span class="v-qtitle" id="callQTitle">慢阻肺的病因是什么？</span>
+              <span class="v-qarrow" id="callQArrow">▾</span>
+            </div>
+            <div class="v-qbody" id="callQBody" style="display:none">
+              <div class="v-qfull" id="callQFull">慢阻肺的病因是什么？做题总混淆前壁和侧壁，想连视频看题讲解。</div>
+              <div class="v-qtip">学员提交的答疑问题 · 讲解中可随时补充，将同步到会话消息</div>
+            </div>
+            <div class="v-qhead" onclick="openCallAiSheet()" style="border-top:1px solid rgba(255,255,255,.08)">
+              <span class="v-qtag" style="background:linear-gradient(135deg,#7FD8A5,#3CB878)">AI</span>
+              <span class="v-qtitle">AI 助教 · 通话中提问</span>
+              <span class="v-qarrow">›</span>
+            </div>
+          </div>
+
+          <!-- 主画面：学员视频 -->
+          <div class="remote-video" id="vStudent">
+            <div class="v-avatar">李</div>
+            <div class="v-name-tag">李同学</div>
+          </div>
+
+          <!-- 老师共享课件视图 -->
+          <div class="v-share" id="vShare" style="display:none">
+            <div class="share-card">
+              <div class="share-head"><span style="color:var(--primary);font-weight:600">我正在共享课件</span><span style="color:#999" id="sharePage">第 3 / 12 页</span></div>
+              <div class="share-title">慢性阻塞性肺疾病（COPD）诊疗要点</div>
+              <div class="share-row" style="background:#FFF6F5;border-color:#FF4036"><b>病因</b>　吸烟是首要危险因素，其次为空气污染、职业性粉尘与化学物质、感染等。</div>
+              <div class="share-row" style="background:#F3F6FF;border-color:#3B6DF0"><b>诊断依据</b>　吸入支气管扩张剂后 FEV1/FVC &lt; 0.70，可明确存在持续性气流受限。</div>
+              <div class="share-row" style="background:#F2FBF6;border-color:#2BB673"><b>治疗原则</b>　戒烟 + 支气管扩张剂为基础，重者联合吸入糖皮质激素，必要时长期家庭氧疗。</div>
+              <div style="display:flex;gap:8px;margin-top:auto">
+                <button class="btn btn-ghost" style="flex:1;height:38px;font-size:13px" onclick="toast('上一页')">‹ 上一页</button>
+                <button class="btn btn-primary" style="flex:1;height:38px;font-size:13px" onclick="toast('下一页')">下一页 ›</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 小窗：共享时显示学员画面，非共享时显示自己 -->
+          <div class="pip-self" id="pipSelf">
+            <div class="pip-label" id="pipLabel">我（张晓欢）</div>
+          </div>
+          <div class="pip-self" id="pipStudent" style="display:none;top:356px;background:linear-gradient(150deg,#5A4232,#3A2C22)">
+            <div class="pip-label">李同学</div>
+          </div>
+
+          <!-- 会话消息面板 -->
+          <div class="v-msgpanel" id="vMsg" style="display:none">
+            <div class="v-msg-head">会话消息</div>
+            <div class="v-msg-body">
+              <div class="v-msg-row"><div class="v-msg-ava" style="background:linear-gradient(135deg,#FFB56B,#FF8F3C)">李</div><div class="v-msg-bub">老师，主要是这部分不太明白</div></div>
+              <div class="v-msg-row" style="justify-content:flex-end"><div class="v-msg-bub" style="background:var(--primary);border-radius:12px 4px 12px 12px">好的，我用课件第3页给你圈一下重点</div></div>
+            </div>
+            <div class="v-msg-input"><span>输入消息…</span><i>↑</i></div>
+          </div>
+
+          <!-- 通话中 AI 助教 -->
+          <div class="v-ai-sheet" id="vAiSheet">
+            <div class="v-ai-sheet-mask" onclick="closeCallAiSheet()"></div>
+            <div class="v-ai-sheet-body">
+              <div class="v-ai-sheet-head">
+                <div>
+                  <div class="v-ai-sheet-title">AI 助教 <span>通话中</span></div>
+                  <div class="v-ai-sheet-sub" id="callAiSub">学员问题：慢阻肺的病因是什么？</div>
+                </div>
+                <div class="v-ai-close" onclick="closeCallAiSheet()">✕</div>
+              </div>
+              <div class="v-ai-sheet-msgs" id="callAiMsgs"></div>
+              <div class="v-ai-quick">
+                <button onclick="callAiAsk('用更通俗的话讲一遍')">更通俗</button>
+                <button onclick="callAiAsk('给一个记忆口诀')">记忆口诀</button>
+                <button onclick="callAiAsk('帮我想一个追问学员的问题')">追问设计</button>
+                <button onclick="callAiAsk('哪些地方学员最容易混淆')">易混点</button>
+              </div>
+              <div class="v-ai-input">
+                <input id="callAiInput" placeholder="问 AI，如：怎么跟学员解释更清楚？" onkeydown="if(event.key==='Enter')callAiAsk()">
+                <button onclick="callAiAsk()">发送</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部控制栏（与学员端一致：静音/摄像头/课件/消息/免提/挂断） -->
+          <div class="v-controls">
+            <div class="vc" onclick="this.classList.toggle('off');toast(this.classList.contains('off')?'麦克风已静音':'麦克风已开启')"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span>静音</span></div>
+            <div class="vc off" onclick="this.classList.toggle('off');toast(this.classList.contains('off')?'摄像头已关闭':'摄像头已开启')"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg><span>摄像头</span></div>
+            <div class="vc" id="ctlShare" onclick="toggleShare()"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>课件</span></div>
+            <div class="vc" onclick="toggleCallMsg()"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.3c-1.5 0-2.9-.3-4.1-1L3 20l1.3-4.1A8.2 8.2 0 013 11.5 8.4 8.4 0 0111.5 3 8.4 8.4 0 0121 11.5z"/></svg><span>消息</span></div>
+            <div class="vc" onclick="toast('免提切换')"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9zM17 8a5 5 0 010 8"/></svg><span>免提</span></div>
+            <div class="vc hangup" onclick="endCall()"><svg viewBox="0 0 24 24"><path d="M4 14c5-5 11-5 16 0l-2.5 2.5-2.8-1.8v-3a10 10 0 00-5.4 0v3l-2.8 1.8z"/></svg></div>
+          </div>
+          <div class="v-hint">挂断后自动生成答疑记录并消耗学员次数，可补充文字小结发送学员</div>
+        </div>
+      </div>
+
+      <!-- ===== 页6-2：答疑详情（已完成） ===== -->
+      <div class="page" id="pg-qa-detail">
+        <div class="detail-head">
+          <div class="back-btn" onclick="go(detailBack)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="title">答疑详情</div>
+        </div>
+        <div class="scroll">
+          <!-- 学员与状态 -->
+          <div class="card d-hero">
+            <div class="d-ava" id="d-ava">王</div>
+            <div style="flex:1">
+              <div class="d-name" id="d-name">王同学</div>
+              <div class="d-phone"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg><span id="d-phone">13800138001</span></div>
+            </div>
+            <span class="chip green" id="d-state">已完成</span>
+          </div>
+
+          <!-- 通话信息 -->
+          <div class="card d-block" id="blk-call">
+            <div class="d-block-title">通话信息</div>
+            <div class="d-kv"><span>答疑类型</span><b id="d-type">即时答疑</b></div>
+            <div class="d-kv"><span>预约时间</span><b id="d-when">11-10 20:00</b></div>
+            <div class="d-kv"><span>实际通话</span><b id="d-dur">12分08秒</b></div>
+            <div class="d-kv"><span>消耗学员次数</span><b style="color:var(--primary)" id="d-cost">1 次</b></div>
+            <div class="d-kv"><span>发起方</span><b id="d-from">学员发起</b></div>
+            <div id="d-call-wrap" style="display:none;margin-top:12px">
+              <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打学员手机，提醒进入答疑</a>
+            </div>
+          </div>
+
+          <!-- 学员问题 -->
+          <div class="card d-block">
+            <div class="d-block-title">学员提交的问题</div>
+            <div class="d-q" id="d-q">肝硬化的并发症里门脉高压的侧支循环要怎么区分？总记不住那几条。</div>
+            <div class="d-attach" onclick="toast('查看学员上传的题目截图')">
+              <img alt="" style="width:52px;height:38px;border-radius:6px;display:block" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='38'%3E%3Crect width='52' height='38' rx='6' fill='%23EDF2FA'/%3E%3Ctext x='26' y='23' text-anchor='middle' font-size='9' fill='%239AA3B2'%3E题目截图%3C/text%3E%3C/svg%3E">
+              <span>题目截图.png</span>
+            </div>
+          </div>
+
+          <!-- AI 预备答案（课前准备） -->
+          <div class="card d-block" id="aiCard">
+            <div class="d-block-title">AI 预备答案 <span class="d-edit">课前准备 · 仅供参考</span></div>
+            <div class="ai-prep-tip">接通前先了解问题：AI 拆解考点、给出讲解顺序与沟通话术，帮你快速进入状态。</div>
+            <button class="ai-btn" id="aiBtn" onclick="toggleAi()">✨ 生成预备答案</button>
+            <div id="aiPanel" style="display:none">
+              <div class="ai-sections" id="aiSections"></div>
+              <div class="ai-chat-title">继续追问 AI</div>
+              <div class="ai-msgs" id="aiMsgs"></div>
+              <div class="ai-input-row">
+                <input id="aiInput" placeholder="如：学员基础差，怎么讲更通俗？" onkeydown="if(event.key==='Enter')aiAsk()">
+                <button class="btn btn-primary" onclick="aiAsk()">发送</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 学员评价 -->
+          <div class="card d-block" id="blk-rate">
+            <div class="d-block-title">学员评价</div>
+            <div class="d-rate-row">
+              <div class="d-score" id="d-score">5.0</div>
+              <div>
+                <div class="d-stars" id="d-stars">★★★★★</div>
+                <div class="d-ratetime" id="d-ratetime">2026-11-10 20:14 评价</div>
+              </div>
+            </div>
+            <div class="d-tags" id="d-tags"><span class="chip blue">讲解清晰</span><span class="chip blue">耐心细致</span><span class="chip blue">有收获</span></div>
+            <div class="d-comment" id="d-comment">老师用课件圈画讲得很清楚，一下就懂了，感谢！</div>
+          </div>
+
+          <div style="height:20px"></div>
+        </div>
+      </div>
+
+      <!-- ===== 页7：班级群聊 ===== -->
+      <div class="page" id="pg-group">
+        <div class="detail-head">
+          <div class="back-btn" id="groupBack"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="title">2027助理智学启航plus班 <span style="font-size:12px;color:var(--text-3);font-weight:400">(4)</span></div>
+          <div class="act" onclick="openChatSearch()"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>搜索</div>
+          <div class="act" onclick="go('pg-mgmt')" style="margin-left:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.9 2.9l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.9-2.9l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.9-2.9l.1.1a1.7 1.7 0 001.9.3h.1a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5h.1a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.9 2.9l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1h.2a2 2 0 110 4h-.2a1.7 1.7 0 00-1.5 1z"/></svg>群管理</div>
+        </div>
+        <div class="chat-wrap">
+          <div class="announce">
+            <div class="a-title"><svg viewBox="0 0 24 24"><path d="M3 11l18-7-7 18-2.5-7.5L3 11z"/></svg>群公告 · 置顶</div>
+            本周六晚 20:00 直播串讲《消化系统》高频考点，请同学们提前完成第 5 章配套作业。
+          </div>
+          <div class="msg-time">今天 15:02</div>
+          <div class="msg">
+            <div class="m-avatar stu">王</div>
+            <div><div class="m-name">王同学</div><div class="bubble">老师，肝硬化的并发症里门脉高压的表现要怎么区分侧支循环那几条？</div></div>
+          </div>
+          <div class="msg me">
+            <div class="m-avatar tea">张</div>
+            <div><div class="bubble">三条侧支：①食管胃底静脉丛（呕血）②痔静脉丛（便血）③腹壁脐周静脉（海蛇头）。记「上呕、下便、中曲张」</div></div>
+          </div>
+          <div class="msg me">
+            <div class="m-avatar tea">张</div>
+            <div>
+              <div class="file-card" style="margin-top:8px">
+                <div class="f-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
+                <div><div class="f-name">消化系统-高频考点速记.pdf</div><div class="f-size">2.4MB · 刚刚</div></div>
+                <div class="dl">下载</div>
+              </div>
+            </div>
+          </div>
+          <div class="msg">
+            <div class="m-avatar stu">赵</div>
+            <div><div class="m-name">赵同学</div><div class="bubble">收到，谢谢老师！🙏</div></div>
+          </div>
+        </div>
+        <div class="input-bar">
+          <div class="tool" onclick="toast('语音输入')"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></div>
+          <div class="fake-input" onclick="toast('群内回复 · 支持图文')">群内答疑回复…</div>
+          <div class="tool" onclick="toast('快捷发布：公告 / 资料')"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+          <button class="send-btn" onclick="toast('已发送')"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+        <!-- 查找聊天内容浮层 -->
+        <div class="search-panel" id="chatSearch">
+          <div class="sp-head">
+            <div class="back-btn" onclick="closeChatSearch()"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+            <div class="sp-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="spInput" type="text" placeholder="搜索聊天记录 / 文件名" oninput="doChatSearch()"></div>
+          </div>
+          <div class="sp-tags">
+            <button class="sp-tag active" onclick="spTag(this,'all')">全部</button>
+            <button class="sp-tag" onclick="spTag(this,'stu')">学员消息</button>
+            <button class="sp-tag" onclick="spTag(this,'me')">我的回复</button>
+            <button class="sp-tag" onclick="spTag(this,'file')">文件</button>
+          </div>
+          <div class="sp-body" id="spBody">
+            <div class="sp-empty" id="spEmpty">输入关键词，查找本群历史消息与文件<br><span>支持按发送人、文件名检索</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 页8：群管理 ===== -->
+      <div class="page" id="pg-mgmt">
+        <div class="detail-head">
+          <div class="back-btn" onclick="go('pg-group')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
+          <div class="title">群管理</div>
+        </div>
+        <div class="seg" id="mgSeg">
+          <button class="active" onclick="mgSeg(this,0)">基础设置</button>
+          <button onclick="mgSeg(this,1)">发布公告</button>
+          <button onclick="mgSeg(this,2)">发布资料</button>
+          <button onclick="mgSeg(this,3)">禁言管理</button>
+          <button onclick="mgSeg(this,4)">群成员 (<span id="memCount">4</span>)</button>
+        </div>
+        <div class="scroll">
+          <!-- 发布公告 -->
+          <div class="mgmt-section" id="mg-0" style="display:none">
+            <div class="mgmt-title">编辑公告内容</div>
+            <textarea class="draft" rows="4" placeholder="输入公告内容，发布后将置顶展示给全体群成员…">下周二晚 19:30 直播《呼吸系统》真题精讲，请同学们提前预约。</textarea>
+            <button class="btn btn-primary publish-btn" onclick="toast('公告已发布并置顶')">发布到全体成员</button>
+            <div class="mgmt-title" style="margin-top:16px">历史公告 <span class="more">共2条</span></div>
+            <div class="pub-item"><div class="p-ic" style="background:var(--orange)"><svg viewBox="0 0 24 24"><path d="M3 11l18-7-7 18-2.5-7.5L3 11z"/></svg></div><div><div class="p-name">周六晚直播串讲《消化系统》</div><div class="p-meta">11-08 20:15 发布</div></div></div>
+          </div>
+          <!-- 发布资料 -->
+          <div class="mgmt-section" id="mg-1" style="display:none">
+            <div class="mgmt-title">已发布资料 <span class="more">+ 上传新资料</span></div>
+            <div class="pub-item"><div class="p-ic" style="background:var(--red)"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div><div><div class="p-name">消化系统-高频考点速记.pdf</div><div class="p-meta">2.4MB · 11-11 发布 · 已读 3/4</div></div></div>
+            <div class="pub-item"><div class="p-ic" style="background:var(--primary)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div><div><div class="p-name">第5章配套作业讲解视频.mp4</div><div class="p-meta">86MB · 11-09 发布 · 已读 2/4</div></div></div>
+            <div class="pub-item"><div class="p-ic" style="background:var(--green)"><svg viewBox="0 0 24 24"><path d="M9 18V6l10 6z"/></svg></div><div><div class="p-name">考试大纲（2027版）.xlsx</div><div class="p-meta">48KB · 11-05 发布</div></div></div>
+            <button class="btn btn-ghost publish-btn" onclick="toast('选择本地文件 / 云盘资料')">⬆ 上传资料到班级群</button>
+          </div>
+          <!-- 禁言管理 -->
+          <div class="mgmt-section" id="mg-2" style="display:none">
+            <div class="mgmt-title">全员禁言 <span style="font-size:11px;color:var(--text-3);font-weight:400">开启后仅老师可发言</span></div>
+            <div style="display:flex;align-items:center;padding:10px 0 14px;border-bottom:1px solid var(--line)">
+              <span style="font-size:13.5px;font-weight:600">全员禁言开关</span>
+              <div class="mini-switch" style="margin-left:auto" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'已开启全员禁言':'已解除全员禁言')"></div>
+            </div>
+            <div class="mgmt-title" style="margin-top:14px">成员禁言 <span class="more">4人</span></div>
+            <div class="member-row"><div class="avatar" style="background:linear-gradient(135deg,#FFB56B,#FF8F3C)">王</div><div><div class="m-name">王同学</div></div><div class="mini-switch" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'已禁言 王同学 24小时':'已解除 王同学 禁言')"></div></div>
+            <div class="member-row"><div class="avatar" style="background:linear-gradient(135deg,#B693FD,#8F6BF5)">赵</div><div><div class="m-name">赵同学</div></div><div class="mute-label">禁言中 · 剩23h</div></div>
+            <div class="member-row"><div class="avatar" style="background:linear-gradient(135deg,#7DD8A5,#3CB878)">刘</div><div><div class="m-name">刘同学</div></div><div class="mini-switch" onclick="this.classList.toggle('on')"></div></div>
+            <div class="member-row"><div class="avatar" style="background:linear-gradient(135deg,#8FBDF9,#5E9BF0)">李</div><div><div class="m-name">李同学</div></div><div class="mini-switch" onclick="this.classList.toggle('on')"></div></div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:12px;line-height:1.7">禁言操作将记录操作日志（操作人/时间/时长），支持随时解除。</div>
+          </div>
+          <!-- 基础设置 -->
+          <div class="mgmt-section" id="mg-3">
+            <div class="mgmt-title">班级群名称</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input id="clsNameInput" class="name-input" type="text" maxlength="30" value="2027助理智学启航plus-01班" style="flex:1;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:13.5px;font-family:inherit;color:var(--text);background:#fff;outline:none" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--line)'">
+              <button class="btn btn-primary" style="height:42px;padding:0 16px;flex:none" onclick="saveClassName()">保存</button>
+            </div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:8px;line-height:1.7">修改后群内所有成员可见，同时同步更新班级卡片上的名称。</div>
+            <div class="mgmt-title" style="margin-top:18px">群成员权限 <span style="font-size:11px;color:var(--text-3);font-weight:400">控制学员在群内可用的功能</span></div>
+            <div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+              <div><div style="font-size:13.5px;font-weight:600">允许发送图片</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">关闭后学员发送图片入口置灰，已有图片仍可查看</div></div>
+              <div class="mini-switch green on" style="margin-left:auto" onclick="toggleGrpSetting('img',this);this.classList.toggle('on')"></div>
+            </div>
+            <div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+              <div><div style="font-size:13.5px;font-weight:600">允许发送文件</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">关闭后学员无法上传文档等文件，老师发布资料不受影响</div></div>
+              <div class="mini-switch green on" style="margin-left:auto" onclick="toggleGrpSetting('file',this);this.classList.toggle('on')"></div>
+            </div>
+            <div style="display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+              <div><div style="font-size:13.5px;font-weight:600">允许连线老师</div><div style="font-size:11px;color:var(--text-3);margin-top:2px">关闭后群内隐藏「连线老师」入口，学员仍可通过答疑服务发起</div></div>
+              <div class="mini-switch green on" style="margin-left:auto" onclick="toggleGrpSetting('call',this);this.classList.toggle('on')"></div>
+            </div>
+            <div style="font-size:11px;color:var(--text-3);margin-top:12px;line-height:1.7">以上设置对本班级群实时生效，变更记录操作日志（操作人/时间）。</div>
+          </div>
+          <!-- 群成员（移除群成员） -->
+          <div class="mgmt-section" id="mg-4" style="display:none">
+            <div class="mgmt-title">群成员 <span class="more">共 <span id="memCount2">4</span> 名学员</span></div>
+            <div style="font-size:11px;color:var(--text-3);line-height:1.7;margin-bottom:6px">移除后学员将被移出本班级群，聊天记录保留但其无法再收发消息；操作记录日志并可由管理员恢复。</div>
+            <div id="memList"></div>
+            <button class="btn btn-ghost publish-btn" onclick="toast('从班级学员名单中勾选添加（仅限本班在读学员）')">＋ 添加群成员</button>
+          </div>
+          <div style="height:24px"></div>
+        </div>
+      </div>
+
+      <!-- ===== 移除群成员确认弹窗 ===== -->
+      <div class="confirm-mask" id="rmConfirm">
+        <div class="confirm-box">
+          <div class="confirm-ava" id="rmAva">王</div>
+          <div class="confirm-name" id="rmName">王同学</div>
+          <div class="confirm-tip">移除后该学员将被移出本班级群，<br>无法再收发群内消息，历史记录保留。</div>
+          <div class="confirm-btns">
+            <button class="btn btn-ghost" onclick="closeRmConfirm()">取消</button>
+            <button class="btn btn-danger" onclick="doRemove()">确认移除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 来电浮层（学员发起即时答疑，微信视频通话式） ===== -->
+      <div class="call-overlay" id="callOverlay">
+        <div class="co-topbar">
+          <div class="co-mini">16:52</div>
+        </div>
+        <div class="co-main">
+          <div class="co-ring-wrap">
+            <span class="co-ring"></span><span class="co-ring d2"></span><span class="co-ring d3"></span>
+            <div class="co-ava">李</div>
+          </div>
+          <div class="co-name">李同学</div>
+          <div class="co-action">邀请你视频通话…</div>
+          <div class="co-cls">即时答疑</div>
+          <div class="co-qcard">
+            <div class="co-qtag">问</div>
+            <div class="co-qtext">慢阻肺的病因是什么？做题总混淆，想连视频看题讲解。</div>
+          </div>
+          <div class="co-wait"><span class="co-dot"></span>已等待 32 秒</div>
+        </div>
+        <div class="co-btns">
+          <div class="co-btn-col"><div class="co-btn reject" onclick="rejectCall()"><svg viewBox="0 0 24 24"><path d="M4 14c5-5 11-5 16 0l-2.5 2.5-2.8-1.8v-3a10 10 0 00-5.4 0v3l-2.8 1.8z"/></svg></div><span>挂断</span></div>
+          <div class="co-btn-col"><div class="co-btn voice" onclick="toast('语音接听（仅音频，节省流量）')"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l6 5V4L8 9z"/></svg></div><span>语音接听</span></div>
+          <div class="co-btn-col"><div class="co-btn accept" onclick="acceptCall()"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div><span>接听</span></div>
+        </div>
+        <div class="co-hint">学员在医考APP发起即时答疑 → 老师端来电提醒</div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast"></div>
+
+      <!-- 通话结束 · 消耗次数弹窗 -->
+      <div class="confirm-mask" id="callCostMask">
+        <div class="confirm-box" style="text-align:left">
+          <div style="font-size:16px;font-weight:700;text-align:center;color:var(--text-1)">本次答疑消耗</div>
+          <div style="margin-top:16px;background:#F7F8FA;border-radius:12px;padding:16px">
+            <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text-3)">本次通话时长</span><span style="color:var(--text-1);font-weight:600" id="costDur">12分08秒</span></div>
+            <div style="border-top:1px dashed #E5E6E9;margin:12px 0"></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><span style="color:var(--text-3)">学员剩余次数</span><span style="color:var(--text-1);font-weight:600"><span id="costRemain">3</span> 次</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px">
+              <span style="color:var(--text-3)">消耗次数</span>
+              <div style="display:flex;align-items:center;gap:12px">
+                <div onclick="costDec()" style="width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid #E5E6E9;color:#333;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">−</div>
+                <span id="costCount" style="font-size:20px;font-weight:700;color:var(--red);min-width:24px;text-align:center">1</span>
+                <div id="costPlus" onclick="costInc()" style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:18px;font-weight:600;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none">＋</div>
+              </div>
+            </div>
+          </div>
+          <div style="font-size:11px;color:var(--text-3);margin-top:12px;text-align:center;line-height:1.7">系统扣减次数按实际通话时长计算，老师可手动调整</div>
+          <div class="confirm-btns"><button class="btn btn-primary" onclick="confirmCallCost()">确认扣减</button></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ============ PRD 批注面板 ============ -->
+  <div id="annPanel" class="ann-panel">
+    <div class="ann-panel-head">功能 PRD<span class="ann-panel-sub">答疑服务 · 班级管理 · 我的</span></div>
+    <div id="annCards"></div>
+    <div class="ann-reset" onclick="resetAnn()">恢复默认 PRD</div>
+  </div>
+
+  <!-- ============ 设计说明 ============ -->
+  <div class="notes">
+    <div class="note-card">
+      <h3><span class="dot"></span>答疑拆成两个入口 · 权限分流</h3>
+      <ul>
+        <li><b>为什么拆</b>：两类答疑是不同业务与结算方式，老师能力配置也不同——A老师只负责即时/预约答疑，B老师只负责1对1（付费、按时长扣减），所以入口必须独立</li>
+        <li><b>答疑（即时/预约）</b>：<b>不单独设入口</b>，由工作台「今日答疑」统计卡承担（即时 N 通 / 预约 N 场，仅统计当日）。即时=接学员实时视讯呼叫；预约=按日期排期（默认当天，可切明天/后天/全部），开始前15分钟开放视频</li>
+        <li><b>1对1答疑</b>：紫色入口。专属付费服务，卡片展示学员剩余时长，三态同前（即将开始/未开始/已完成）</li>
+        <li><b>权限规则</b>：后台按老师分别配置两类能力，<b>未配置的入口整块不渲染</b>（页面上方可切换 A老师 / B老师 / 两个都有 三种视角；只配一类时入口自动变单张横向卡）</li>
+        <li><b>权限一致性</b>：B老师未配置即时答疑，因此<b>不会收到学员即时视频呼叫</b>（点「模拟学员发起即时答疑」会被拦截提示）；A老师也不出现在1对1答疑排期里</li>
+        <li><b>预约答疑 · 日期筛选</b>：列表顶部新增日期条（今天 / 明天 / 后天 / 全部 + 选日期日历入口），<b>默认显示当天</b>；Tab 计数随所选日期联动，某日无排期时给出引导提示</li>
+        <li><b>工作台 · 今日数量（兼入口）</b>：「即时答疑·今日（N 通）」「预约答疑·今日（N 场）」两张统计卡，均只统计当日；有来电时即时卡数字变红；点卡片直达答疑页对应 Tab（原蓝色「答疑」入口卡已隐藏）</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3><span class="dot"></span>即时答疑来电效果（微信视频通话式）</h3>
+      <ul>
+        <li><b>触发</b>：学员在医考APP发起即时答疑 → 老师端全屏来电提醒（演示为手动触发：点「▶ 模拟学员发起即时答疑」或答疑页右上「模拟来电」）</li>
+        <li><b>内容</b>：头像呼吸环动画 + 学员/班级 + 「邀请你视频通话…」+ 学员问题预览 + 已等待秒数</li>
+        <li><b>操作</b>：接听（绿，进入视频通话）/ 语音接听 / 挂断（红，提示学员老师暂时无法接听）</li>
+        <li><b>列表兜底</b>：来电在「答疑 › 即时答疑」中同时以待接听卡片展示，可二次接听</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3><span class="dot"></span>已完成答疑详情 · 记录了什么</h3>
+      <ul>
+        <li>通话信息：类型、预约时间、实际时长、<b>时长消耗（1对1扣套餐 / 即时预约不占用）</b>、发起方</li>
+        <li>学员问题 + 附件、老师答疑小结（可编辑后发送学员）</li>
+        <li>学员评价：评分、标签、文字；通话记录时间轴（接听/共享课件/消息/结束）</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3><span class="dot"></span>班级群IM · 入口与能力</h3>
+      <ul>
+        <li><b>入口</b>：班级卡片操作区新增「群聊」（首位+未读红点），不新增底部Tab，改动最小</li>
+        <li><b>群内答疑</b>：班主任查看学员消息并回复，支持图文/语音，消息与医考APP端实时同步</li>
+        <li><b>公告</b>：群管理 › 发布公告，发布后置顶展示，保留历史公告</li>
+        <li><b>资料</b>：支持PDF/视频/表格发布到群，带已读统计</li>
+        <li><b>禁言</b>：单人禁言（可选时长）+ 全员禁言，操作留痕可解除</li>
+        <li><b>基础设置</b>：群管理 › 基础设置——① 修改班级群名称（同步班级卡片，实时生效）；② 群成员权限三开关：<b>允许发送图片 / 允许发送文件 / 允许连线老师</b>，默认全部开启；关闭后学员端对应入口置灰或隐藏，老师端发布能力不受影响，变更记录操作日志</li>
+        <li><b>查找聊天内容</b>：群聊页右上「搜索」→ 关键词实时检索本群历史消息与文件，支持筛选（学员消息 / 我的回复 / 文件）、关键词<b>高亮</b>，点击结果<b>定位并闪烁</b>原消息</li>
+        <li><b>群成员管理</b>：群管理 › 群成员——成员列表（含禁言状态），「移除」带确认弹窗（移出后无法收发消息、记录保留、操作留痕可恢复），移除后群人数实时同步</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3><span class="dot"></span>备选方案（供讨论）</h3>
+      <ul>
+        <li>底部Tab增加第5个「消息」页：聚合1对1答疑+所有班级群未读，触达更快，但导航结构变化更大</li>
+        <li>群聊也可从「班级详情页」进入，与卡片快捷入口并存</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- TabBar ---------- */
+const tabs=[['pg-home','工作台','M4 11l8-7 8 7M6 10v9a1 1 0 001 1h10a1 1 0 001-1v-9'],
+['pg-class','班级','M4 5h16v14H4zM4 10h16M9 5v5'],
+['pg-stu','学员','M12 8a3 3 0 100-6 3 3 0 000 6zM5 21c0-3.9 3.1-7 7-7s7 3.1 7 7'],
+['pg-me','我的','M12 12a4 4 0 100-8 4 4 0 000 8zM5 21a7 7 0 0114 0']];
+function buildTabbars(){
+  document.querySelectorAll('[data-tabbar]').forEach(bar=>{
+    bar.innerHTML=tabs.map(t=>`<div class="tab" data-pg="${t[0]}" onclick="go('${t[0]}')"><svg viewBox="0 0 24 24"><path d="${t[2]}"/></svg>${t[1]}${t[0]==='pg-class'?'<span class="badge">3</span>':''}</div>`).join('');
+  });
+  syncTabs();
+}
+function syncTabs(){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.pg===curMain));}
+/* ---------- 页面切换 ---------- */
+let curMain='pg-home';
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const mainTabs=['pg-home','pg-class','pg-stu','pg-me'];
+  if(mainTabs.includes(id)){curMain=id;document.querySelectorAll('.tabbar').forEach(b=>b.classList.remove('hide'));}
+  else{document.querySelectorAll('.tabbar').forEach(b=>b.classList.add('hide'));}
+  syncTabs();
+  document.querySelector('#'+id+' .scroll')?.scrollTo(0,0);
+  document.querySelector('#'+id+' .chat-wrap')?.scrollTo(0,9999);
+  if(id==='pg-video-call'){
+    callSec=0;document.getElementById('callTimer').textContent=fmt(0);
+    callAiTurn=0;
+    const cam=document.getElementById('callAiMsgs'); if(cam)cam.innerHTML='';
+    const cai=document.getElementById('callAiInput'); if(cai)cai.value='';
+    const sheet=document.getElementById('vAiSheet'); if(sheet)sheet.classList.remove('show');
+    const vmsg=document.getElementById('vMsg'); if(vmsg)vmsg.style.display='none';
+  }
+}
+/* ---------- 班级列表 ---------- */
+const clsList=[
+  {name:'2027执业智学启航plus-01班',tag:'自动分班',tagCls:'blue',stu:86,visit:3,add:2,unread:3},
+  {name:'2027助理智学启航plus-02班',tag:'分班中',tagCls:'orange',stu:72,visit:5,add:1,unread:0},
+  {name:'2027助理智学启航班-05班',tag:'自动分班',tagCls:'blue',stu:64,visit:0,add:4,unread:9}
+];
+function renderClasses(){
+  document.getElementById('classList').innerHTML=clsList.map(c=>`
+  <div class="card class-card">
+    <div class="class-top">
+      <div class="class-name">${c.name}</div>
+      <div class="class-tags"><span class="chip ${c.tagCls}">${c.tag}</span></div>
+    </div>
+    <div class="class-stats">
+      <div class="cs"><div class="num">${c.stu}</div><div class="lab">学员</div></div>
+      <div class="cs"><div class="num">${c.visit}</div><div class="lab">待回访</div></div>
+      <div class="cs"><div class="num">${c.add}</div><div class="lab">新增学员</div></div>
+    </div>
+    <div class="class-actions">
+      <div class="ca im" onclick="event.stopPropagation();go('pg-group')">
+        <svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.3c-1.5 0-2.9-.3-4.1-1L3 20l1.3-4.1A8.2 8.2 0 013 11.5 8.4 8.4 0 0111.5 3 8.4 8.4 0 0121 11.5z"/></svg>
+        群聊${c.unread?`<span class="dot">${c.unread}</span>`:''}
+      </div>
+      <div class="ca" onclick="event.stopPropagation();toast('发布通知：可全选/按学员选择，支持 APP 内提醒 + 短信')">
+        <svg viewBox="0 0 24 24"><path d="M3 10v4l11 5V5L3 10zM14 8h4a2 2 0 012 2v4a2 2 0 01-2 2h-4"/></svg>通知
+      </div>
+      <div class="ca" onclick="event.stopPropagation();toast('布置作业：选择题库章节，设置截止时间')">
+        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4"/><path d="M9 12h6M9 16h4"/></svg>作业
+      </div>
+      <div class="ca" onclick="event.stopPropagation();toast('班级排名：按做题量/正确率排名，可导出')">
+        <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>排名
+      </div>
+      <div class="ca" onclick="event.stopPropagation();toast('班级详情：学员名单、学习数据、分班设置')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 8h.01"/></svg>详情
+      </div>
+    </div>
+  </div>`).join('');
+}
+renderClasses();
+/* 群聊返回：从班级卡片进→回班级；从工作台进来演示也回班级 */
+document.getElementById('groupBack').onclick=()=>go('pg-class');
+/* ---------- 权限预设：A 仅即时/预约答疑，B 仅1对1答疑 ---------- */
+let preset='a';
+function setPreset(p,btn,silent){
+  preset=p;
+  document.querySelectorAll('.perm-chip').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else{const el=document.querySelector('.perm-chip[data-preset="'+p+'"]');if(el)el.classList.add('active');}
+  /* 「答疑」为统一入口（即时答疑 + 预约答疑），按老师权限显示 */
+  const ask=document.getElementById('entryAsk'),o2o=document.getElementById('entryO2O');
+  const showAsk=(p==='a'||p==='all');
+  const showO2O=(p==='b'||p==='all');
+  ask.classList.toggle('off',!showAsk);
+  ask.style.display=showAsk?'':'none';
+  o2o.classList.toggle('off',!showO2O);
+  o2o.style.display=showO2O?'':'none';
+  const grid=document.querySelector('.entry-grid');
+  grid.classList.toggle('single',!(showAsk&&showO2O));
+  const cap=document.getElementById('entryCaption');
+  if(cap)cap.innerHTML=p==='a'?'当前身份：<b>A老师</b> · 仅开放「答疑」，未配置1对1答疑'
+    :p==='b'?'当前身份：<b>B老师</b> · 仅开放「1对1答疑」，未配置答疑'
+    :'当前身份：<b>该老师</b> · 两类答疑能力均已配置';
+  if(!silent)toast(p==='a'?'A老师：仅开放「答疑」':p==='b'?'B老师：仅显示「1对1答疑」入口':'该老师两类答疑能力均已配置');
+  if(p==='b')document.getElementById('callOverlay').classList.remove('show');
+}
+/* ---------- 答疑数据：kind = instant（即时）/ book（预约）/ o2o（1对1） ---------- */
+/* 日期基准动态取当天，保证演示数据永远"今天/明天"有效 */
+const _t=new Date();const _pad=n=>String(n).padStart(2,'0');
+const _k=d=>`${d.getFullYear()}-${_pad(d.getMonth()+1)}-${_pad(d.getDate())}`;
+const _s=d=>`${_pad(d.getMonth()+1)}-${_pad(d.getDate())}`;
+const TKEY=_k(_t),YKEY=_k(new Date(+_t-864e5)),TMRK=_k(new Date(+_t+864e5)),D2K=_k(new Date(+_t+1728e5)),PD2K=_k(new Date(+_t-1728e5)),PD3K=_k(new Date(+_t-2592e5)),PD4K=_k(new Date(+_t-3456e5));
+const TDS=_s(_t),YDS=_s(new Date(+_t-864e5)),TMRS=_s(new Date(+_t+864e5)),D2S=_s(new Date(+_t+1728e5)),PD2S=_s(new Date(+_t-1728e5)),PD3S=_s(new Date(+_t-2592e5)),PD4S=_s(new Date(+_t-3456e5));
+const qaList=[
+  {kind:'instant',name:'李同学',cls:'2027助理智学启航plus',state:'ring',type:'即时答疑',date:TKEY,q:'慢阻肺的病因是什么？做题总混淆，想连视频看题讲解。',when:'来电 16:52',rel:'已等待 32 秒',from:'学员发起',remainCount:3},
+  {kind:'instant',name:'赵同学',cls:'2027执业智学启航班',state:'done',type:'即时答疑',date:PD3K,q:'急性心梗心电图定位依据，前壁和侧壁总混淆。',when:`${PD3S} 21:12`,dur:'08分35秒',rate:4.5,rateTags:['讲解清晰','响应快'],comment:'老师很耐心，就是网络有点卡。',note:'按导联对应室壁逐一讲解，附定位速记表。',from:'学员发起'},
+  {kind:'instant',name:'何同学',cls:'2027执业智学启航plus',state:'done',type:'即时答疑',date:PD2K,q:'甲状腺功能亢进的实验室检查结果怎么看？',when:`${PD2S} 20:05`,dur:'09分12秒',rate:4.6,rateTags:['讲解清晰','耐心细致'],comment:'讲得很清楚，已经记好笔记了。',note:'按 T3/T4、TSH 的关系讲解，并结合真题说明临床意义。',from:'学员发起'},
+  {kind:'instant',name:'郑同学',cls:'2027助理智学启航班',state:'done',type:'即时答疑',date:TKEY,q:'糖尿病酮症酸中毒的补液原则是什么？',when:`${TDS} 09:12`,dur:'07分20秒',note:'按补液速度、液体种类和监测指标讲解。',from:'学员发起'},
+  {kind:'instant',name:'钱同学',cls:'2027执业智学启航plus',state:'done',type:'即时答疑',date:TKEY,q:'急性心梗的心电图表现想快速过一遍。',when:`${TDS} 10:30`,dur:'10分15秒',rate:4.8,rateTags:['讲解清晰','响应快'],comment:'老师讲得很快，重点抓得很准。',note:'按导联逐一讲解心梗定位与演变。',from:'学员发起'},
+  {kind:'instant',name:'孙同学',cls:'2027助理智学启航班',state:'done',type:'即时答疑',date:YKEY,q:'肾病综合征的临床表现想确认一下。',when:`${YDS} 16:20`,dur:'06分40秒',rate:5.0,rateTags:['耐心细致'],comment:'老师很耐心，解答很清楚。',note:'讲解了肾病综合征的四大表现与鉴别。',from:'学员发起'},
+  {kind:'book',name:'陈同学',cls:'2027执业智学启航plus',state:'soon',type:'预约答疑',date:TKEY,q:'消化性溃疡疼痛节律「胃溃疡餐后痛、十二指肠空腹痛」理解对吗？',when:'今天 17:30',rel:'18 分钟后开始 · 可提前进入',from:'学员预约',remainCount:2},
+  {kind:'book',name:'周同学',cls:'2027助理智学启航班',state:'wait',type:'预约答疑',date:TKEY,q:'泌尿系统感染用药口诀记不住，孕妇禁用的几个想视频过一遍。',when:'今天 20:00',rel:'2 小时后开始',from:'学员预约'},
+  {kind:'book',name:'吴同学',cls:'2027执业智学启航班',state:'wait',type:'预约答疑',date:TMRK,q:'甲亢三种治疗药物的适应症和不良反应想连视频对比讲一遍。',when:'明天 09:30',rel:'17 小时后开始',from:'学员预约'},
+  {kind:'book',name:'郑同学',cls:'2027助理智学启航班',state:'wait',type:'预约答疑',date:D2K,q:'心电图各导联定位总记混，希望系统讲一遍。',when:`${D2S} 19:00`,rel:'2 天后开始',from:'学员预约'},
+  {kind:'book',name:'王同学',cls:'2027助理智学启航plus',state:'done',type:'预约答疑',date:PD2K,q:'肝硬化的并发症里门脉高压的侧支循环要怎么区分？总记不住那几条。',when:`${PD2S} 20:00`,dur:'12分08秒',rate:5.0,rateTags:['讲解清晰','耐心细致','有收获'],comment:'老师用课件圈画讲得很清楚，一下就懂了，感谢！',note:'三条侧支循环：① 食管胃底静脉丛 → 呕血；② 痔静脉丛 → 便血；③ 腹壁脐周静脉 → 海蛇头。口诀「上呕、下便、中曲张」，已让学员跟读一遍确认掌握。',from:'学员发起'},
+  {kind:'book',name:'刘同学',cls:'2027执业智学启航班',state:'done',type:'预约答疑',date:PD2K,q:'慢性阻塞性肺疾病的分级标准怎么记？',when:`${PD2S} 18:10`,dur:'11分02秒',note:'按 GOLD 分级逐条讲解，并让学员复述一遍。',from:'学员预约'},
+  {kind:'book',name:'许同学',cls:'2027执业智学启航班',state:'expired',over30:false,type:'预约答疑',date:TKEY,q:'消化性溃疡的用药方案想再确认一下，昨晚没接上视频。',when:'今天 16:00',rel:'逾期 12 分钟',from:'学员预约',phone:'13700137000'},
+  {kind:'book',name:'冯同学',cls:'2027助理智学启航班',state:'expired',over30:true,type:'预约答疑',date:PD2K,q:'心律失常的心电图判读想系统过一遍。',when:`${PD2S} 19:00`,rel:'逾期 2 小时',from:'学员预约',phone:'13600136000'},
+  {kind:'book',name:'林同学',cls:'2027助理智学启航plus',state:'cancelled',type:'预约答疑',date:PD2K,q:'慢性肾病分期和饮食控制想了解一下。',when:`${PD2S} 15:00`,from:'学员预约'},
+  {kind:'o2o',name:'孙同学',cls:'2027执业智学启航plus',state:'soon',type:'1对1答疑',date:TKEY,q:'呼吸系统真题第 32 题的解析没看懂，想连视频过一遍整个章节。',when:'今天 18:00',rel:'29 分钟后开始',remain:'2.5 小时',remainCount:2,from:'学员预约'},
+  {kind:'o2o',name:'黄同学',cls:'2027助理智学启航plus',state:'wait',type:'1对1答疑',date:TMRK,q:'冲刺阶段想做一次系统串讲，重点讲循环系统。',when:'明天 14:00',rel:'21 小时后开始',remain:'1.5 小时',from:'学员预约'},
+  {kind:'o2o',name:'马同学',cls:'2027执业智学启航plus',state:'done',type:'1对1答疑',date:PD4K,q:'甲亢三种药的适应症与不良反应对比。',when:`${PD4S} 19:30`,dur:'15分20秒',rate:5.0,rateTags:['讲解清晰','有收获'],comment:'对比表很清楚，已收藏。',note:'用对比表逐项讲解，强调孕妇禁用与粒细胞缺乏监测；留了 3 道课后题。',remain:'0.75 小时',from:'学员预约'}
+];
+/* 学员手机号（演示数据，不脱敏） */
+const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
+function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
+let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
+let askBookStatus='wait';
+const BOOK_STATUS=[['wait','未开始'],['done','已完成'],['expired','已过期'],['cancelled','已取消']];
+function bookStates(st){return st==='wait'?['soon','wait']:[st];}
+function bookCount(st){return qaList.filter(c=>c.kind==='book'&&bookStates(st).includes(c.state)).length;}
+function emptyTip(t){return `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:56px 0">${t}</div>`;}
+function headHTML(c){
+  const m={ring:'<span class="qa-status soon">来电中</span>',soon:'<span class="qa-status soon">即将开始</span>',wait:'<span class="qa-status wait">未开始</span>',done:'<span class="qa-status done">已完成</span>',expired:'<span class="qa-status expired">已过期</span>',cancelled:'<span class="qa-status cancelled">已取消</span>'};
+  return `<div class="qa-card-top"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:linear-gradient(135deg,#FFB56B,#FF8F3C)">${c.name[0]}</div>
+    <div class="name">${c.name}</div>${m[c.state]}</div>`;
+}
+function whenHTML(c){
+  return `<div class="qa-when"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${c.type} · ${c.when}<span class="rel">${c.rel||''}</span></div>`;
+}
+function cardHTML(c){
+  const idx=qaList.indexOf(c);
+  if(c.state==='ring') return `<div class="card inc-card">
+    <div class="inc-top">${headHTML(c)}</div>
+    <div class="qa-when" style="margin-top:8px"><span class="inc-tag"><span class="blip"></span>学员发起视频呼叫</span><span class="rel">${c.rel}</span></div>
+    <div class="qa-q">${c.q}</div>
+    <div class="inc-actions">
+      <button class="btn btn-reject" onclick="toast('已挂断，将提示学员「老师暂时无法接听」')">挂断</button>
+      <button class="btn btn-accept" onclick="acceptCall()">接听视频</button>
+    </div></div>`;
+  if(c.state==='soon') return `<div class="card qa-card soon">
+    ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+    ${c.remain?`<div class="qa-metrics"><span>学员剩余时长 <b>${c.remain}</b></span></div>`:''}
+    <div class="qa-actions">
+      <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+      <button class="btn btn-primary" onclick="startCall(${idx})">📹 发起视频</button>
+    </div></div>`;
+  if(c.state==='wait') return `<div class="card qa-card">
+    ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+    ${c.remain?`<div class="qa-metrics"><span>学员剩余时长 <b>${c.remain}</b></span></div>`:''}
+    <div class="qa-actions">
+      <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+      <button class="btn btn-disabled" onclick="toast('距离开始不足 15 分钟时可发起视频')">发起视频</button>
+    </div>
+    <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">开始前 15 分钟开放「发起视频」，可先看学员问题提前准备</div></div>`;
+  if(c.state==='expired') return `<div class="card qa-card">
+    ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+    <div class="qa-actions">
+      <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+      ${c.over30
+        ?`<button class="btn btn-call is-off" onclick="toast('已超出预约时间 30 分钟，无法拨打手机')"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打手机</button>`
+        :`<a class="btn btn-call" href="tel:${c.phone||''}" onclick="toast('正在唤起本机电话，请告知学员进入答疑')"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打手机</a>`}
+    </div>
+    ${c.over30?'':`<div class="qa-actions" style="margin-top:8px">
+      <button class="btn btn-primary" style="flex:1" onclick="startCall(${idx})">📹 发起视频</button>
+    </div>`}
+    <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">${c.over30?'已超出预约时间 30 分钟，本次答疑结束；如需再次答疑，需学员在用户端重新预约':'双方未建立通话，30 分钟内仍可发起视频或拨打手机提醒学员'}</div></div>`;
+  if(c.state==='cancelled') return `<div class="card qa-card">
+    ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+    <div class="qa-actions">
+      <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+    </div>
+    <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">预约已取消；如需再次答疑，需学员在用户端重新预约</div></div>`;
+  const rated=c.rate!=null;
+  return `<div class="card qa-card" onclick="openQaDetail(${idx})">
+    ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+    <div class="qa-metrics"><span>时长 <b>${c.dur}</b></span><span>学员评分 <b>${rated?c.rate.toFixed(1):'-'}</b>${rated?` <span class="star-mini">${'★'.repeat(Math.round(c.rate))}</span>`:''}</span></div>
+    <div class="qa-actions"><button class="btn btn-ghost" style="flex:1" onclick="event.stopPropagation();openQaDetail(${idx})">查看详情 ›</button></div></div>`;
+}
+/* ---------- 即时答疑日期入口（仅一个日历组件，默认当天） ---------- */
+function dateBarHTML(){
+  const custom=askDate.startsWith('date:')?askDate.slice(5):'';
+  const label=custom?custom.slice(5):'今天 · '+TDS;
+  return `<div class="date-row">
+    <div class="date-row-label">按日期查看</div>
+    <button class="date-cal" onclick="openAskDatePicker()">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+      <span>${label}</span>
+    </button>
+  </div>`;
+}
+/* 当前选中日期对应的数据日期（all 返回 null） */
+function askDateKey(){
+  if(askDate==='today')return TKEY;
+  if(askDate==='yesterday')return YKEY;
+  if(askDate==='tmr')return TMRK;
+  if(askDate==='d2')return D2K;
+  if(askDate.startsWith('date:'))return askDate.slice(5);
+  return null;
+}
+/* ---------- 日历面板 ---------- */
+let dpView=null;
+function openAskDatePicker(){
+  const key=askDateKey();
+  const base=key?new Date(key+'T00:00:00'):new Date();
+  dpView=new Date(base.getFullYear(),base.getMonth(),1);
+  renderDp();
+  document.getElementById('dpMask').classList.add('show');
+  document.getElementById('dpSheet').classList.add('show');
+}
+function closeAskDatePicker(){
+  document.getElementById('dpMask').classList.remove('show');
+  document.getElementById('dpSheet').classList.remove('show');
+}
+function dpShift(n){dpView=new Date(dpView.getFullYear(),dpView.getMonth()+n,1);renderDp();}
+function dpPick(iso){onAskDatePicked(iso);closeAskDatePicker();}
+function dpPickToday(){dpPick(_k(new Date()));}
+function renderDp(){
+  const y=dpView.getFullYear(),m=dpView.getMonth();
+  document.getElementById('dpTitle').textContent=`${y}年${m+1}月`;
+  const lead=(new Date(y,m,1).getDay()+6)%7; // 周一为一周第一天
+  const dim=new Date(y,m+1,0).getDate();
+  const sel=askDateKey(),todayIso=_k(new Date());
+  const has=iso=>qaList.some(c=>c.date===iso&&(askIdx===0
+    ? c.kind==='instant'&&c.state==='done'
+    : c.kind==='book'&&(c.state==='soon'||c.state==='wait')));
+  let html='';
+  for(let i=0;i<lead;i++)html+='<button class="dp-day empty" tabindex="-1"></button>';
+  for(let d=1;d<=dim;d++){
+    const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cls='dp-day'+(iso===todayIso?' today':'')+(iso===sel?' sel':'');
+    html+=`<button class="${cls}" onclick="dpPick('${iso}')">${d}${has(iso)?'<span class="dot"></span>':''}</button>`;
+  }
+  document.getElementById('dpGrid').innerHTML=html;
+}
+function onAskDatePicked(v){
+  if(!v)return;
+  askDate = v===TKEY ? 'today' : v===YKEY ? 'yesterday' : (askIdx===1&&v===TMRK ? 'tmr' : (askIdx===1&&v===D2K ? 'd2' : 'date:'+v));
+  renderAsk();
+}
+function setAskDate(k,btn){
+  askDate=k;
+  renderAsk();
+}
+function renderAsk(){
+  const w=document.getElementById('askListWrap');
+  const segBtns=document.querySelectorAll('#askSeg button');
+  // 主 Tab 计数
+  segBtns[0].textContent=`即时答疑 (${qaList.filter(c=>c.kind==='instant'&&c.state==='done').length})`;
+  segBtns[1].textContent=`预约答疑 (${qaList.filter(c=>c.kind==='book').length})`;
+  // 预约答疑的状态切换
+  const bookSeg=document.getElementById('bookSeg');
+  bookSeg.style.display=askIdx===1?'flex':'none';
+  if(askIdx===1){
+    bookSeg.querySelectorAll('button').forEach((b,i)=>{
+      const st=BOOK_STATUS[i][0];
+      b.textContent=`${BOOK_STATUS[i][1]} (${bookCount(st)})`;
+      b.classList.toggle('active',st===askBookStatus);
+    });
+  }
+  let list=[],head='',emptyText='暂无数据';
+  if(askIdx===0){
+    // 即时答疑：默认仅显示当天已完成的记录，日历可切换到其他日期
+    const all=qaList.filter(c=>c.kind==='instant'&&c.state==='done');
+    const dateKey=askDateKey();
+    list=all.filter(c=>c.date===dateKey);
+    head=dateBarHTML();
+    emptyText='该日期暂无答疑记录';
+  }else{
+    // 预约答疑：按状态切换（未开始 / 已完成 / 已过期 / 已取消）
+    list=qaList.filter(c=>c.kind==='book'&&bookStates(askBookStatus).includes(c.state));
+    emptyText='该状态下暂无答疑记录';
+  }
+  const cards=list.map(cardHTML).join('');
+  const empty=emptyTip(emptyText);
+  w.innerHTML=head+(cards||empty)+`<div style="height:20px"></div>`;
+}
+function renderO2O(){
+  const w=document.getElementById('o2oListWrap');
+  const st=['soon','wait','done'][o2oIdx];
+  const list=qaList.filter(c=>c.kind==='o2o'&&c.state===st);
+  const tip=o2oIdx===0?`<div class="qa-off-hint show" style="margin-top:14px">1对1答疑为<b>付费专属服务</b>：按学员已购时长扣减，开始前 15 分钟可发起视频，需与学员确认本次预计时长。</div>`:'';
+  w.innerHTML=(list.map(cardHTML).join('')||emptyTip('暂无数据'))+tip+`<div style="height:20px"></div>`;
+}
+function askTab(btn,i){askIdx=i;if(i===0)askDate='today';document.querySelectorAll('#askSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAsk();}
+function bookTab(btn,i){askBookStatus=BOOK_STATUS[i][0];renderAsk();}
+function o2oTab(btn,i){o2oIdx=i;document.querySelectorAll('#o2oSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderO2O();}
+let detailIdx=0;
+function durSeconds(d){
+  const h=/(\d+)\s*小时/.exec(d||''),m=/(\d+)\s*分/.exec(d||''),s=/(\d+)\s*秒/.exec(d||'');
+  return (h?+h[1]*3600:0)+(m?+m[1]*60:0)+(s?+s[1]:0);
+}
+function openQaDetail(idx){
+  const c=qaList[idx];if(!c)return;
+  detailIdx=idx;
+  detailBack=c.kind==='o2o'?'pg-o2o':'pg-ask';
+  const done=c.state==='done';
+  // 状态 chip
+  const stTxt={ring:'来电中',soon:'即将开始',wait:'未开始',done:'已完成',expired:'已过期',cancelled:'已取消'}[c.state]||'已完成';
+  const stCls={ring:'orange',soon:'orange',wait:'gray',done:'green',expired:'orange',cancelled:'gray'}[c.state]||'gray';
+  const st=document.getElementById('d-state');
+  st.textContent=stTxt;
+  st.className='chip '+stCls;
+  // 字段填充
+  document.getElementById('d-ava').textContent=c.name[0];
+  document.getElementById('d-name').textContent=c.name;
+  document.getElementById('d-phone').textContent=studentPhone(c.name);
+  document.getElementById('d-type').textContent=c.type;
+  document.getElementById('d-when').textContent=c.when||'';
+  document.getElementById('d-dur').textContent=c.dur||'—';
+  const sec=durSeconds(c.dur);
+  document.getElementById('d-cost').textContent=sec?`${Math.max(1,Math.ceil(sec/900))} 次`:'—';
+  document.getElementById('d-from').textContent=c.from||'';
+  const callWrap=document.getElementById('d-call-wrap');
+  if(c.phone&&c.state==='expired'&&!c.over30){
+    callWrap.style.display='';
+    document.getElementById('d-call').href='tel:'+c.phone;
+  }else{
+    callWrap.style.display='none';
+  }
+  document.getElementById('d-q').textContent=c.q;
+  document.getElementById('d-score').textContent=c.rate?c.rate.toFixed(1):'-';
+  document.getElementById('d-stars').textContent='★'.repeat(Math.round(c.rate||0))+'☆'.repeat(5-Math.round(c.rate||0));
+  document.getElementById('d-tags').innerHTML=(c.rateTags||[]).map(t=>`<span class="chip blue">${t}</span>`).join('');
+  document.getElementById('d-comment').textContent=c.comment||'学员未填写评价';
+  // 通话信息对未开始/已完成都展示；评价仅已完成；AI 预备答案仅未开始时展示
+  document.getElementById('blk-call').style.display='';
+  document.getElementById('blk-rate').style.display=done?'':'none';
+  document.getElementById('aiCard').style.display=done?'none':'';
+  resetAi();
+  go('pg-qa-detail');
+}
+/* ---------- AI 预备答案（课前准备） ---------- */
+let aiOpen=false, aiTurn=0;
+const AI_FOLLOWUPS=[
+  '可以补一个生活化的比喻，先让学员有画面感，再回到专业术语，理解会更稳。',
+  '建议准备一张对比表（维度 / 表现 / 处理），共享课件时直接圈画，学员更容易跟上。',
+  '接通前先确认学员最想解决的一个点，15 分钟内聚焦讲透，比全面铺开更有效。'
+];
+function aiBubble(who,html){
+  return `<div class="ai-msg ${who}"><div class="ai-avatar">${who==='ai'?'🤖':'师'}</div><div class="ai-bubble">${html}</div></div>`;
+}
+function buildAiPrep(c){
+  const raw=(c.q||'').replace(/[。？?].*$/,'').slice(0,24);
+  return [
+    ['① 问题拆解', `学员问的是：${c.q} 这类问题通常不是记不住，而是概念之间没建立联系，先判断他卡在「概念 / 机制 / 鉴别」哪一步。`],
+    ['② 讲解顺序', '结论先行（是什么）→ 机制或依据（为什么）→ 对比易混点（怎么区分）→ 一道真题验证（会不会用）。'],
+    ['③ 记忆锚点', '给 1 条口诀或 2 个对比维度（如部位 / 表现 / 处理），讲完让学员用自己的话复述一遍。'],
+    ['④ 易错提醒', '先问学员“你觉得最像哪个”，再纠正；避免单向输出，确认他是真理解而不是点头。'],
+    ['⑤ 沟通话术', `“你问的「${raw}」，我们分三步看：是什么、为什么、怎么记。”结束前追问：换个问法你还能判断吗？`]
+  ];
+}
+function resetAi(){
+  aiOpen=false;aiTurn=0;
+  const p=document.getElementById('aiPanel');if(p)p.style.display='none';
+  const s=document.getElementById('aiSections');if(s)s.innerHTML='';
+  const b=document.getElementById('aiBtn');if(b){b.textContent='✨ 生成预备答案';b.classList.remove('open');}
+  const m=document.getElementById('aiMsgs');if(m)m.innerHTML='';
+  const i=document.getElementById('aiInput');if(i)i.value='';
+}
+function toggleAi(){
+  if(!aiOpen){
+    aiOpen=true;
+    const c=qaList[detailIdx];
+    document.getElementById('aiPanel').style.display='';
+    document.getElementById('aiSections').innerHTML=buildAiPrep(c)
+      .map(([t,b])=>`<div class="ai-sec"><div class="ai-sec-t">${t}</div><div class="ai-sec-b">${b}</div></div>`).join('');
+    const btn=document.getElementById('aiBtn');
+    btn.textContent='收起预备答案';
+    btn.classList.add('open');
+    document.getElementById('aiMsgs').innerHTML='';
+  }else{
+    aiOpen=false;
+    document.getElementById('aiPanel').style.display='none';
+    const btn=document.getElementById('aiBtn');
+    btn.textContent='✨ 生成预备答案';
+    btn.classList.remove('open');
+  }
+}
+function aiAsk(){
+  const inp=document.getElementById('aiInput');
+  const v=inp.value.trim();
+  if(!v){toast('请输入要问 AI 的内容');return;}
+  const msgs=document.getElementById('aiMsgs');
+  msgs.insertAdjacentHTML('beforeend',aiBubble('me',v));
+  inp.value='';
+  const reply=AI_FOLLOWUPS[aiTurn%AI_FOLLOWUPS.length];aiTurn++;
+  setTimeout(()=>{msgs.insertAdjacentHTML('beforeend',aiBubble('ai',reply));msgs.scrollTop=9999;},350);
+}
+/* ---------- 通话中 AI 助教 ---------- */
+var callAiTurn=0;
+const CALL_AI_REPLIES=[
+  '可以先用一句话给结论，再按「机制 → 表现 → 处理」展开，学员更容易跟上。',
+  '建议讲完一个点就停一下，让学员用自己的话复述，确认理解后再继续。',
+  '如果学员基础较弱，先去掉术语，用生活化比喻开场，再回到教材表述。',
+  '可以做一个对比表（病因 / 表现 / 处理），共享课件时直接圈画，减少口头解释。',
+  '结束前留一道变式题让学员判断，确认是理解而不是记住答案。'
+];
+const CALL_AI_QUICK={
+  '用更通俗的话讲一遍':'可以这样跟学员讲：把慢阻肺想成「气道被长期烟熏得又窄又堵」，呼气像吹不动的风箱，所以会气短、咳嗽、痰多。先让他有画面感，再回到教材表述。',
+  '给一个记忆口诀':'记「烟、尘、染、遗」：吸烟、粉尘/空气污染、反复感染、遗传（α1-抗胰蛋白酶缺乏）。其中吸烟是头号元凶，讲完让学员复述一遍。',
+  '帮我想一个追问学员的问题':'可以问：为什么长期吸烟会造成持续气流受限？如果学员答不上来，再引导到「气道慢性炎症 + 结构重塑」，最后用一道真题验证。',
+  '哪些地方学员最容易混淆':'最容易和哮喘混：慢阻肺多有长期吸烟史，气流受限持续且不完全可逆；哮喘多有过敏史，发作性、可逆。可以让学员各说一条鉴别点。'
+};
+function callAiBubble(who,text){
+  const act=who==='ai'?`<div class="v-ai-actions" onclick="sendAiToChat(this)">发送到会话 →</div>`:'';
+  return `<div class="v-ai-msg ${who}"><div class="v-ai-ava">${who==='ai'?'AI':'师'}</div><div><div class="v-ai-bub">${esc(text)}</div>${act}</div></div>`;
+}
+function openCallAiSheet(){
+  document.getElementById('vAiSheet').classList.add('show');
+  const q=document.getElementById('callQTitle')?.textContent||'学员问题';
+  document.getElementById('callAiSub').textContent='学员问题：'+q;
+  const msgs=document.getElementById('callAiMsgs');
+  if(!msgs.innerHTML.trim()){
+    msgs.innerHTML=callAiBubble('ai','慢阻肺（COPD）病因讲解要点：\n① 吸烟：首要危险因素；\n② 空气污染与生物燃料暴露；\n③ 职业性粉尘与化学物质；\n④ 反复呼吸道感染；\n⑤ 遗传因素（α1-抗胰蛋白酶缺乏）。\n可强调「吸烟是头号元凶」，并与哮喘病因对比讲解。');
+    msgs.scrollTop=0;
+  }
+}
+function closeCallAiSheet(){document.getElementById('vAiSheet').classList.remove('show');}
+function callAiAsk(preset){
+  if(!document.getElementById('vAiSheet').classList.contains('show')) openCallAiSheet();
+  const inp=document.getElementById('callAiInput');
+  const q=(typeof preset==='string'?preset:inp.value).trim();
+  if(!q){toast('请输入要问 AI 的内容');return;}
+  const msgs=document.getElementById('callAiMsgs');
+  msgs.insertAdjacentHTML('beforeend',callAiBubble('me',q));
+  inp.value='';
+  const reply=CALL_AI_QUICK[q]||CALL_AI_REPLIES[callAiTurn++%CALL_AI_REPLIES.length];
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{msgs.insertAdjacentHTML('beforeend',callAiBubble('ai',reply));msgs.scrollTop=msgs.scrollHeight;},400);
+}
+function sendAiToChat(el){
+  const text=el.parentElement.querySelector('.v-ai-bub').textContent;
+  document.querySelector('#vMsg .v-msg-body').insertAdjacentHTML('beforeend',`<div class="v-msg-row" style="justify-content:flex-end"><div class="v-msg-bub" style="background:var(--primary);border-radius:12px 4px 12px 12px">${esc(text)}</div></div>`);
+  const b=document.querySelector('#vMsg .v-msg-body');b.scrollTop=b.scrollHeight;
+  toast('已发送到会话，学员可见');
+}
+/* ---------- 来电浮层 ---------- */
+let ringTimer=null;
+function showIncoming(){
+  if(preset==='b'){toast('B老师未配置即时答疑能力，不会收到即时呼叫（1对1答疑仅按预约排期发起）');return;}
+  document.getElementById('callOverlay').classList.add('show');
+}
+function rejectCall(){
+  document.getElementById('callOverlay').classList.remove('show');
+  toast('已挂断，学员端提示「老师暂时无法接听」');
+}
+let callCtx=null, callRemain=3, callCost=1;
+function acceptCall(){
+  document.getElementById('callOverlay').classList.remove('show');
+  callCtx=qaList.find(c=>c.kind==='instant'&&c.state==='ring')||null;
+  go('pg-video-call');
+}
+function startCall(i){callCtx=qaList[i]||null;go('pg-video-call');}
+function endCall(){
+  // 系统按通话时长计算消耗次数：每 15 分钟 1 次，向上取整，最少 1 次（老师可手动调整）
+  callRemain=callCtx&&callCtx.remainCount!=null?callCtx.remainCount:3;
+  const need=Math.max(1, Math.ceil(callSec/(15*60)));
+  callCost=callRemain>0?Math.min(need, callRemain):0;
+  document.getElementById('costRemain').textContent=callRemain;
+  document.getElementById('costDur').textContent=fmt(callSec);
+  renderCost();
+  document.getElementById('callCostMask').classList.add('show');
+  if(need>callRemain && callRemain>0) toast(`本次应扣 ${need} 次，已按学员剩余 ${callRemain} 次调整`);
+}
+function renderCost(){
+  document.getElementById('costCount').textContent=callCost;
+  const plus=document.getElementById('costPlus');
+  if(plus){
+    const full=callCost>=callRemain;
+    plus.style.opacity=full?'.45':'1';
+    plus.style.cursor=full?'not-allowed':'pointer';
+  }
+}
+function costInc(){
+  if(callCost<callRemain){callCost++;renderCost();}
+  else{toast(`不能超过学员剩余次数（剩余 ${callRemain} 次）`);}
+}
+function costDec(){if(callCost>1){callCost--;renderCost();}}
+function confirmCallCost(){
+  if(callCost>callRemain){toast(`扣减次数不能超过学员剩余次数（剩余 ${callRemain} 次）`);return;}
+  document.getElementById('callCostMask').classList.remove('show');
+  toast(`已按 ${callCost} 次扣减，通话已结束`);
+  go(detailBack||'pg-ask');
+}
+/* ---------- 工作台今日答疑数量 & 跳转 ---------- */
+function updateHomeStats(){
+  const inst=qaList.filter(c=>c.kind==='instant'&&c.date===TKEY).length;
+  const book=qaList.filter(c=>c.kind==='book'&&c.date===TKEY).length;
+  const badge=document.getElementById('entryAskBadge');
+  if(badge){
+    const ring=qaList.some(c=>c.kind==='instant'&&c.state==='ring');
+    badge.textContent=(inst+book)+' 今日答疑';
+    badge.className='e-badge '+(ring?'red':'');
+  }
+}
+function goAskTab(i){
+  go('pg-ask');
+  askIdx=i;askDate='today';
+  const btns=document.querySelectorAll('#askSeg button');
+  btns.forEach(b=>b.classList.remove('active'));btns[i].classList.add('active');
+  renderAsk();
+}
+/* 查找聊天内容 / 群成员：状态声明（须在初始化调用之前） */
+let spFilter='all';
+let rmIdx=-1;
+let members=[
+  {name:'王同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#FFB56B,#FF8F3C)'},
+  {name:'赵同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#B693FD,#8F6BF5)',muted:'禁言中 · 剩23h'},
+  {name:'刘同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#7DD8A5,#3CB878)'},
+  {name:'李同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#8FBDF9,#5E9BF0)'}
+];
+renderAsk();renderO2O();setPreset('a',null,true);updateHomeStats();
+/* 来电浮层不自动弹出，由「▶ 模拟学员发起即时答疑」按钮手动触发 */
+document.getElementById('callOverlay').classList.remove('show');
+/* ---------- 通话页交互（与学员端一致的开关逻辑） ---------- */
+function toggleCallQ(){const b=document.getElementById('callQBody');const open=b.style.display!=='none';b.style.display=open?'none':'block';document.getElementById('callQArrow').textContent=open?'▾':'▴';}
+function toggleShare(){const s=document.getElementById('vShare');const on=s.style.display!=='none';s.style.display=on?'none':'block';document.getElementById('vStudent').style.opacity=on?'1':'0';document.getElementById('vStudent').style.pointerEvents=on?'auto':'none';document.getElementById('pipSelf').style.display=on?'flex':'none';document.getElementById('pipStudent').style.display=on?'flex':'none';document.getElementById('pipLabel').textContent=on?'李同学':'我（张晓欢）';document.getElementById('ctlShare').classList.toggle('on');toast(on?'已停止共享课件':'已开启课件共享，学员端同步显示');}
+function toggleCallMsg(){const m=document.getElementById('vMsg');m.style.display=m.style.display==='none'?'block':'none';}
+function mgSeg(btn,i){document.querySelectorAll('#mgSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const order=[3,0,1,2,4];[0,1,2,3,4].forEach(n=>{const el=document.getElementById('mg-'+order[n]);if(el)el.style.display=n===i?'block':'none';});if(i===4)renderMembers();}
+/* ---------- 群基础设置 ---------- */
+const grpSettings={img:true,file:true,call:true};
+function toggleGrpSetting(key,el){
+  grpSettings[key]=!grpSettings[key];
+  const names={img:'发送图片',file:'发送文件',call:'连线老师'};
+  toast((grpSettings[key]?'已允许学员':'已禁止学员')+'在群内'+names[key]+(grpSettings[key]?'':'（学员端发送入口将置灰）'));
+}
+function saveClassName(){
+  const v=document.getElementById('clsNameInput').value.trim();
+  if(!v){toast('班级名称不能为空');return;}
+  if(v.length>30){toast('班级名称建议不超过 30 字');return;}
+  toast('班级名称已修改：「'+v+'」，群内同步生效');
+}
+/* ---------- 查找聊天内容 ---------- */
+function openChatSearch(){document.getElementById('chatSearch').classList.add('show');const i=document.getElementById('spInput');setTimeout(()=>i.focus(),80);}
+function closeChatSearch(){document.getElementById('chatSearch').classList.remove('show');document.getElementById('spInput').value='';document.getElementById('spBody').innerHTML='<div class="sp-empty" id="spEmpty">输入关键词，查找本群历史消息与文件<br><span>支持按发送人、文件名检索</span></div>';}
+function spTag(btn,tag){spFilter=tag;document.querySelectorAll('.sp-tag').forEach(b=>b.classList.remove('active'));btn.classList.add('active');doChatSearch();}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function hlText(text,kw){if(!kw)return esc(text);const r=new RegExp('('+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return esc(text).replace(new RegExp('('+kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<span class="hl">$1</span>');}
+function doChatSearch(){
+  const kw=document.getElementById('spInput').value.trim();
+  const body=document.getElementById('spBody');
+  if(!kw){body.innerHTML='<div class="sp-empty" id="spEmpty">输入关键词，查找本群历史消息与文件<br><span>支持按发送人、文件名检索</span></div>';return;}
+  const msgs=[...document.querySelectorAll('#pg-group .chat-wrap .msg')];
+  let idx=0,items=[];
+  msgs.forEach(m=>{
+    const isMe=m.classList.contains('me');
+    const nameEl=m.querySelector('.m-name');
+    const who=nameEl?nameEl.textContent:'我';
+    const timeEl=m.closest('.chat-wrap').querySelectorAll('.msg-time');
+    const file=m.querySelector('.f-name');
+    const text=file?file.textContent:(m.querySelector('.bubble')?m.querySelector('.bubble').textContent:'');
+    if(!text)return;
+    if(spFilter==='stu'&&isMe)return;
+    if(spFilter==='me'&&!isMe)return;
+    if(spFilter==='file'&&!file)return;
+    if(text.toLowerCase().includes(kw.toLowerCase())){
+      const msgId='msg-'+(idx);
+      m.setAttribute('data-sid',msgId);
+      items.push(`<div class="sp-item" onclick="jumpToMsg('${msgId}')">
+        <div class="avatar" style="background:${isMe?'linear-gradient(135deg,#4E9CF5,#2F7BF6)':(m.querySelector('.m-avatar')?getComputedStyle(m.querySelector('.m-avatar')).backgroundImage:'linear-gradient(135deg,#FFB56B,#FF8F3C)')}">${who[0]}</div>
+        <div style="flex:1;min-width:0"><div class="sp-meta"><b>${esc(who)}</b> · ${file?'📄 文件':'💬 消息'} · 11-12</div>
+        <div class="sp-text">${hlText(text,kw)}</div></div></div>`);
+    }
+    idx++;
+  });
+  body.innerHTML=items.length?items.join(''):`<div class="sp-empty">未找到与「<b style="color:var(--text)">${esc(kw)}</b>」相关的聊天内容<br><span>试试其他关键词，或切换上方筛选（学员消息 / 我的回复 / 文件）</span></div>`;
+}
+function jumpToMsg(id){
+  closeChatSearch();
+  const el=document.querySelector(`#pg-group [data-sid="${id}"]`);
+  if(!el){toast('消息定位中…');return;}
+  const wrap=document.querySelector('#pg-group .chat-wrap');
+  wrap.scrollTo({top:el.offsetTop-wrap.offsetTop-60,behavior:'smooth'});
+  el.classList.remove('locate');void el.offsetWidth;el.classList.add('locate');
+  setTimeout(()=>el.classList.remove('locate'),2100);
+}
+/* ---------- 群成员管理（移除） ---------- */
+function renderMembers(){
+  const list=document.getElementById('memList');
+  if(!list)return;
+  list.innerHTML=members.map((m,i)=>`
+  <div class="member-row" id="mem-${i}">
+    <div class="avatar" style="background:${m.bg}">${m.name[0]}</div>
+    <div><div class="m-name">${m.name}</div>${m.muted?`<div class="m-sub"><span style="color:var(--red)">${m.muted}</span></div>`:''}</div>
+    <button class="btn btn-ghost" style="margin-left:auto;height:32px;padding:0 14px;font-size:12px;color:var(--red);border-color:#F6C9C6" onclick="askRemove(${i})">移除</button>
+  </div>`).join('');
+  document.getElementById('memCount').textContent=members.length;
+  document.getElementById('memCount2').textContent=members.length;
+}
+function askRemove(i){rmIdx=i;const m=members[i];document.getElementById('rmAva').textContent=m.name[0];document.getElementById('rmAva').style.background=m.bg;document.getElementById('rmName').textContent=m.name;document.getElementById('rmConfirm').classList.add('show');}
+function closeRmConfirm(){document.getElementById('rmConfirm').classList.remove('show');rmIdx=-1;}
+function doRemove(){
+  if(rmIdx<0)return;
+  const m=members[rmIdx];
+  members.splice(rmIdx,1);
+  closeRmConfirm();
+  renderMembers();
+  toast('已将 '+m.name+' 移出班级群（操作已记录日志）');
+}
+renderMembers();
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+buildTabbars();
+/* ---------- 通话计时（进入视频页开始计时） ---------- */
+let callSec=12;
+function fmt(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;if(h>0)return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;return `${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`;}
+setInterval(()=>{
+  const pg=document.getElementById('pg-video-call');
+  if(pg&&pg.classList.contains('active')){callSec++;document.getElementById('callTimer').textContent=fmt(callSec);}
+},1000);
+
+/* ===== PRD 批注（大模块→小项，可编辑，云同步） ===== */
+const DEFAULT_ANN=[
+  {m:'答疑服务', items:[
+    {id:'duxue-ask', t:'即时/预约答疑', prd:'【功能描述】老师端承接学员答疑：即时答疑=接学员实时视频呼叫；预约答疑=按日期排期，开始前 15 分钟开放视频。\n【需求背景】让老师高效承接学员答疑，按日期管理排期。\n【功能规则】\n1. 工作台「今日答疑」统计卡展示当日即时 N 通 / 预约 N 场，点击直达列表\n2. 即时答疑默认当天，右侧日历可切换日期；预约答疑按状态切换：未开始 / 已完成 / 已过期 / 已取消\n3. 即时答疑来电全屏提醒，可接听/语音接听/挂断\n4. 预约答疑到达时间后 30 分钟内未接听，可「拨打手机」唤起本机拨号提醒学员；超过 30 分钟入口置灰不可拨打，本次答疑结束，重新预约由学员在用户端发起\n【验收标准】\n1. 两类答疑入口可达、计数准确\n2. 来电可接听进入视频通话\n3. 逾期未接听可一键拨打学员手机'},
+    {id:'duxue-o2o', t:'1对1答疑', prd:'【功能描述】老师提供专属 1对1 付费答疑，按时长计费，管理排期。\n【需求背景】满足深度辅导需求，将老师时间商品化。\n【功能规则】\n1. 紫色独立入口，卡片展示学员剩余时长\n2. 三态展示：即将开始/未开始/已完成\n3. 按老师能力配置，未配置的入口整块不渲染\n【验收标准】\n1. 排期与剩余时长展示正确\n2. 权限配置决定入口显隐'},
+    {id:'duxue-ai', t:'AI 答疑备课', prd:'【功能描述】AI 辅助老师备课与通话中答疑：通话中可随时提问并一键回复学员，未开始的答疑可提前生成预备答案。\n【需求背景】提升老师答疑效率，减少现场组织语言的时间。\n【功能规则】\n1. 通话中打开 AI 助教，基于学员问题生成讲解要点，支持快捷提问与继续追问\n2. AI 回复可「发送到会话」直接给学员，全程不离开通话\n3. 未开始的答疑详情提供「AI 预备答案」：考点拆解 / 讲解顺序 / 记忆锚点 / 易错点 / 沟通话术\n4. 已完成的答疑不显示 AI 预备答案\n【验收标准】\n1. 通话中 AI 可问答并发送到会话\n2. 预备答案按学员问题生成、可追问'}
+  ]},
+  {m:'班级管理', items:[
+    {id:'duxue-group', t:'班级群/班主任IM', prd:'【功能描述】班主任在班级群内答疑回复、发布公告/资料、禁言管理。\n【需求背景】建立班主任与学员连接，提升督学答疑效率。\n【功能规则】\n1. 班级卡片新增「群聊」入口（未读红点），支持图文/语音\n2. 公告置顶展示、保留历史；资料发布带已读统计\n3. 单人/全员禁言，操作留痕可解除\n【验收标准】\n1. 群聊可收发消息、发布公告资料\n2. 禁言生效且可解除'},
+    {id:'duxue-member', t:'群成员管理', prd:'【功能描述】群成员列表、搜索、禁言与移除管理。\n【需求背景】维护班级群秩序，管理成员。\n【功能规则】\n1. 成员列表含禁言状态，支持搜索\n2. 「移除」带确认弹窗，移出后无法收发消息、记录保留、可恢复\n3. 移除后群人数实时同步\n【验收标准】\n1. 成员可搜索、禁言、移除\n2. 移除可恢复、人数同步'}
+  ]},
+  {m:'我的', items:[
+    {id:'duxue-me', t:'个人中心', prd:'【功能描述】老师个人信息与设置。\n【需求背景】个人资料管理与功能入口。\n【功能规则】\n1. 展示个人信息\n2. 提供设置入口\n【验收标准】\n1. 各入口可正常跳转'}
+  ]}
+];
+/* 用户在 PRD 面板中编辑并保存到云端的版本（2026-12），部署时固化，避免 localStorage 跨域丢失 */
+const PRD_OVERRIDES={
+'duxue-ask':`【功能描述】老师端承接学员答疑：即时答疑=接学员实时视频呼叫；预约答疑=按日期排期，开始前 15 分钟开放视频。
+【需求背景】让老师高效承接学员答疑，按日期管理排期。
+【功能规则】
+1. 工作台「今日答疑」统计卡展示当日即时 N 通 / 预约 N 场，点击直达列表
+2. 预约答疑按日期筛选（今天/明天/后天/全部），默认当天
+3. 即时答疑来电全屏提醒，可接听/语音接听/挂断
+显示入口规则：
+根据当前老师配置的服务能力显示，如果是即时答疑就显示即时答疑和预约答疑，如果是1对1就显示1对1答疑入口，如果服务能力是两个，那么就显示两个入口
+即时答疑如果老师在线的话，会直接调用IM来点提醒，可直接进行接听或拒绝，如果拒绝了那么医考APP端需要有吐司提示：当前答疑讲师忙，请稍后重试！`,
+'duxue-o2o':`【功能描述】老师提供专属 1对1 付费答疑，按时长计费，管理排期。
+【需求背景】满足深度辅导需求，将老师时间商品化。
+【功能规则】
+1. 紫色独立入口，卡片展示学员剩余时长
+2. 三态展示：即将开始/未开始/已完成
+3. 按老师能力配置，未配置的入口整块不渲染`
+};
+DEFAULT_ANN.forEach(g=>g.items.forEach(it=>{if(PRD_OVERRIDES[it.id]!=null)it.prd=PRD_OVERRIDES[it.id];}));
+const PRD_MARKERS={'duxue-ask':'显示入口规则'};
+function mergePrdOverrides(list){
+  if(!Array.isArray(list)||!list.length)return JSON.parse(JSON.stringify(DEFAULT_ANN));
+  const base=JSON.parse(JSON.stringify(DEFAULT_ANN));
+  base.forEach(bg=>{
+    const g=list.find(x=>x.m===bg.m);
+    if(!g){list.push(bg);return;}
+    bg.items.forEach(bi=>{if(!(g.items||[]).some(x=>x.id===bi.id))g.items.push(bi);});
+  });
+  list.forEach(g=>{(g.items||[]).forEach(it=>{
+    const ov=PRD_OVERRIDES[it.id];if(ov==null)return;
+    const m=PRD_MARKERS[it.id];
+    if(!m||!String(it.prd||'').includes(m))it.prd=ov;
+  });});
+  return list;
+}
+const ANN_KEY='zzyk_prd_annotations_duxue';
+let ANNOTATIONS=mergePrdOverrides(loadAnn());
+function loadAnn(){
+  try{const s=localStorage.getItem(ANN_KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length&&a[0].items)return a;}}catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT_ANN));
+}
+function persistAnn(){try{localStorage.setItem(ANN_KEY,JSON.stringify(ANNOTATIONS));}catch(e){}}
+let cloud=null; /* 本地版：PRD 批注仅保存在浏览器 localStorage，不连接云端 */
+async function loadCloudPrd(){
+  if(!cloud)return;
+  try{
+    const {data,error}=await cloud.database.from('prd_annotations').select('*');
+    if(error||!data||!data.length)return;
+    let changed=false;
+    for(const row of data){const it=findAnn(row.id);if(it&&row.content){it.prd=row.content;changed=true;}}
+    if(changed)renderAnn();
+  }catch(e){}
+}
+async function saveCloudPrd(id,content){
+  if(!cloud)return false;
+  try{const {error}=await cloud.database.from('prd_annotations').upsert({id,content});return !error;}catch(e){return false;}
+}
+function prdHtml(text){
+  return String(text||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/【([^】]+)】/g,'<span class="label">【$1】</span>')
+    .replace(/\n/g,'<br>');
+}
+function findAnn(id){
+  for(const g of ANNOTATIONS){const it=g.items.find(x=>x.id===id);if(it)return it;}
+  return null;
+}
+function renderAnn(){
+  const box=document.getElementById('annCards');
+  if(!ANNOTATIONS.length){box.innerHTML='<div class="ann-empty">暂无 PRD</div>';return;}
+  box.innerHTML=ANNOTATIONS.map(g=>`
+    <div class="ann-group">
+      <div class="ann-group-head">${g.m}</div>
+      ${g.items.map(it=>`
+        <div class="ann-card" id="ann-card-${it.id}">
+          <div class="ann-card-head"><span class="t">${it.t}</span><span class="ann-edit-btn" onclick="editAnn('${it.id}')">编辑</span></div>
+          <div class="ann-prd">${prdHtml(it.prd)}</div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+function editAnn(id){
+  const a=findAnn(id);if(!a)return;
+  const card=document.getElementById('ann-card-'+id);
+  card.innerHTML=`<div class="ann-card-head"><span class="t">${a.t}</span><span class="ann-save-hint" id="ann-hint-${id}"></span></div>
+    <textarea class="ann-ta" id="ann-ta-${id}" oninput="autoSaveAnn('${id}')">${a.prd.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>
+    <div class="ann-actions"><button class="ann-save" onclick="finishAnn()">完成</button></div>`;
+  const ta=document.getElementById('ann-ta-'+id);if(ta)ta.focus();
+}
+function finishAnn(){renderAnn();}
+let _annTimer=null;
+function autoSaveAnn(id){
+  const a=findAnn(id);const ta=document.getElementById('ann-ta-'+id);
+  if(!a||!ta)return;
+  a.prd=ta.value;
+  const hint=document.getElementById('ann-hint-'+id);
+  if(hint)hint.textContent='保存中…';
+  clearTimeout(_annTimer);
+  _annTimer=setTimeout(()=>{
+    persistAnn();
+    const h2=document.getElementById('ann-hint-'+id);
+    if(h2)h2.textContent='已自动保存';
+  },500);
+}
+async function resetAnn(){
+  if(!confirm('确定恢复所有 PRD 为默认内容？本地已保存的修改也会被覆盖。'))return;
+  ANNOTATIONS=JSON.parse(JSON.stringify(DEFAULT_ANN));
+  try{localStorage.removeItem(ANN_KEY);}catch(e){}
+  renderAnn();
+  toast('已恢复默认 PRD');
+}
+renderAnn();
+</script>
+</body>
+</html>
