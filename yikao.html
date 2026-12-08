@@ -1121,26 +1121,10 @@ const PRD_OVERRIDES={
 3.如果即时答疑设置通话时间最多10分钟，IM是否支持？增加倒计时提示？如果一次未打完，是否考虑弹出增加次数继续打？？？`
 };
 DEFAULT_ANN.forEach(g=>g.items.forEach(it=>{if(PRD_OVERRIDES[it.id]!=null)it.prd=PRD_OVERRIDES[it.id];}));
-const PRD_MARKERS={'home-o2o':'使用原有商品推荐功能','study-ask':'营销逻辑','study-book':'每个预约颗粒为半小时','study-group':'看学员列表和连接考试','mine-o2o':'1对1服务仅支持预约','mine-records':'待定：'};
-function mergePrdOverrides(list){
-  if(!Array.isArray(list)||!list.length)return JSON.parse(JSON.stringify(DEFAULT_ANN));
-  const base=JSON.parse(JSON.stringify(DEFAULT_ANN));
-  base.forEach(bg=>{
-    const g=list.find(x=>x.m===bg.m);
-    if(!g){list.push(bg);return;}
-    bg.items.forEach(bi=>{if(!(g.items||[]).some(x=>x.id===bi.id))g.items.push(bi);});
-  });
-  list.forEach(g=>{(g.items||[]).forEach(it=>{
-    const ov=PRD_OVERRIDES[it.id];if(ov==null)return;
-    const m=PRD_MARKERS[it.id];
-    if(!m||!String(it.prd||'').includes(m))it.prd=ov;
-  });});
-  return list;
-}
 const ANN_KEY='zzyk_prd_annotations';
 const PRD_REPO='jcs4gmfbkt-cloud/duxue-prototype';
 const PRD_FILE='prd-yikao.json';
-let ANNOTATIONS=mergePrdOverrides(loadAnn());
+let ANNOTATIONS=loadAnn();
 function loadAnn(){
   try{const s=localStorage.getItem(ANN_KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length&&a[0].items)return a;}}catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_ANN));
