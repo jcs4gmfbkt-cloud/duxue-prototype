@@ -736,6 +736,15 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
               <div id="o2oAskKnob" style="position:absolute;left:22px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
             </div>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
+            <div>
+              <div style="font-size:13px;color:#333;font-weight:600">演示开关 · 剩余0次</div>
+              <div style="font-size:11px;color:#999;margin-top:2px">用于切换剩余3次与剩余0次</div>
+            </div>
+            <div id="o2oAskZeroSwitch" style="flex:none;width:46px;height:26px;border-radius:13px;background:#E5E6E9;position:relative;cursor:pointer;transition:background .2s" onclick="toggleAskZero()">
+              <div id="o2oAskZeroKnob" style="position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
+            </div>
+          </div>
           <div id="o2oAskBody"></div>
           <div class="recchips" id="svcAskStateTabs" style="margin-top:14px"></div>
           <div id="svcAskRecords"></div>
@@ -743,8 +752,8 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
         <div id="o2oSvcPanel" style="display:none">
           <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
             <div>
-              <div style="font-size:13px;color:#333;font-weight:600">演示开关 · 李老师已购状态</div>
-              <div style="font-size:11px;color:#999;margin-top:2px">用于切换「已购列表」与「未购买空态」</div>
+              <div style="font-size:13px;color:#333;font-weight:600">演示开关 · 1对1已购状态</div>
+              <div style="font-size:11px;color:#999;margin-top:2px">用于切换「已购老师列表」与「未购买空态」</div>
             </div>
             <div id="o2oOwnedSwitch" style="flex:none;width:46px;height:26px;border-radius:13px;background:#E5E6E9;position:relative;cursor:pointer;transition:background .2s" onclick="toggleO2oOwned()">
               <div id="o2oOwnedKnob" style="position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)"></div>
@@ -1671,7 +1680,7 @@ const TEACHERS=[
 ];
 // 1对1服务：仅售前3位老师，商品信息引用 TEACHERS 索引
 // boughtLessons=已购总课时，remainO2oLessons=剩余课时，1对1为预约开小灶服务
-const O2O=[{ti:0,name:'李老师1对1答疑',price:199,unit:19.9,original:29.9,buy:128,owned:true,boughtLessons:20,remainO2oLessons:12,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:1,name:'王老师1对1答疑',price:199,unit:19.9,original:29.9,buy:96,owned:false,boughtLessons:0,remainO2oLessons:0,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:2,name:'张老师1对1答疑',price:229,unit:22.9,original:34.9,buy:73,owned:false,boughtLessons:0,remainO2oLessons:0,coupons:[{threshold:100,off:15},{threshold:200,off:35},{threshold:300,off:60}]}];
+const O2O=[{ti:0,name:'李老师1对1答疑',price:199,unit:19.9,original:29.9,buy:128,owned:true,boughtLessons:20,remainO2oLessons:12,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:1,name:'王老师1对1答疑',price:199,unit:19.9,original:29.9,buy:96,owned:true,boughtLessons:10,remainO2oLessons:0,coupons:[{threshold:100,off:10},{threshold:200,off:30},{threshold:300,off:50}]},{ti:2,name:'张老师1对1答疑',price:229,unit:22.9,original:34.9,buy:73,owned:false,boughtLessons:0,remainO2oLessons:0,coupons:[{threshold:100,off:15},{threshold:200,off:35},{threshold:300,off:60}]}];
 function o2oTeacher(o){const t=TEACHERS[o.ti];return {short:t.name,dept:t.dept,school:t.school,hospital:t.hospital,exp:t.exp,intro:t.intro,avatar:t.avatar,tags:t.tags,name:o.name,price:o.price,unit:o.unit,original:o.original,coupons:o.coupons,buy:o.buy,owned:o.owned,boughtLessons:o.boughtLessons,remainO2oLessons:o.remainO2oLessons,ti:o.ti};}
 let askTabMode=1;
 
@@ -1766,6 +1775,7 @@ function buyAskPay(){
     callBalanceWarned=false;callLowMode=false;
     updateCallRemain();
     o2oAskOwned=true;
+    o2oAskZero=false;
     if(document.getElementById('o2oAskBody'))renderO2oAskPanel();
     if(typeof updateSvcRecordsVisibility==='function')updateSvcRecordsVisibility();
     toast('购买成功，已到账 '+askPayCount+' 次');
@@ -2256,6 +2266,12 @@ const O2O_REVIEWS=[{u:'张同学',stars:5,txt:'李老师讲得很细，慢阻肺
 function renderO2oReviews(){
   document.getElementById('o2oReviews').innerHTML=O2O_REVIEWS.map(r=>`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center"><div style="flex:none;width:30px;height:30px;border-radius:50%;background:#3B6DF0;color:#fff;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center">${r.u[0]}</div><span style="font-size:13px;color:#333;font-weight:600;margin-left:10px">${r.u}</span><span style="font-size:13px;color:#FF9500;margin-left:10px;letter-spacing:1px">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</span><span style="font-size:11px;color:#B0B6C0;margin-left:auto">${r.time}</span></div><div style="font-size:13px;color:#555;line-height:1.7;margin-top:10px">${r.txt}</div></div>`).join('')+'<div style="text-align:center;font-size:12px;color:#999;padding:16px 0 4px;cursor:pointer">查看全部 128 条评价 ›</div>';
 }
+function buyO2oLessons(ti){
+  const idx=O2O.findIndex(o=>o.ti===ti);
+  if(idx<0)return;
+  o2oCur=idx;
+  openO2oSpec();
+}
 function openO2oSpec(){
   o2oPayCount=1;
   const t=o2oTeacher(O2O[o2oCur]);
@@ -2321,7 +2337,7 @@ function buyO2O(){
 function fmtRemain(n){return n+'课时';}
 function goO2oService(tab){o2oSvcSub=(tab==='record'||tab==='o2o')?'o2o':'ask';go('o2o-service');}
 function goReplaceO2oService(tab){o2oSvcSub=(tab==='record'||tab==='o2o')?'o2o':'ask';goReplace('o2o-service');}
-let o2oSvcSub='ask', o2oAskOwned=true;
+let o2oSvcSub='ask', o2oAskOwned=true, o2oAskZero=false;
 function setO2oSvcTab(mode,el){
   o2oSvcSub=mode;
   const ask=mode==='ask';
@@ -2351,6 +2367,9 @@ function renderO2oAskPanel(){
   const sw=document.getElementById('o2oAskSwitch'),knob=document.getElementById('o2oAskKnob');
   if(sw)sw.style.background=o2oAskOwned?'#2BB673':'#E5E6E9';
   if(knob)knob.style.left=o2oAskOwned?'22px':'2px';
+  const zsw=document.getElementById('o2oAskZeroSwitch'),zknob=document.getElementById('o2oAskZeroKnob');
+  if(zsw)zsw.style.background=o2oAskZero?'#2BB673':'#E5E6E9';
+  if(zknob)zknob.style.left=o2oAskZero?'22px':'2px';
   if(!o2oAskOwned){
     body.innerHTML=`<div style="background:#fff;border-radius:10px;padding:28px 16px;text-align:center">
       <div style="width:56px;height:56px;border-radius:50%;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 12px">${icon('ask',26)}</div>
@@ -2360,24 +2379,29 @@ function renderO2oAskPanel(){
     </div>`;
     return;
   }
+  const showRemain=o2oAskZero?0:remainCount;
+  const zero=showRemain<=0;
   body.innerHTML=`<div style="background:#fff;border-radius:10px;padding:14px;display:flex;align-items:center;gap:12px">
     <div style="width:44px;height:44px;border-radius:12px;background:var(--brand-light);color:var(--brand);display:flex;align-items:center;justify-content:center;flex:none">${icon('ask',22)}</div>
     <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:600;color:#1A1A1A">答疑次数</span><span style="font-size:10px;color:var(--brand);background:var(--brand-light);padding:2px 6px;border-radius:4px;font-weight:600">按次</span></div>
-      <div style="font-size:12px;color:#999;margin-top:4px">已购 <span style="color:#333;font-weight:600">${askBoughtCount}</span> 次 · 剩余 <span style="color:var(--brand);font-weight:600">${remainCount}</span> 次</div>
-      <div style="font-size:11px;color:#B0B6C0;margin-top:3px">可预约老师，发起答疑</div>
+      <div style="font-size:12px;color:#999;margin-top:4px">已购 <span style="color:#333;font-weight:600">${askBoughtCount}</span> 次 · 剩余 <span style="color:${zero?'#E8352F':'var(--brand)'};font-weight:600">${showRemain}</span> 次</div>
+      <div style="font-size:11px;color:#B0B6C0;margin-top:3px">${zero?'剩余次数不足，请先购买':'可预约老师，发起答疑'}</div>
     </div>
-    <div style="flex:none;border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap" onclick="go('ask-teachers')">预约老师</div>
+    ${zero
+      ?`<div style="flex:none;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap" onclick="openAskRecharge()">购买次数</div>`
+      :`<div style="flex:none;border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap" onclick="go('ask-teachers')">预约老师</div>`}
   </div>`;
 }
 function toggleAskOwned(){o2oAskOwned=!o2oAskOwned;renderO2oAskPanel();updateSvcRecordsVisibility();}
+function toggleAskZero(){o2oAskZero=!o2oAskZero;renderO2oAskPanel();}
 function openAskRecharge(){
   askPayTarget=null;askPayIntent='recharge';askPayCount=1;renderAskPaySpec();
   document.getElementById('sub-ask-pay').classList.add('show');
 }
 function renderO2oService(){
   const owned=O2O.filter(x=>x.owned);
-  const list=owned.length?owned.map(x=>{const t=o2oTeacher(x);return `<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px"><div class="avatar" style="overflow:hidden"><img loading="lazy" decoding="async" src="${t.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#1A1A1A">${t.short} · ${t.dept}</div><div style="font-size:12px;color:#999;margin-top:4px">${t.hospital} · ${t.exp}</div><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span style="font-size:12px;color:#666">已购 ${fmtRemain(t.boughtLessons)}</span><span style="font-size:12px;color:var(--brand);font-weight:600">剩余 ${fmtRemain(t.remainO2oLessons)}</span></div></div><div style="flex:none"><div style="border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer" onclick="bookO2o(${t.ti})">预约时间</div></div></div>`}).join(''):`<div style="text-align:center;padding:60px 20px;color:#999"><div style="font-size:40px;margin-bottom:12px">🎓</div><div style="font-size:14px">暂未购买1对1服务</div><div style="font-size:12px;margin-top:6px">购买后可与专属老师预约时间开小灶</div><div class="btn-brand" style="height:42px;margin:20px auto 0;width:180px" onclick="goShopO2o()">去选购老师</div></div>`;
+  const list=owned.length?owned.map(x=>{const t=o2oTeacher(x);return `<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px"><div class="avatar" style="overflow:hidden"><img loading="lazy" decoding="async" src="${t.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;font-weight:600;color:#1A1A1A">${t.short} · ${t.dept}</div><div style="font-size:12px;color:#999;margin-top:4px">${t.hospital} · ${t.exp}</div><div style="display:flex;align-items:center;gap:12px;margin-top:8px"><span style="font-size:12px;color:#666">已购 ${fmtRemain(t.boughtLessons)}</span><span style="font-size:12px;color:var(--brand);font-weight:600">剩余 ${fmtRemain(t.remainO2oLessons)}</span></div></div><div style="flex:none">${(t.remainO2oLessons||0)<=0?`<div style="background:var(--brand);color:#fff;border-radius:16px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer" onclick="buyO2oLessons(${t.ti})">购买课时</div>`:`<div style="border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;text-align:center;cursor:pointer" onclick="bookO2o(${t.ti})">预约时间</div>`}</div></div>`}).join(''):`<div style="text-align:center;padding:60px 20px;color:#999"><div style="font-size:40px;margin-bottom:12px">🎓</div><div style="font-size:14px">暂未购买1对1服务</div><div style="font-size:12px;margin-top:6px">购买后可与专属老师预约时间开小灶</div><div class="btn-brand" style="height:42px;margin:20px auto 0;width:180px" onclick="goShopO2o()">去选购老师</div></div>`;
   document.getElementById('o2oServiceList').innerHTML=list;
 }
 function goShopO2o(){
@@ -2386,7 +2410,9 @@ function goShopO2o(){
   renderShop('1');
 }
 function toggleO2oOwned(){
-  O2O[0].owned=!O2O[0].owned;
+  const on=!O2O[0].owned;
+  O2O[0].owned=on;
+  O2O[1].owned=on;
   updateO2oSwitch();
   renderO2oService();
   updateSvcRecordsVisibility();
