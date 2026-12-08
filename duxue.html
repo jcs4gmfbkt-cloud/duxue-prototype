@@ -2037,12 +2037,16 @@ const PRD_OVERRIDES={
 显示入口规则：
 根据当前老师配置的服务能力显示，如果是即时答疑就显示即时答疑和预约答疑，如果是1对1就显示1对1答疑入口，如果服务能力是两个，那么就显示两个入口
 即时答疑如果老师在线的话，会直接调用IM来点提醒，可直接进行接听或拒绝，如果拒绝了那么医考APP端需要有吐司提示：当前答疑讲师忙，请稍后重试！`,
-'duxue-o2o':`【功能描述】老师提供专属 1对1 付费答疑，按时长计费，管理排期。
+'duxue-o2o':`【功能描述】老师提供专属 1对1 付费答疑，按课时计费，管理排期。
 【需求背景】满足深度辅导需求，将老师时间商品化。
 【功能规则】
-1. 紫色独立入口，卡片展示学员剩余时长
+1. 紫色独立入口，按课时扣减；卡片不再展示学员剩余时长
 2. 三态展示：即将开始/未开始/已完成
-3. 按老师能力配置，未配置的入口整块不渲染`
+3. 按老师能力配置，未配置的入口整块不渲染
+4. 结束后按课时扣减（每课时 45 分钟，向上取整），老师可手动调整
+【验收标准】
+1. 排期展示正确，卡片不显示剩余时长
+2. 课时扣减准确，权限配置决定入口显隐`
 };
 DEFAULT_ANN.forEach(g=>g.items.forEach(it=>{if(PRD_OVERRIDES[it.id]!=null)it.prd=PRD_OVERRIDES[it.id];}));
 const PRD_MARKERS={'duxue-ask':'显示入口规则'};
@@ -2134,7 +2138,7 @@ function autoSaveAnn(id){
   },500);
 }
 async function loadSharedPrd(){
-  if(location.protocol==='file:')return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
   try{
     if(localStorage.getItem(ANN_KEY))return; // 本机有编辑时优先生效
     const r=await fetch(PRD_FILE+'?t='+Date.now(),{cache:'no-store'});
