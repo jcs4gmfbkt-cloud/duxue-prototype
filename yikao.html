@@ -1194,7 +1194,7 @@ function autoSaveAnn(id){
   },500);
 }
 async function loadSharedPrd(){
-  if(location.protocol==='file:')return;
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
   try{
     if(localStorage.getItem(ANN_KEY))return; // 本机有编辑时优先生效
     const r=await fetch(PRD_FILE+'?t='+Date.now(),{cache:'no-store'});
