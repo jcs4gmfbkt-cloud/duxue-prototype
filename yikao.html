@@ -594,6 +594,18 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
         </div>
         <div id="o2oCoupons" style="display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px"></div>
       </div>
+      <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between">
+        <div>
+          <div style="font-size:13px;color:#666;font-weight:600">课时价格</div>
+          <div style="font-size:11px;color:#B0B6C0;margin-top:3px">课时可叠加购买</div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:6px">
+          <span style="font-size:12px;color:#B0B6C0;text-decoration:line-through">¥<span id="o2oOriginalPrice">29.9</span></span>
+          <span style="font-size:12px;color:var(--brand)">¥</span>
+          <span id="o2oPriceBody" style="font-size:24px;color:var(--brand);font-weight:700">19.9</span>
+          <span style="font-size:12px;color:#999">/课时</span>
+        </div>
+      </div>
       <div style="margin:12px 16px 0;background:#fff;border-radius:10px;padding:16px">
         <div id="o2oTags" style="display:flex;flex-wrap:wrap;gap:8px"></div>
         <div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-top:14px">老师简介</div>
@@ -614,7 +626,7 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
       </div>
     </div>
     <div style="position:absolute;left:0;bottom:0;width:100%;height:66px;background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.06);display:flex;align-items:center;padding:0 16px;gap:12px">
-      <div style="flex:1"><span style="font-size:12px;color:var(--brand)">¥</span><span id="o2oPrice" style="font-size:22px;color:var(--brand);font-weight:700">19.9</span><span style="font-size:12px;color:#999">/课时</span></div>
+      <div style="flex:1"><span style="font-size:11px;color:#B0B6C0;text-decoration:line-through;margin-right:6px">¥<span id="o2oOriginalPrice2">29.9</span></span><span style="font-size:12px;color:var(--brand)">¥</span><span id="o2oPrice" style="font-size:22px;color:var(--brand);font-weight:700">19.9</span><span style="font-size:12px;color:#999">/课时</span></div>
       <div class="btn-brand" style="height:44px;padding:0 34px" onclick="openO2oSpec()">立即购买</div>
     </div>
   </div>
@@ -717,10 +729,6 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
   <div class="sub" id="sub-o2o-service">
     <div class="navbar"><div class="back" onclick="subBack()">‹</div><div class="ttl">1对1服务</div></div>
     <div style="padding:68px 16px 16px">
-      <div style="display:flex;background:#fff;border-radius:20px;padding:3px;margin-bottom:14px">
-        <div id="o2oTabTeacher" onclick="setO2oTab('teacher')" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;background:var(--brand);color:#fff;font-weight:600">已购服务</div>
-        <div id="o2oTabRecord" onclick="setO2oTab('record')" style="flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;color:#666">服务记录</div>
-      </div>
       <div id="o2oTeacherPanel">
         <div class="rectabs" id="o2oSvcTabs" style="margin-bottom:12px">
           <div class="rectab on" onclick="setO2oSvcTab('ask',this)">答疑</div>
@@ -737,6 +745,8 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
             </div>
           </div>
           <div id="o2oAskBody"></div>
+          <div class="recchips" id="svcAskStateTabs" style="margin-top:14px"></div>
+          <div id="svcAskRecords"></div>
         </div>
         <div id="o2oSvcPanel" style="display:none">
           <div style="display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:10px;padding:12px 14px;margin-bottom:12px">
@@ -749,12 +759,9 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
             </div>
           </div>
           <div id="o2oServiceList"></div>
+          <div class="recchips" id="svcO2oStateTabs" style="margin-top:14px"></div>
+          <div id="svcO2oRecords"></div>
         </div>
-      </div>
-      <div id="o2oRecordPanel" style="display:none">
-        <div class="rectabs" id="svcRecTabs"><div class="rectab on" onclick="setRecTab(4,this)">答疑</div><div class="rectab" onclick="setRecTab(3,this)">1对1服务</div></div>
-        <div class="recchips" id="svcRecStateTabs"></div>
-        <div id="svcRecordList"></div>
       </div>
     </div>
   </div>
@@ -1018,7 +1025,7 @@ function renderSub(page){
   if(page==='o2o-records') {recMode='o2o';recFilter=3;recStateFilter=1;renderRecStateTabs();renderRecords();}
   if(page==='ask-detail') renderRecordDetail();
   if(page==='o2o-detail') renderO2oDetail();
-  if(page==='o2o-service') {updateO2oSwitch();renderO2oService();setO2oTab(o2oTabMode);}
+  if(page==='o2o-service') {updateO2oSwitch();renderO2oService();setO2oSvcTab(o2oSvcSub);}
   if(page==='class-group-chat') renderGroupChat();
   if(page==='class-group-setting') renderClassSetting();
   if(page==='group-members') renderGroupMembers();
@@ -2087,8 +2094,8 @@ const RECORDS=[
 {id:21,n:'李老师',d:'呼吸内科',school:'北京协和医院 · 15年医学经验',type:'1对1答疑',time:'11-07 14:00',duration:'30分20秒',ts:new Date(2026,10,7,14,0).getTime(),state:'已完成',rated:true,stars:4,review:'1对1答疑很细致，慢阻肺的诊断要点讲得很透。',tags:[2,5],avatar:'assets/teachers/teacher-li.jpg',content:'本次 1对1 答疑围绕「慢阻肺诊断与治疗」展开，重点讲解了肺功能判读与长期管理方案。'},
 {id:22,n:'赵老师',d:'肾内科',school:'华中科技大学同济医院 · 14年医学经验',type:'1对1答疑',time:_fmtBookTime(_nowTs-15*60*1000),bookTs:_nowTs-15*60*1000,ts:_nowTs-15*60*1000,state:'已过期',question:'想咨询一下肾炎的诊断和治疗方案。',avatar:'assets/teachers/teacher-zhao.jpg'}
 ];
-function setRecTab(f,el){recFilter=f;const tabsId=recMode==='svc'?'#svcRecTabs':'#recTabs';document.querySelectorAll(tabsId+' .rectab').forEach(p=>p.classList.remove('on'));el.classList.add('on');recStateFilter=REC_TYPE_STATES[f][0];renderRecStateTabs();renderRecords();}
-function setRecStateTab(f,el){recStateFilter=f;const cid=recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?'svcRecStateTabs':'recStateTabs');document.querySelectorAll('#'+cid+' .recchip').forEach(p=>p.classList.remove('on'));el.classList.add('on');renderRecords();}
+function setRecTab(f,el){recFilter=f;document.querySelectorAll('#recTabs .rectab').forEach(p=>p.classList.remove('on'));el.classList.add('on');recStateFilter=REC_TYPE_STATES[f][0];renderRecStateTabs();renderRecords();}
+function setRecStateTab(f,el){recStateFilter=f;const cid=recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?(recFilter===4?'svcAskStateTabs':'svcO2oStateTabs'):'recStateTabs');document.querySelectorAll('#'+cid+' .recchip').forEach(p=>p.classList.remove('on'));el.classList.add('on');renderRecords();}
 function stateColor(s){return s==='待开始'?'#FF9500':(s==='进行中'?'#FF4036':(s==='已取消'?'#B0B6C0':(s==='已过期'?'#FF8A3D':'#999')));}
 const REC_STATES=['','待开始','进行中','已完成','已取消','已过期'];
 // 各类型可选的状态（索引）：即时答疑无「待开始/已取消/已过期」
@@ -2099,7 +2106,7 @@ function renderRecStateTabs(){
   for(const i of idxs){
     html+='<div class="recchip'+(recStateFilter===i?' on':'')+'" data-state="'+i+'" onclick="setRecStateTab('+i+',this)"><span class="sd"></span>'+REC_STATES[i]+'</div>';
   }
-  document.getElementById(recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?'svcRecStateTabs':'recStateTabs')).innerHTML=html;
+  document.getElementById(recMode==='o2o'?'o2oRecStateTabs':(recMode==='svc'?(recFilter===4?'svcAskStateTabs':'svcO2oStateTabs'):'recStateTabs')).innerHTML=html;
 }
 function recTime(r){return r.bookTs!=null?r.bookTs:r.ts;}
 function sortRecords(list){
@@ -2138,7 +2145,7 @@ else recs=RECORDS.filter(r=>r.type==='1对1答疑');
 // 状态筛选
 recs=recs.filter(r=>r.state===REC_STATES[recStateFilter]);
 recs=sortRecords(recs);
-document.getElementById(recMode==='o2o'?'o2oRecordList':(recMode==='svc'?'svcRecordList':'recordList')).innerHTML=recs.map(r=>`<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openRecordDetail(${r.id})"><div class="avatar" style="width:44px;height:44px;overflow:hidden"><img loading="lazy" decoding="async" src="${r.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;color:#1A1A1A;font-weight:600">${r.n}<span style="font-size:11px;color:#999;font-weight:400;margin-left:6px">${r.d}</span></div><div style="margin-top:5px"><span style="display:inline-flex;align-items:center;font-size:10px;line-height:1;padding:3px 7px;border-radius:5px;font-weight:600;background:${r.type==='即时答疑'?'#EAF1FF':(r.type==='1对1答疑'?'#F3EEFF':'#FFF1F0')};color:${r.type==='即时答疑'?'#2F6BFF':(r.type==='1对1答疑'?'#6B4EE6':'#E8352F')}">${r.type}</span></div><div style="font-size:11px;color:#B0B6C0;margin-top:3px">${r.time}</div></div><div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px">${recActionBtn(r)}</div></div>`).join('');}
+document.getElementById(recMode==='o2o'?'o2oRecordList':(recMode==='svc'?(recFilter===4?'svcAskRecords':'svcO2oRecords'):'recordList')).innerHTML=recs.map(r=>`<div style="background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer" onclick="openRecordDetail(${r.id})"><div class="avatar" style="width:44px;height:44px;overflow:hidden"><img loading="lazy" decoding="async" src="${r.avatar}" style="width:100%;height:100%;object-fit:cover"></div><div style="flex:1"><div style="font-size:15px;color:#1A1A1A;font-weight:600">${r.n}<span style="font-size:11px;color:#999;font-weight:400;margin-left:6px">${r.d}</span></div><div style="margin-top:5px"><span style="display:inline-flex;align-items:center;font-size:10px;line-height:1;padding:3px 7px;border-radius:5px;font-weight:600;background:${r.type==='即时答疑'?'#EAF1FF':(r.type==='1对1答疑'?'#F3EEFF':'#FFF1F0')};color:${r.type==='即时答疑'?'#2F6BFF':(r.type==='1对1答疑'?'#6B4EE6':'#E8352F')}">${r.type}</span></div><div style="font-size:11px;color:#B0B6C0;margin-top:3px">${r.time}</div></div><div style="flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px">${recActionBtn(r)}</div></div>`).join('');}
 let curRecordId=null;
 function openRecordDetail(id){curRecordId=id;go('ask-detail');}
 function openCancelFromList(id){curRecordId=id;openCancel();}
@@ -2245,7 +2252,11 @@ function renderO2oDetail(){
   document.getElementById('o2oIntro').textContent=x.intro+' 毕业于'+x.school+'，'+x.exp+'。';
   const cps=x.coupons||[];
   document.getElementById('o2oCoupons').innerHTML=cps.length?cps.map(c=>`<div style="flex:none;display:flex;align-items:center;border:1px solid #FFD0CB;border-radius:8px;overflow:hidden;background:#FFF7F6"><div style="background:linear-gradient(135deg,#FF7A45,#FF4036);color:#fff;font-size:12px;font-weight:700;padding:7px 9px">减${c.off}</div><div style="padding:6px 8px;font-size:10px;color:#8A5A00">满${c.threshold}</div></div>`).join(''):'<div style="font-size:11px;color:#999;padding:8px 0">暂无优惠券</div>';
-  document.getElementById('o2oPrice').textContent=(x.unit||19.9).toFixed(1);
+  const unit=Number(x.unit||19.9), orig=Number(x.original||29.9);
+  document.getElementById('o2oPrice').textContent=unit.toFixed(1);
+  document.getElementById('o2oPriceBody').textContent=unit.toFixed(1);
+  document.getElementById('o2oOriginalPrice').textContent=orig.toFixed(1);
+  document.getElementById('o2oOriginalPrice2').textContent=orig.toFixed(1);
   renderO2oReviews();
 }
 const O2O_REVIEWS=[{u:'张同学',stars:5,txt:'李老师讲得很细，慢阻肺的诊断标准一下就理清了，还给了记忆口诀。',time:'2026年12月4日'},{u:'刘同学',stars:5,txt:'很有耐心，我基础差问了很久，老师全程没有不耐烦，讲得特别清楚。',time:'2026年11月30日'},{u:'王同学',stars:4,txt:'解释得很到位，举一反三，帮我把哮喘和慢阻肺的鉴别点串起来了。',time:'2026年11月23日'}];
@@ -2310,13 +2321,13 @@ function buyO2O(){
   O2O[o2oCur].boughtLessons+=add;
   O2O[o2oCur].remainO2oLessons+=add;
   toast('购买成功，已到账 '+add+' 课时');
+  o2oSvcSub='o2o';
   go('o2o-service');
 }
 // 课时格式化：课时数入参，输出「X课时」
 function fmtRemain(n){return n+'课时';}
-let o2oTabMode='teacher';
-function goO2oService(tab){o2oTabMode=tab||'teacher';go('o2o-service');}
-function goReplaceO2oService(tab){o2oTabMode=tab||'teacher';goReplace('o2o-service');}
+function goO2oService(tab){o2oSvcSub=(tab==='record'||tab==='o2o')?'o2o':'ask';go('o2o-service');}
+function goReplaceO2oService(tab){o2oSvcSub=(tab==='record'||tab==='o2o')?'o2o':'ask';goReplace('o2o-service');}
 let o2oSvcSub='ask', o2oAskOwned=true;
 function setO2oSvcTab(mode,el){
   o2oSvcSub=mode;
@@ -2324,7 +2335,12 @@ function setO2oSvcTab(mode,el){
   document.getElementById('o2oAskPanel').style.display=ask?'block':'none';
   document.getElementById('o2oSvcPanel').style.display=ask?'none':'block';
   document.querySelectorAll('#o2oSvcTabs .rectab').forEach((p,i)=>p.classList.toggle('on',(i===0)===ask));
+  recMode='svc';
+  const next=ask?4:3;
+  if(recFilter!==next)recStateFilter=1;
+  recFilter=next;
   if(ask)renderO2oAskPanel();
+  renderRecStateTabs();renderRecords();
 }
 function renderO2oAskCounts(){renderO2oAskPanel();}
 function renderO2oAskPanel(){
@@ -2355,28 +2371,6 @@ function toggleAskOwned(){o2oAskOwned=!o2oAskOwned;renderO2oAskPanel();}
 function openAskRecharge(){
   askPayTarget=null;askPayIntent='recharge';askPayCount=1;renderAskPaySpec();
   document.getElementById('sub-ask-pay').classList.add('show');
-}
-function setO2oTab(tab){
-  o2oTabMode=tab;
-  const isTeacher=tab==='teacher';
-  document.getElementById('o2oTeacherPanel').style.display=isTeacher?'block':'none';
-  document.getElementById('o2oRecordPanel').style.display=isTeacher?'none':'block';
-  const t1=document.getElementById('o2oTabTeacher');
-  const t2=document.getElementById('o2oTabRecord');
-  t1.style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(isTeacher?'background:var(--brand);color:#fff;font-weight:600':'color:#666');
-  t2.style.cssText='flex:1;text-align:center;padding:7px 0;font-size:14px;border-radius:17px;cursor:pointer;'+(isTeacher?'color:#666':'background:var(--brand);color:#fff;font-weight:600');
-  if(isTeacher){
-    setO2oSvcTab(o2oSvcSub);
-  }else{
-    // 仅在首次进入「服务记录」时初始化类型/状态筛选；从预约/评分/详情页返回时保留原 tab 与状态
-    const firstSvc=recMode!=='svc';
-    recMode='svc';
-    if(firstSvc){
-      recFilter=4;recStateFilter=REC_TYPE_STATES[4][0];
-      document.querySelectorAll('#svcRecTabs .rectab').forEach((p,i)=>p.classList.toggle('on',i===0));
-    }
-    renderRecStateTabs();renderRecords();
-  }
 }
 function renderO2oService(){
   const owned=O2O.filter(x=>x.owned);
