@@ -2049,26 +2049,10 @@ const PRD_OVERRIDES={
 2. 课时扣减准确，权限配置决定入口显隐`
 };
 DEFAULT_ANN.forEach(g=>g.items.forEach(it=>{if(PRD_OVERRIDES[it.id]!=null)it.prd=PRD_OVERRIDES[it.id];}));
-const PRD_MARKERS={'duxue-ask':'显示入口规则'};
-function mergePrdOverrides(list){
-  if(!Array.isArray(list)||!list.length)return JSON.parse(JSON.stringify(DEFAULT_ANN));
-  const base=JSON.parse(JSON.stringify(DEFAULT_ANN));
-  base.forEach(bg=>{
-    const g=list.find(x=>x.m===bg.m);
-    if(!g){list.push(bg);return;}
-    bg.items.forEach(bi=>{if(!(g.items||[]).some(x=>x.id===bi.id))g.items.push(bi);});
-  });
-  list.forEach(g=>{(g.items||[]).forEach(it=>{
-    const ov=PRD_OVERRIDES[it.id];if(ov==null)return;
-    const m=PRD_MARKERS[it.id];
-    if(!m||!String(it.prd||'').includes(m))it.prd=ov;
-  });});
-  return list;
-}
 const ANN_KEY='zzyk_prd_annotations_duxue';
 const PRD_REPO='jcs4gmfbkt-cloud/duxue-prototype';
 const PRD_FILE='prd-duxue.json';
-let ANNOTATIONS=mergePrdOverrides(loadAnn());
+let ANNOTATIONS=loadAnn();
 function loadAnn(){
   try{const s=localStorage.getItem(ANN_KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length&&a[0].items)return a;}}catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT_ANN));
