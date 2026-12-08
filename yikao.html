@@ -964,6 +964,10 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
       <button class="ann-cancel" onclick="exportPrd()">导出 PRD</button>
       <button class="ann-cancel" onclick="document.getElementById('prdImportYi').click()">导入 PRD</button>
     </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="ann-cancel" onclick="syncPrd()" style="background:#EAF2FE;color:#2F7BF6;font-weight:600">同步到线上（所有人可见）</button>
+    </div>
+    <div style="font-size:10.5px;color:#B0B6C0;text-align:center;margin-top:8px;line-height:1.6">修改默认只保存在本机；同步后写入线上，其他人刷新可见</div>
     <input type="file" id="prdImportYi" accept=".json,application/json" style="display:none" onchange="importPrd(this)">
     <div class="ann-reset" onclick="resetAnn()">恢复默认 PRD</div>
   </div>
@@ -1126,6 +1130,8 @@ function mergePrdOverrides(list){
   return list;
 }
 const ANN_KEY='zzyk_prd_annotations';
+const PRD_REPO='jcs4gmfbkt-cloud/duxue-prototype';
+const PRD_FILE='prd-yikao.json';
 let ANNOTATIONS=mergePrdOverrides(loadAnn());
 function loadAnn(){
   try{const s=localStorage.getItem(ANN_KEY);if(s){const a=JSON.parse(s);if(Array.isArray(a)&&a.length&&a[0].items)return a;}}catch(e){}
@@ -1186,6 +1192,40 @@ function autoSaveAnn(id){
     const h2=document.getElementById('ann-hint-'+id);
     if(h2)h2.textContent='已自动保存';
   },500);
+}
+async function loadSharedPrd(){
+  if(location.protocol==='file:')return;
+  try{
+    if(localStorage.getItem(ANN_KEY))return; // 本机有编辑时优先生效
+    const r=await fetch(PRD_FILE+'?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)return;
+    const arr=await r.json();
+    if(Array.isArray(arr)&&arr.length&&arr[0].items){ANNOTATIONS=arr;renderAnn();}
+  }catch(e){}
+}
+async function syncPrd(){
+  let token=localStorage.getItem('gh_prd_token');
+  if(!token){
+    token=prompt('请输入 GitHub Token（仅保存在本机浏览器，用于同步 PRD）');
+    if(!token)return;
+    localStorage.setItem('gh_prd_token',token);
+  }
+  const json=JSON.stringify(ANNOTATIONS,null,2);
+  const api=`https://api.github.com/repos/${PRD_REPO}/contents/${PRD_FILE}`;
+  const headers={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+  try{
+    let sha=null;
+    const g=await fetch(api+'?ref=main',{headers});
+    if(g.ok){sha=(await g.json()).sha;}
+    else if(g.status!==404){toast('读取线上 PRD 失败，请检查 Token');return;}
+    const content=btoa(unescape(encodeURIComponent(json)));
+    const body={message:'Update PRD from prototype',content,branch:'main'};
+    if(sha)body.sha=sha;
+    const p=await fetch(api,{method:'PUT',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(p.ok){toast('已同步到线上，约 30 秒后所有人可见');}
+    else if(p.status===401||p.status===403){toast('同步失败：Token 无效或没有仓库写入权限');}
+    else{toast('同步失败：'+p.status);}
+  }catch(e){toast('同步失败：网络错误');}
 }
 function exportPrd(){
   const blob=new Blob([JSON.stringify(ANNOTATIONS,null,2)],{type:'application/json'});
@@ -2367,6 +2407,7 @@ function tick(){const d=new Date();document.getElementById('clock').textContent=
 tick();setInterval(tick,30000);
 renderShop('0');
 renderAnn();
+loadSharedPrd();
 loadCloudPrd();
 const initPage=new URLSearchParams(location.search).get('page');
 if(initPage) go(initPage);
