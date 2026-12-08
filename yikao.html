@@ -1767,6 +1767,7 @@ function buyAskPay(){
     updateCallRemain();
     o2oAskOwned=true;
     if(document.getElementById('o2oAskBody'))renderO2oAskPanel();
+    if(typeof updateSvcRecordsVisibility==='function')updateSvcRecordsVisibility();
     toast('购买成功，已到账 '+askPayCount+' 次');
     return;
   }
@@ -2332,7 +2333,17 @@ function setO2oSvcTab(mode,el){
   if(recFilter!==next)recStateFilter=1;
   recFilter=next;
   if(ask)renderO2oAskPanel();
-  renderRecStateTabs();renderRecords();
+  updateSvcRecordsVisibility();
+}
+function updateSvcRecordsVisibility(){
+  if(recMode!=='svc')return;
+  const ask=recFilter===4;
+  const has=ask?o2oAskOwned:O2O.some(x=>x.owned);
+  const chips=document.getElementById(ask?'svcAskStateTabs':'svcO2oStateTabs');
+  const list=document.getElementById(ask?'svcAskRecords':'svcO2oRecords');
+  if(chips)chips.style.display=has?'':'none';
+  if(list)list.style.display=has?'':'none';
+  if(has){renderRecStateTabs();renderRecords();}
 }
 function renderO2oAskCounts(){renderO2oAskPanel();}
 function renderO2oAskPanel(){
@@ -2359,7 +2370,7 @@ function renderO2oAskPanel(){
     <div style="flex:none;border:1px solid var(--brand);color:var(--brand);border-radius:16px;padding:7px 14px;font-size:13px;cursor:pointer;white-space:nowrap" onclick="go('ask-teachers')">预约老师</div>
   </div>`;
 }
-function toggleAskOwned(){o2oAskOwned=!o2oAskOwned;renderO2oAskPanel();}
+function toggleAskOwned(){o2oAskOwned=!o2oAskOwned;renderO2oAskPanel();updateSvcRecordsVisibility();}
 function openAskRecharge(){
   askPayTarget=null;askPayIntent='recharge';askPayCount=1;renderAskPaySpec();
   document.getElementById('sub-ask-pay').classList.add('show');
@@ -2378,6 +2389,7 @@ function toggleO2oOwned(){
   O2O[0].owned=!O2O[0].owned;
   updateO2oSwitch();
   renderO2oService();
+  updateSvcRecordsVisibility();
 }
 function updateO2oSwitch(){
   const on=O2O[0].owned;
