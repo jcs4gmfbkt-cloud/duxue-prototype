@@ -1628,8 +1628,8 @@ function svcInDate(c){
 }
 function renderSvc(){
   const seg=document.querySelectorAll('#svcSeg button');
-  if(seg[0])seg[0].textContent=`1对1答疑 (${qaList.filter(c=>c.kind==='instant'||c.kind==='book').length})`;
-  if(seg[1])seg[1].textContent=`1对1服务 (${qaList.filter(c=>c.kind==='o2o').length})`;
+  if(seg[0])seg[0].textContent='1对1答疑';
+  if(seg[1])seg[1].textContent='1对1服务';
   if(seg[0])seg[0].style.display=svcAllowed.answer?'':'none';
   if(seg[1])seg[1].style.display=svcAllowed.o2o?'':'none';
   if(!svcAllowed[svcTabIdx===0?'answer':'o2o'])svcTabIdx=svcAllowed.answer?0:1;
@@ -1637,8 +1637,7 @@ function renderSvc(){
   const base=svcBaseRecords();
   const statusBtns=document.querySelectorAll('#svcStatusSeg button');
   SVC_STATUS.forEach((s,i)=>{
-    const n=base.filter(c=>s.states.includes(c.state)&&svcInDate(c)).length;
-    if(statusBtns[i]){statusBtns[i].textContent=`${s.label} (${n})`;statusBtns[i].classList.toggle('active',i===svcStatusIdx);}
+    if(statusBtns[i]){statusBtns[i].textContent=s.label;statusBtns[i].classList.toggle('active',i===svcStatusIdx);}
   });
   const st=SVC_STATUS[svcStatusIdx];
   let list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
