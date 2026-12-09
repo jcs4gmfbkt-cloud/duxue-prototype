@@ -871,15 +871,30 @@ body{
           <button onclick="svcStatusTab(this,3)">已取消</button>
         </div>
         <div class="date-row" id="svcDateRow">
-          <div class="date-row-label">时间筛选</div>
-          <div class="date-scroll" id="svcDateChips">
-            <button class="date-chip active" onclick="setSvcDate('all',this)">全部</button>
-            <button class="date-chip" onclick="setSvcDate('today',this)">今天</button>
-            <button class="date-chip" onclick="setSvcDate('7d',this)">近7天</button>
-            <button class="date-chip" onclick="setSvcDate('30d',this)">近30天</button>
-          </div>
+          <div class="date-row-label">日期</div>
+          <button class="date-cal" onclick="openSvcDatePicker()">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            <span id="svcDateLabel">全部日期</span>
+          </button>
         </div>
         <div class="scroll" id="svcListWrap"></div>
+
+        <!-- 日期选择（日历） -->
+        <div class="dp-mask" id="dpMask" onclick="closeSvcDatePicker()"></div>
+        <div class="dp-sheet" id="dpSheet">
+          <div class="dp-head">
+            <button class="dp-nav" onclick="dpShift(-1)" aria-label="上个月">‹</button>
+            <div class="dp-title" id="dpTitle">2026年12月</div>
+            <button class="dp-nav" onclick="dpShift(1)" aria-label="下个月">›</button>
+          </div>
+          <div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+          <div class="dp-grid" id="dpGrid"></div>
+          <div class="dp-foot">
+            <button class="dp-btn" onclick="clearSvcDate()">全部日期</button>
+            <button class="dp-btn" onclick="dpPickToday()">今天</button>
+            <button class="dp-btn primary" onclick="closeSvcDatePicker()">完成</button>
+          </div>
+        </div>
       </div>
 
       <!-- ===== 页6：1对1视频通话（与医考APP学员端镜像对齐） ===== -->
@@ -1562,30 +1577,30 @@ function askDateKey(){
 }
 /* ---------- 日历面板 ---------- */
 let dpView=null;
-function openAskDatePicker(){
-  const key=askDateKey();
-  const base=key?new Date(key+'T00:00:00'):new Date();
+function openSvcDatePicker(){
+  const key=(svcDate&&svcDate!=='all')?svcDate:_k(new Date());
+  const base=new Date(key+'T00:00:00');
   dpView=new Date(base.getFullYear(),base.getMonth(),1);
   renderDp();
   document.getElementById('dpMask').classList.add('show');
   document.getElementById('dpSheet').classList.add('show');
 }
-function closeAskDatePicker(){
+function closeSvcDatePicker(){
   document.getElementById('dpMask').classList.remove('show');
   document.getElementById('dpSheet').classList.remove('show');
 }
 function dpShift(n){dpView=new Date(dpView.getFullYear(),dpView.getMonth()+n,1);renderDp();}
-function dpPick(iso){onAskDatePicked(iso);closeAskDatePicker();}
-function dpPickToday(){dpPick(_k(new Date()));}
+function dpPick(iso){svcDate=iso;closeSvcDatePicker();renderSvc();}
+function dpPickToday(){svcDate=_k(new Date());closeSvcDatePicker();renderSvc();}
+function clearSvcDate(){svcDate='all';closeSvcDatePicker();renderSvc();}
 function renderDp(){
   const y=dpView.getFullYear(),m=dpView.getMonth();
   document.getElementById('dpTitle').textContent=`${y}年${m+1}月`;
-  const lead=(new Date(y,m,1).getDay()+6)%7; // 周一为一周第一天
+  const lead=(new Date(y,m,1).getDay()+6)%7;
   const dim=new Date(y,m+1,0).getDate();
-  const sel=askDateKey(),todayIso=_k(new Date());
-  const has=iso=>qaList.some(c=>c.date===iso&&(askIdx===0
-    ? c.kind==='instant'&&c.state==='done'
-    : c.kind==='book'&&(c.state==='soon'||c.state==='wait')));
+  const sel=svcDate==='all'?null:svcDate,todayIso=_k(new Date());
+  const base=svcBaseRecords();
+  const has=iso=>base.some(c=>c.date===iso);
   let html='';
   for(let i=0;i<lead;i++)html+='<button class="dp-day empty" tabindex="-1"></button>';
   for(let d=1;d<=dim;d++){
@@ -1595,14 +1610,11 @@ function renderDp(){
   }
   document.getElementById('dpGrid').innerHTML=html;
 }
-function onAskDatePicked(v){
-  if(!v)return;
-  askDate = v===TKEY ? 'today' : v===YKEY ? 'yesterday' : (askIdx===1&&v===TMRK ? 'tmr' : (askIdx===1&&v===D2K ? 'd2' : 'date:'+v));
-  renderAsk();
-}
-function setAskDate(k,btn){
-  askDate=k;
-  renderAsk();
+function svcBaseRecords(){
+  if(svcTabIdx===0){
+    return answerSubIdx===0?qaList.filter(c=>c.kind==='instant'&&c.state==='done'):qaList.filter(c=>c.kind==='book');
+  }
+  return qaList.filter(c=>c.kind==='o2o');
 }
 const SVC_STATUS=[
   {key:'wait',label:'未开始',states:['soon','wait','ring']},
@@ -1613,12 +1625,7 @@ const SVC_STATUS=[
 function svcRecords(tab){return qaList.filter(c=>tab===0?(c.kind==='instant'||c.kind==='book'):c.kind==='o2o');}
 function svcRecTime(c){return c.bookTs!=null?c.bookTs:c.ts;}
 function svcInDate(c){
-  if(svcDate==='all')return true;
-  if(svcDate==='today')return c.date===TKEY;
-  const days=svcDate==='7d'?7:30;
-  const t=svcRecTime(c);
-  if(!t)return false;
-  return Math.abs(Date.now()-t)<=days*864e5;
+  return svcDate==='all'||c.date===svcDate;
 }
 function renderSvc(){
   const seg=document.querySelectorAll('#svcSeg button');
@@ -1659,14 +1666,13 @@ function renderSvc(){
     else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
   }
   const w=document.getElementById('svcListWrap');
-  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip(isInstant?'该时间范围内暂无即时答疑记录':'该状态下暂无数据'))+`<div style="height:20px"></div>`;
-  const dk=['all','today','7d','30d'];
-  document.querySelectorAll('#svcDateChips .date-chip').forEach((b,i)=>b.classList.toggle('active',dk[i]===svcDate));
+  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip(isInstant?'该日期暂无即时答疑记录':'该状态下暂无数据'))+`<div style="height:20px"></div>`;
+  const dl=document.getElementById('svcDateLabel');
+  if(dl)dl.textContent=svcDate==='all'?'全部日期':svcDate;
 }
 function svcTab(btn,i){svcTabIdx=i;renderSvc();}
 function answerSubTab(btn,i){answerSubIdx=i;renderSvc();}
 function svcStatusTab(btn,i){svcStatusIdx=i;renderSvc();}
-function setSvcDate(k,btn){svcDate=k;renderSvc();}
 function applySvcAllowed(){
   if(!svcAllowed.answer&&svcTabIdx===0)svcTabIdx=1;
   if(!svcAllowed.o2o&&svcTabIdx===1)svcTabIdx=0;
