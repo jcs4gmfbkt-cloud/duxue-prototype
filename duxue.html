@@ -596,6 +596,7 @@ body{
 .entry-card{border-radius:18px;min-height:116px}
 .entry-card.ask{background:linear-gradient(135deg,#2F7BF6 0%,#5A9BFF 100%);box-shadow:0 10px 22px rgba(47,123,246,.26)}
 .entry-card.o2o{background:linear-gradient(135deg,#5B4BE8 0%,#8E7BFF 100%);box-shadow:0 10px 22px rgba(91,75,232,.26)}
+.entry-card.service{background:linear-gradient(135deg,#2F7BF6 0%,#5B4BE8 100%);box-shadow:0 10px 22px rgba(59,90,220,.26)}
 .e-ic{background:rgba(255,255,255,.2);border-radius:12px}
 .e-badge{color:var(--primary)}
 .e-badge.red{color:#E03B32}
@@ -733,13 +734,13 @@ body{
 
 <div class="page-head">
   <a class="nav-back" href="index.html">← 返回原型导航</a>
-  <h1>督学APP 增量原型 · <em>1对1答疑</em> + <em>班级群IM</em>（老师端）</h1>
-  <p>基于现有督学APP（工作台/班级/学员/我的）增量设计：① 工作台新增「1对1答疑」独立入口（按老师权限显示），「答疑（即时/预约）」由「今日答疑」两张统计卡承担（显示当日数量，点击直达列表）；② 班级卡片新增「群聊」入口，班主任可进行群内答疑回复、发布公告/资料、禁言管理。点击手机内元素可跳转体验。</p>
+  <h1>督学APP 增量原型 · <em>1对1服务</em> + <em>班级群IM</em>（老师端）</h1>
+  <p>基于现有督学APP（工作台/班级/学员/我的）增量设计：① 工作台将「1对1答疑」与「1对1服务」合并为统一入口「1对1服务」，进入后按「1对1答疑 / 1对1服务」两个 Tab 查看，并按未开始、已完成、已过期、已取消及时间筛选；② 班级卡片新增「群聊」入口，班主任可进行群内答疑回复、发布公告/资料、禁言管理。点击手机内元素可跳转体验。</p>
   <div class="perm-bar">
     <span class="perm-label">模拟老师权限：</span>
-    <button class="perm-chip active" data-preset="a" onclick="setPreset('a',this)">A老师 · 仅即时/预约答疑</button>
-    <button class="perm-chip" data-preset="b" onclick="setPreset('b',this)">B老师 · 仅1对1答疑</button>
-    <button class="perm-chip" data-preset="all" onclick="setPreset('all',this)">两个都有</button>
+    <button class="perm-chip" data-preset="a" onclick="setPreset('a',this)">A老师 · 仅1对1答疑</button>
+    <button class="perm-chip" data-preset="b" onclick="setPreset('b',this)">B老师 · 仅1对1服务</button>
+    <button class="perm-chip active" data-preset="all" onclick="setPreset('all',this)">两个都有</button>
     <button class="perm-demo" onclick="showIncoming()">▶ 模拟学员发起即时答疑</button>
   </div>
 </div>
@@ -771,21 +772,16 @@ body{
             <div class="stat-cell"><div class="num">-</div><div class="lab">作业总数</div></div>
           </div>
 
-          <!-- ★ 新增：两个独立入口（按老师权限分别显示） -->
-          <div class="entry-caption" id="entryCaption">当前身份：A老师 · 仅开放「答疑（即时/预约）」</div>
-          <div class="entry-grid">
-            <div class="entry-card ask" id="entryAsk" onclick="go('pg-ask')">
-              <div class="e-ic"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 01-8.5 8.3c-1.5 0-2.9-.3-4.1-1L3 20l1.3-4.1A8.2 8.2 0 013 11.5 8.4 8.4 0 0111.5 3 8.4 8.4 0 0121 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg></div>
-              <div class="e-badge red" id="entryAskBadge">1 来电</div>
-              <div class="e-body"><div class="e-title">答疑</div><div class="e-sub">即时答疑 · 预约答疑</div><div class="e-foot">接听学员视频呼叫 ›</div></div>
-            </div>
-            <div class="entry-card o2o" id="entryO2O" onclick="go('pg-o2o')">
+          <!-- ★ 合并入口：1对1服务（1对1答疑 / 1对1服务） -->
+          <div class="entry-caption" id="entryCaption">当前身份：该老师 · 两类答疑能力均已配置</div>
+          <div class="entry-grid single">
+            <div class="entry-card service" id="entryService" onclick="go('pg-ask')">
               <div class="e-ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div>
-              <div class="e-badge">1 即将开始</div>
-              <div class="e-body"><div class="e-title">1对1答疑</div><div class="e-sub">专属老师 · 按时长计费</div><div class="e-foot">查看答疑排期 ›</div></div>
+              <div class="e-badge red" id="entrySvcBadge">1 来电</div>
+              <div class="e-body"><div class="e-title">1对1服务</div><div class="e-sub">1对1答疑 · 1对1课时</div><div class="e-foot">查看答疑与课时服务 ›</div></div>
             </div>
           </div>
-          <div class="qa-off-hint" id="qaOffHint">当前老师未配置「答疑（即时/预约）」与「1对1答疑」能力，相关入口已隐藏。<br>配置路径：管理后台 › 督学老师管理 › 答疑服务配置</div>
+          <div class="qa-off-hint" id="qaOffHint">当前老师未配置「1对1答疑」与「1对1服务」能力，相关入口已隐藏。<br>配置路径：管理后台 › 督学老师管理 › 答疑服务配置</div>
 
           <div class="grid2">
             <div class="card mini-card">
@@ -853,55 +849,33 @@ body{
         <div class="tabbar" data-tabbar></div>
       </div>
 
-      <!-- ===== 页5-A：答疑（即时 / 预约） ===== -->
+      <!-- ===== 页5：1对1服务（1对1答疑 / 1对1服务） ===== -->
       <div class="page" id="pg-ask">
         <div class="detail-head">
           <div class="back-btn" onclick="go('pg-home')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
-          <div class="title">答疑 <span style="font-size:11px;color:var(--text-3);font-weight:400">即时 / 预约</span></div>
+          <div class="title">1对1服务 <span style="font-size:11px;color:var(--text-3);font-weight:400">答疑 / 课时</span></div>
           <div class="act" onclick="showIncoming()">模拟来电</div>
         </div>
-        <div class="seg" id="askSeg">
-          <button class="active" onclick="askTab(this,0)">即时答疑</button>
-          <button onclick="askTab(this,1)">预约答疑</button>
+        <div class="seg" id="svcSeg">
+          <button class="active" onclick="svcTab(this,0)">1对1答疑</button>
+          <button onclick="svcTab(this,1)">1对1服务</button>
         </div>
-        <div class="seg seg-status" id="bookSeg" style="display:none">
-          <button class="active" onclick="bookTab(this,0)">未开始</button>
-          <button onclick="bookTab(this,1)">已完成</button>
-          <button onclick="bookTab(this,2)">已过期</button>
-          <button onclick="bookTab(this,3)">已取消</button>
+        <div class="seg seg-status" id="svcStatusSeg">
+          <button class="active" onclick="svcStatusTab(this,0)">未开始</button>
+          <button onclick="svcStatusTab(this,1)">已完成</button>
+          <button onclick="svcStatusTab(this,2)">已过期</button>
+          <button onclick="svcStatusTab(this,3)">已取消</button>
         </div>
-        <div class="scroll" id="askListWrap"></div>
-
-        <!-- 日期选择（底部日历面板） -->
-        <div class="dp-mask" id="dpMask" onclick="closeAskDatePicker()"></div>
-        <div class="dp-sheet" id="dpSheet">
-          <div class="dp-head">
-            <button class="dp-nav" onclick="dpShift(-1)" aria-label="上个月">‹</button>
-            <div class="dp-title" id="dpTitle">2026年12月</div>
-            <button class="dp-nav" onclick="dpShift(1)" aria-label="下个月">›</button>
-          </div>
-          <div class="dp-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
-          <div class="dp-grid" id="dpGrid"></div>
-          <div class="dp-foot">
-            <button class="dp-btn" onclick="dpPickToday()">回到今天</button>
-            <button class="dp-btn primary" onclick="closeAskDatePicker()">完成</button>
+        <div class="date-row" id="svcDateRow">
+          <div class="date-row-label">时间筛选</div>
+          <div class="date-scroll" id="svcDateChips">
+            <button class="date-chip active" onclick="setSvcDate('all',this)">全部</button>
+            <button class="date-chip" onclick="setSvcDate('today',this)">今天</button>
+            <button class="date-chip" onclick="setSvcDate('7d',this)">近7天</button>
+            <button class="date-chip" onclick="setSvcDate('30d',this)">近30天</button>
           </div>
         </div>
-      </div>
-
-      <!-- ===== 页5-B：1对1答疑（专属老师·付费时长） ===== -->
-      <div class="page" id="pg-o2o">
-        <div class="detail-head">
-          <div class="back-btn" onclick="go('pg-home')"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
-          <div class="title">1对1答疑</div>
-          <div class="act" onclick="toast('1对1答疑数据：接单量 / 时长消耗 / 好评率')">数据看板</div>
-        </div>
-        <div class="seg" id="o2oSeg">
-          <button class="active" onclick="o2oTab(this,0)">即将开始 (1)</button>
-          <button onclick="o2oTab(this,1)">未开始 (1)</button>
-          <button onclick="o2oTab(this,2)">已完成 (1)</button>
-        </div>
-        <div class="scroll" id="o2oListWrap"></div>
+        <div class="scroll" id="svcListWrap"></div>
       </div>
 
       <!-- ===== 页6：1对1视频通话（与医考APP学员端镜像对齐） ===== -->
@@ -1454,21 +1428,17 @@ function setPreset(p,btn,silent){
   document.querySelectorAll('.perm-chip').forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');
   else{const el=document.querySelector('.perm-chip[data-preset="'+p+'"]');if(el)el.classList.add('active');}
-  /* 「答疑」为统一入口（即时答疑 + 预约答疑），按老师权限显示 */
-  const ask=document.getElementById('entryAsk'),o2o=document.getElementById('entryO2O');
-  const showAsk=(p==='a'||p==='all');
+  const showAnswer=(p==='a'||p==='all');
   const showO2O=(p==='b'||p==='all');
-  ask.classList.toggle('off',!showAsk);
-  ask.style.display=showAsk?'':'none';
-  o2o.classList.toggle('off',!showO2O);
-  o2o.style.display=showO2O?'':'none';
-  const grid=document.querySelector('.entry-grid');
-  grid.classList.toggle('single',!(showAsk&&showO2O));
+  svcAllowed={answer:showAnswer,o2o:showO2O};
+  const svc=document.getElementById('entryService');
+  if(svc){svc.classList.remove('off');svc.style.display='';}
   const cap=document.getElementById('entryCaption');
-  if(cap)cap.innerHTML=p==='a'?'当前身份：<b>A老师</b> · 仅开放「答疑」，未配置1对1答疑'
-    :p==='b'?'当前身份：<b>B老师</b> · 仅开放「1对1答疑」，未配置答疑'
-    :'当前身份：<b>该老师</b> · 两类答疑能力均已配置';
-  if(!silent)toast(p==='a'?'A老师：仅开放「答疑」':p==='b'?'B老师：仅显示「1对1答疑」入口':'该老师两类答疑能力均已配置');
+  if(cap)cap.innerHTML=p==='a'?'当前身份：<b>A老师</b> · 开放「1对1答疑」'
+    :p==='b'?'当前身份：<b>B老师</b> · 开放「1对1服务」'
+    :'当前身份：<b>该老师</b> · 1对1答疑与1对1服务均已配置';
+  if(document.getElementById('svcSeg'))applySvcAllowed();
+  if(!silent)toast(p==='a'?'A老师：开放「1对1答疑」':p==='b'?'B老师：开放「1对1服务」':'该老师两类服务均已配置');
   if(p==='b')document.getElementById('callOverlay').classList.remove('show');
 }
 /* ---------- 答疑数据：kind = instant（即时）/ book（预约）/ o2o（1对1） ---------- */
@@ -1496,12 +1466,15 @@ const qaList=[
   {kind:'book',name:'林同学',cls:'2027助理智学启航plus',state:'cancelled',type:'预约答疑',date:PD2K,q:'慢性肾病分期和饮食控制想了解一下。',when:`${PD2S} 15:00`,from:'学员预约'},
   {kind:'o2o',name:'孙同学',cls:'2027执业智学启航plus',state:'soon',type:'1对1答疑',date:TKEY,q:'呼吸系统真题第 32 题的解析没看懂，想连视频过一遍整个章节。',when:'今天 18:00',rel:'29 分钟后开始',remain:'2.5 小时',remainLessons:3,from:'学员预约'},
   {kind:'o2o',name:'黄同学',cls:'2027助理智学启航plus',state:'wait',type:'1对1答疑',date:TMRK,q:'冲刺阶段想做一次系统串讲，重点讲循环系统。',when:'明天 14:00',rel:'21 小时后开始',remain:'1.5 小时',remainLessons:2,from:'学员预约'},
-  {kind:'o2o',name:'马同学',cls:'2027执业智学启航plus',state:'done',type:'1对1答疑',date:PD4K,q:'甲亢三种药的适应症与不良反应对比。',when:`${PD4S} 19:30`,dur:'15分20秒',rate:5.0,rateTags:['讲解清晰','有收获'],comment:'对比表很清楚，已收藏。',note:'用对比表逐项讲解，强调孕妇禁用与粒细胞缺乏监测；留了 3 道课后题。',remain:'0.75 小时',remainLessons:1,from:'学员预约'}
+  {kind:'o2o',name:'马同学',cls:'2027执业智学启航plus',state:'done',type:'1对1答疑',date:PD4K,q:'甲亢三种药的适应症与不良反应对比。',when:`${PD4S} 19:30`,dur:'15分20秒',rate:5.0,rateTags:['讲解清晰','有收获'],comment:'对比表很清楚，已收藏。',note:'用对比表逐项讲解，强调孕妇禁用与粒细胞缺乏监测；留了 3 道课后题。',remain:'0.75 小时',remainLessons:1,from:'学员预约'},
+  {kind:'o2o',name:'周同学',cls:'2027助理智学启航班',state:'expired',over30:false,type:'1对1答疑',date:PD2K,q:'1对1课时已购买，但到点没有接通，想重新约时间。',when:`${PD2S} 16:00`,rel:'逾期 30 分钟',remain:'1.5 小时',remainLessons:2,from:'学员预约',phone:'13800138008'},
+  {kind:'o2o',name:'吴同学',cls:'2027助理智学启航班',state:'cancelled',type:'1对1答疑',date:PD3K,q:'临时有事，取消了这次1对1课时。',when:`${PD3S} 15:00`,remain:'1 小时',remainLessons:1,from:'学员预约'}
 ];
 /* 学员手机号（演示数据，不脱敏） */
 const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
 function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
 let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
+let svcTabIdx=0, svcStatusIdx=0, svcDate='all', svcAllowed={answer:true,o2o:true};
 let askBookStatus='wait';
 const BOOK_STATUS=[['wait','未开始'],['done','已完成'],['expired','已过期'],['cancelled','已取消']];
 function bookStates(st){return st==='wait'?['soon','wait']:[st];}
@@ -1627,49 +1600,53 @@ function setAskDate(k,btn){
   askDate=k;
   renderAsk();
 }
-function renderAsk(){
-  const w=document.getElementById('askListWrap');
-  const segBtns=document.querySelectorAll('#askSeg button');
-  // 主 Tab 计数
-  segBtns[0].textContent=`即时答疑 (${qaList.filter(c=>c.kind==='instant'&&c.state==='done').length})`;
-  segBtns[1].textContent=`预约答疑 (${qaList.filter(c=>c.kind==='book').length})`;
-  // 预约答疑的状态切换
-  const bookSeg=document.getElementById('bookSeg');
-  bookSeg.style.display=askIdx===1?'flex':'none';
-  if(askIdx===1){
-    bookSeg.querySelectorAll('button').forEach((b,i)=>{
-      const st=BOOK_STATUS[i][0];
-      b.textContent=`${BOOK_STATUS[i][1]} (${bookCount(st)})`;
-      b.classList.toggle('active',st===askBookStatus);
-    });
-  }
-  let list=[],head='',emptyText='暂无数据';
-  if(askIdx===0){
-    // 即时答疑：默认仅显示当天已完成的记录，日历可切换到其他日期
-    const all=qaList.filter(c=>c.kind==='instant'&&c.state==='done');
-    const dateKey=askDateKey();
-    list=all.filter(c=>c.date===dateKey);
-    head=dateBarHTML();
-    emptyText='该日期暂无答疑记录';
-  }else{
-    // 预约答疑：按状态切换（未开始 / 已完成 / 已过期 / 已取消）
-    list=qaList.filter(c=>c.kind==='book'&&bookStates(askBookStatus).includes(c.state));
-    emptyText='该状态下暂无答疑记录';
-  }
-  const cards=list.map(cardHTML).join('');
-  const empty=emptyTip(emptyText);
-  w.innerHTML=head+(cards||empty)+`<div style="height:20px"></div>`;
+const SVC_STATUS=[
+  {key:'wait',label:'未开始',states:['soon','wait','ring']},
+  {key:'done',label:'已完成',states:['done']},
+  {key:'expired',label:'已过期',states:['expired']},
+  {key:'cancelled',label:'已取消',states:['cancelled']}
+];
+function svcRecords(tab){return qaList.filter(c=>tab===0?(c.kind==='instant'||c.kind==='book'):c.kind==='o2o');}
+function svcRecTime(c){return c.bookTs!=null?c.bookTs:c.ts;}
+function svcInDate(c){
+  if(svcDate==='all')return true;
+  if(svcDate==='today')return c.date===TKEY;
+  const days=svcDate==='7d'?7:30;
+  const t=svcRecTime(c);
+  if(!t)return false;
+  return Math.abs(Date.now()-t)<=days*864e5;
 }
-function renderO2O(){
-  const w=document.getElementById('o2oListWrap');
-  const st=['soon','wait','done'][o2oIdx];
-  const list=qaList.filter(c=>c.kind==='o2o'&&c.state===st);
-  const tip=o2oIdx===0?`<div class="qa-off-hint show" style="margin-top:14px">1对1答疑为<b>付费专属服务</b>：按学员已购课时扣减，开始前 15 分钟可发起视频，需与学员确认本次预计课时。</div>`:'';
-  w.innerHTML=(list.map(cardHTML).join('')||emptyTip('暂无数据'))+tip+`<div style="height:20px"></div>`;
+function renderSvc(){
+  const seg=document.querySelectorAll('#svcSeg button');
+  if(seg[0])seg[0].textContent=`1对1答疑 (${qaList.filter(c=>c.kind==='instant'||c.kind==='book').length})`;
+  if(seg[1])seg[1].textContent=`1对1服务 (${qaList.filter(c=>c.kind==='o2o').length})`;
+  if(seg[0])seg[0].style.display=svcAllowed.answer?'':'none';
+  if(seg[1])seg[1].style.display=svcAllowed.o2o?'':'none';
+  if(!svcAllowed[svcTabIdx===0?'answer':'o2o'])svcTabIdx=svcAllowed.answer?0:1;
+  seg.forEach((b,i)=>b.classList.toggle('active',i===svcTabIdx));
+  const base=svcRecords(svcTabIdx);
+  const statusBtns=document.querySelectorAll('#svcStatusSeg button');
+  SVC_STATUS.forEach((s,i)=>{
+    const n=base.filter(c=>s.states.includes(c.state)&&svcInDate(c)).length;
+    if(statusBtns[i]){statusBtns[i].textContent=`${s.label} (${n})`;statusBtns[i].classList.toggle('active',i===svcStatusIdx);}
+  });
+  const st=SVC_STATUS[svcStatusIdx];
+  let list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
+  if(st.key==='wait')list.sort((a,b)=>(svcRecTime(a)||0)-(svcRecTime(b)||0));
+  else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
+  const w=document.getElementById('svcListWrap');
+  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip('该状态下暂无数据'))+`<div style="height:20px"></div>`;
+  const dk=['all','today','7d','30d'];
+  document.querySelectorAll('#svcDateChips .date-chip').forEach((b,i)=>b.classList.toggle('active',dk[i]===svcDate));
 }
-function askTab(btn,i){askIdx=i;if(i===0)askDate='today';document.querySelectorAll('#askSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAsk();}
-function bookTab(btn,i){askBookStatus=BOOK_STATUS[i][0];renderAsk();}
-function o2oTab(btn,i){o2oIdx=i;document.querySelectorAll('#o2oSeg button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderO2O();}
+function svcTab(btn,i){svcTabIdx=i;renderSvc();}
+function svcStatusTab(btn,i){svcStatusIdx=i;renderSvc();}
+function setSvcDate(k,btn){svcDate=k;renderSvc();}
+function applySvcAllowed(){
+  if(!svcAllowed.answer&&svcTabIdx===0)svcTabIdx=1;
+  if(!svcAllowed.o2o&&svcTabIdx===1)svcTabIdx=0;
+  renderSvc();
+}
 let detailIdx=0;
 function durSeconds(d){
   const h=/(\d+)\s*小时/.exec(d||''),m=/(\d+)\s*分/.exec(d||''),s=/(\d+)\s*秒/.exec(d||'');
@@ -1678,7 +1655,7 @@ function durSeconds(d){
 function openQaDetail(idx){
   const c=qaList[idx];if(!c)return;
   detailIdx=idx;
-  detailBack=c.kind==='o2o'?'pg-o2o':'pg-ask';
+  detailBack='pg-ask';
   const done=c.state==='done';
   // 状态 chip
   const stTxt={ring:'来电中',soon:'即将开始',wait:'未开始',done:'已完成',expired:'已过期',cancelled:'已取消'}[c.state]||'已完成';
@@ -1885,21 +1862,18 @@ function confirmCallCost(){
 }
 /* ---------- 工作台今日答疑数量 & 跳转 ---------- */
 function updateHomeStats(){
-  const inst=qaList.filter(c=>c.kind==='instant'&&c.date===TKEY).length;
-  const book=qaList.filter(c=>c.kind==='book'&&c.date===TKEY).length;
-  const badge=document.getElementById('entryAskBadge');
+  const today=qaList.filter(c=>c.date===TKEY).length;
+  const badge=document.getElementById('entrySvcBadge');
   if(badge){
     const ring=qaList.some(c=>c.kind==='instant'&&c.state==='ring');
-    badge.textContent=(inst+book)+' 今日答疑';
+    badge.textContent=today+' 今日';
     badge.className='e-badge '+(ring?'red':'');
   }
 }
 function goAskTab(i){
+  svcTabIdx=i;
   go('pg-ask');
-  askIdx=i;askDate='today';
-  const btns=document.querySelectorAll('#askSeg button');
-  btns.forEach(b=>b.classList.remove('active'));btns[i].classList.add('active');
-  renderAsk();
+  renderSvc();
 }
 /* 查找聊天内容 / 群成员：状态声明（须在初始化调用之前） */
 let spFilter='all';
@@ -1910,7 +1884,7 @@ let members=[
   {name:'刘同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#7DD8A5,#3CB878)'},
   {name:'李同学',cls:'2027助理智学启航plus',bg:'linear-gradient(135deg,#8FBDF9,#5E9BF0)'}
 ];
-renderAsk();renderO2O();setPreset('a',null,true);updateHomeStats();
+setPreset('all',null,true);renderSvc();updateHomeStats();
 /* 来电浮层不自动弹出，由「▶ 模拟学员发起即时答疑」按钮手动触发 */
 document.getElementById('callOverlay').classList.remove('show');
 /* ---------- 通话页交互（与学员端一致的开关逻辑） ---------- */
