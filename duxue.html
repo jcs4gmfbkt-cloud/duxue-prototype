@@ -627,6 +627,9 @@ body{
 .qa-card.soon{border-color:#FFD9D6;box-shadow:0 2px 4px rgba(224,59,50,.08),0 8px 24px rgba(224,59,50,.12)}
 .qa-card-top .name{font-size:15px;letter-spacing:-.01em}
 .qa-card-top .qa-phone{font-size:10.5px;color:var(--text-3);flex:none;letter-spacing:.01em}
+.qa-type-tag{font-size:9.5px;line-height:1;padding:3px 6px;border-radius:5px;font-weight:700;flex:none}
+.qa-type-tag.instant{background:#EAF1FF;color:#2F6BFF}
+.qa-type-tag.book{background:#FFF1F0;color:#E8352F}
 .qa-status{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
 .qa-status::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
 .qa-status.soon{background:#FDECEB;color:#E03B32}
@@ -859,10 +862,6 @@ body{
         <div class="seg" id="svcSeg">
           <button class="active" onclick="svcTab(this,0)">1对1答疑</button>
           <button onclick="svcTab(this,1)">1对1服务</button>
-        </div>
-        <div class="seg seg-sub" id="answerSubSeg" style="display:none;margin-top:8px">
-          <button class="active" onclick="answerSubTab(this,0)">即时答疑</button>
-          <button onclick="answerSubTab(this,1)">预约答疑</button>
         </div>
         <div class="seg seg-status" id="svcStatusSeg">
           <button class="active" onclick="svcStatusTab(this,0)">未开始</button>
@@ -1493,7 +1492,7 @@ const qaList=[
 const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
 function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
 let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
-let svcTabIdx=0, svcStatusIdx=0, svcDate='all', svcAllowed={answer:true,o2o:true}, answerSubIdx=0;
+let svcTabIdx=0, svcStatusIdx=0, svcDate='all', svcAllowed={answer:true,o2o:true}, svcShowAnswerType=false;
 let askBookStatus='wait';
 const BOOK_STATUS=[['wait','未开始'],['done','已完成'],['expired','已过期'],['cancelled','已取消']];
 function bookStates(st){return st==='wait'?['soon','wait']:[st];}
@@ -1501,8 +1500,10 @@ function bookCount(st){return qaList.filter(c=>c.kind==='book'&&bookStates(st).i
 function emptyTip(t){return `<div style="text-align:center;color:var(--text-3);font-size:13px;padding:56px 0">${t}</div>`;}
 function headHTML(c){
   const m={ring:'<span class="qa-status soon">来电中</span>',soon:'<span class="qa-status soon">即将开始</span>',wait:'<span class="qa-status wait">未开始</span>',done:'<span class="qa-status done">已完成</span>',expired:'<span class="qa-status expired">已过期</span>',cancelled:'<span class="qa-status cancelled">已取消</span>'};
+  const tag=(svcShowAnswerType&&(c.kind==='instant'||c.kind==='book'))
+    ?`<span class="qa-type-tag ${c.kind==='instant'?'instant':'book'}">${c.kind==='instant'?'即时答疑':'预约答疑'}</span>`:'';
   return `<div class="qa-card-top"><div class="avatar" style="width:32px;height:32px;font-size:12px;background:linear-gradient(135deg,#FFB56B,#FF8F3C)">${c.name[0]}</div>
-    <div class="name">${c.name}</div><span class="qa-phone">${studentPhone(c.name)}</span>${m[c.state]}</div>`;
+    <div class="name">${c.name}</div><span class="qa-phone">${studentPhone(c.name)}</span>${tag}${m[c.state]}</div>`;
 }
 function whenHTML(c){
   return `<div class="qa-when"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>${c.type} · ${c.when}<span class="rel">${c.rel||''}</span></div>`;
@@ -1611,13 +1612,11 @@ function renderDp(){
   document.getElementById('dpGrid').innerHTML=html;
 }
 function svcBaseRecords(){
-  if(svcTabIdx===0){
-    return answerSubIdx===0?qaList.filter(c=>c.kind==='instant'&&c.state==='done'):qaList.filter(c=>c.kind==='book');
-  }
+  if(svcTabIdx===0)return qaList.filter(c=>c.kind==='instant'||c.kind==='book');
   return qaList.filter(c=>c.kind==='o2o');
 }
 const SVC_STATUS=[
-  {key:'wait',label:'未开始',states:['soon','wait','ring']},
+  {key:'wait',label:'未开始',states:['soon','wait']},
   {key:'done',label:'已完成',states:['done']},
   {key:'expired',label:'已过期',states:['expired']},
   {key:'cancelled',label:'已取消',states:['cancelled']}
@@ -1635,43 +1634,23 @@ function renderSvc(){
   if(seg[1])seg[1].style.display=svcAllowed.o2o?'':'none';
   if(!svcAllowed[svcTabIdx===0?'answer':'o2o'])svcTabIdx=svcAllowed.answer?0:1;
   seg.forEach((b,i)=>b.classList.toggle('active',i===svcTabIdx));
-  const isAnswer=svcTabIdx===0;
-  const isInstant=isAnswer&&answerSubIdx===0;
-  const sub=document.getElementById('answerSubSeg');
-  if(sub)sub.style.display=isAnswer?'flex':'none';
-  const subBtns=sub?sub.querySelectorAll('button'):[];
-  if(subBtns.length===2){
-    subBtns[0].textContent=`即时答疑 (${qaList.filter(c=>c.kind==='instant'&&c.state==='done').length})`;
-    subBtns[1].textContent=`预约答疑 (${qaList.filter(c=>c.kind==='book').length})`;
-    subBtns.forEach((b,i)=>b.classList.toggle('active',i===answerSubIdx));
-  }
-  const statusSeg=document.getElementById('svcStatusSeg');
-  if(statusSeg)statusSeg.style.display=isInstant?'none':'flex';
-  const base=isAnswer
-    ?(isInstant?qaList.filter(c=>c.kind==='instant'&&c.state==='done'):qaList.filter(c=>c.kind==='book'))
-    :qaList.filter(c=>c.kind==='o2o');
+  const base=svcBaseRecords();
   const statusBtns=document.querySelectorAll('#svcStatusSeg button');
   SVC_STATUS.forEach((s,i)=>{
     const n=base.filter(c=>s.states.includes(c.state)&&svcInDate(c)).length;
     if(statusBtns[i]){statusBtns[i].textContent=`${s.label} (${n})`;statusBtns[i].classList.toggle('active',i===svcStatusIdx);}
   });
-  let list;
-  if(isInstant){
-    list=base.filter(svcInDate);
-    list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
-  }else{
-    const st=SVC_STATUS[svcStatusIdx];
-    list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
-    if(st.key==='wait')list.sort((a,b)=>(svcRecTime(a)||0)-(svcRecTime(b)||0));
-    else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
-  }
+  const st=SVC_STATUS[svcStatusIdx];
+  let list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
+  if(st.key==='wait')list.sort((a,b)=>(svcRecTime(a)||0)-(svcRecTime(b)||0));
+  else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
+  svcShowAnswerType=(svcTabIdx===0&&st.key==='done');
   const w=document.getElementById('svcListWrap');
-  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip(isInstant?'该日期暂无即时答疑记录':'该状态下暂无数据'))+`<div style="height:20px"></div>`;
+  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip('该状态下暂无数据'))+`<div style="height:20px"></div>`;
   const dl=document.getElementById('svcDateLabel');
   if(dl)dl.textContent=svcDate==='all'?'全部日期':svcDate;
 }
 function svcTab(btn,i){svcTabIdx=i;renderSvc();}
-function answerSubTab(btn,i){answerSubIdx=i;renderSvc();}
 function svcStatusTab(btn,i){svcStatusIdx=i;renderSvc();}
 function applySvcAllowed(){
   if(!svcAllowed.answer&&svcTabIdx===0)svcTabIdx=1;
