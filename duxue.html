@@ -860,6 +860,10 @@ body{
           <button class="active" onclick="svcTab(this,0)">1对1答疑</button>
           <button onclick="svcTab(this,1)">1对1服务</button>
         </div>
+        <div class="seg seg-sub" id="answerSubSeg" style="display:none;margin-top:8px">
+          <button class="active" onclick="answerSubTab(this,0)">即时答疑</button>
+          <button onclick="answerSubTab(this,1)">预约答疑</button>
+        </div>
         <div class="seg seg-status" id="svcStatusSeg">
           <button class="active" onclick="svcStatusTab(this,0)">未开始</button>
           <button onclick="svcStatusTab(this,1)">已完成</button>
@@ -1474,7 +1478,7 @@ const qaList=[
 const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
 function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
 let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
-let svcTabIdx=0, svcStatusIdx=0, svcDate='all', svcAllowed={answer:true,o2o:true};
+let svcTabIdx=0, svcStatusIdx=0, svcDate='all', svcAllowed={answer:true,o2o:true}, answerSubIdx=0;
 let askBookStatus='wait';
 const BOOK_STATUS=[['wait','未开始'],['done','已完成'],['expired','已过期'],['cancelled','已取消']];
 function bookStates(st){return st==='wait'?['soon','wait']:[st];}
@@ -1624,22 +1628,43 @@ function renderSvc(){
   if(seg[1])seg[1].style.display=svcAllowed.o2o?'':'none';
   if(!svcAllowed[svcTabIdx===0?'answer':'o2o'])svcTabIdx=svcAllowed.answer?0:1;
   seg.forEach((b,i)=>b.classList.toggle('active',i===svcTabIdx));
-  const base=svcRecords(svcTabIdx);
+  const isAnswer=svcTabIdx===0;
+  const isInstant=isAnswer&&answerSubIdx===0;
+  const sub=document.getElementById('answerSubSeg');
+  if(sub)sub.style.display=isAnswer?'flex':'none';
+  const subBtns=sub?sub.querySelectorAll('button'):[];
+  if(subBtns.length===2){
+    subBtns[0].textContent=`即时答疑 (${qaList.filter(c=>c.kind==='instant'&&c.state==='done').length})`;
+    subBtns[1].textContent=`预约答疑 (${qaList.filter(c=>c.kind==='book').length})`;
+    subBtns.forEach((b,i)=>b.classList.toggle('active',i===answerSubIdx));
+  }
+  const statusSeg=document.getElementById('svcStatusSeg');
+  if(statusSeg)statusSeg.style.display=isInstant?'none':'flex';
+  const base=isAnswer
+    ?(isInstant?qaList.filter(c=>c.kind==='instant'&&c.state==='done'):qaList.filter(c=>c.kind==='book'))
+    :qaList.filter(c=>c.kind==='o2o');
   const statusBtns=document.querySelectorAll('#svcStatusSeg button');
   SVC_STATUS.forEach((s,i)=>{
     const n=base.filter(c=>s.states.includes(c.state)&&svcInDate(c)).length;
     if(statusBtns[i]){statusBtns[i].textContent=`${s.label} (${n})`;statusBtns[i].classList.toggle('active',i===svcStatusIdx);}
   });
-  const st=SVC_STATUS[svcStatusIdx];
-  let list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
-  if(st.key==='wait')list.sort((a,b)=>(svcRecTime(a)||0)-(svcRecTime(b)||0));
-  else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
+  let list;
+  if(isInstant){
+    list=base.filter(svcInDate);
+    list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
+  }else{
+    const st=SVC_STATUS[svcStatusIdx];
+    list=base.filter(c=>st.states.includes(c.state)&&svcInDate(c));
+    if(st.key==='wait')list.sort((a,b)=>(svcRecTime(a)||0)-(svcRecTime(b)||0));
+    else list.sort((a,b)=>(svcRecTime(b)||0)-(svcRecTime(a)||0));
+  }
   const w=document.getElementById('svcListWrap');
-  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip('该状态下暂无数据'))+`<div style="height:20px"></div>`;
+  if(w)w.innerHTML=(list.map(cardHTML).join('')||emptyTip(isInstant?'该时间范围内暂无即时答疑记录':'该状态下暂无数据'))+`<div style="height:20px"></div>`;
   const dk=['all','today','7d','30d'];
   document.querySelectorAll('#svcDateChips .date-chip').forEach((b,i)=>b.classList.toggle('active',dk[i]===svcDate));
 }
 function svcTab(btn,i){svcTabIdx=i;renderSvc();}
+function answerSubTab(btn,i){answerSubIdx=i;renderSvc();}
 function svcStatusTab(btn,i){svcStatusIdx=i;renderSvc();}
 function setSvcDate(k,btn){svcDate=k;renderSvc();}
 function applySvcAllowed(){
