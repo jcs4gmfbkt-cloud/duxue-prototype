@@ -379,6 +379,11 @@ body{
 .d-kv b{color:var(--text-1);font-weight:600}
 .src-btn{border:none;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.4}
 .src-btn:active{opacity:.75}
+.src-module{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#F7F8FA;border:1px solid #EEF1F6;border-radius:12px}
+.src-module-ic{width:34px;height:34px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.src-module-main{flex:1;min-width:0}
+.src-module-title{font-size:12.5px;font-weight:700;color:var(--text-1)}
+.src-module-desc{font-size:11px;color:var(--text-3);margin-top:3px;line-height:1.5}
 .d-q{font-size:13px;color:var(--text-1);line-height:1.7;background:#F7F9FC;border-radius:10px;padding:11px 13px}
 .d-attach{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--text-2);cursor:pointer}
 .d-note{font-size:13px;color:var(--text-1);line-height:1.75;margin-top:8px;background:#F7F9FC;border-radius:10px;padding:12px 13px}
@@ -1033,7 +1038,6 @@ body{
             <div class="d-kv"><span>实际通话</span><b id="d-dur">12分08秒</b></div>
             <div class="d-kv"><span id="d-cost-label">消耗学员次数</span><b style="color:var(--primary)" id="d-cost">1 次</b></div>
             <div class="d-kv"><span>发起方</span><b id="d-from">学员发起</b></div>
-            <div class="d-kv"><span>来源</span><div style="display:flex;align-items:center;gap:8px"><b id="d-src">视频</b><button class="src-btn" onclick="openSrcView()">查看</button></div></div>
             <div id="d-call-wrap" style="display:none;margin-top:12px">
               <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg><span id="d-call-label">拨打学员手机，提醒进入答疑</span></a>
             </div>
@@ -1043,9 +1047,13 @@ body{
           <div class="card d-block">
             <div class="d-block-title">学员提交的问题</div>
             <div class="d-q" id="d-q">肝硬化的并发症里门脉高压的侧支循环要怎么区分？总记不住那几条。</div>
-            <div class="d-attach" onclick="toast('查看学员上传的题目截图')">
-              <img loading="lazy" decoding="async" alt="" style="width:52px;height:38px;border-radius:6px;display:block" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='38'%3E%3Crect width='52' height='38' rx='6' fill='%23EDF2FA'/%3E%3Ctext x='26' y='23' text-anchor='middle' font-size='9' fill='%239AA3B2'%3E题目截图%3C/text%3E%3C/svg%3E">
-              <span>题目截图.png</span>
+            <div class="src-module">
+              <div class="src-module-ic" id="d-src-ic">▶</div>
+              <div class="src-module-main">
+                <div class="src-module-title" id="d-src-title">问题来源 · 视频</div>
+                <div class="src-module-desc" id="d-src-desc">《呼吸系统 · 慢阻肺强化课》 · 03:20 处记录</div>
+              </div>
+              <button class="src-btn" onclick="openSrcView()">查看</button>
             </div>
           </div>
 
@@ -1529,14 +1537,20 @@ function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
 /* ---------- 问题来源：视频 / 试题 ---------- */
 qaList.forEach((c,i)=>{if(!c.src)c.src=i%2?'quiz':'video';});
 const QUIZ_BANK=[
-  {k:/心电|心梗|导联/,stem:'患者男，58岁，突发胸痛2小时。心电图示Ⅱ、Ⅲ、aVF导联ST段抬高。最可能的心肌梗死部位是？',opts:['前壁','下壁','侧壁','后壁','右心室'],ans:1,picked:0,analysis:'Ⅱ、Ⅲ、aVF为下壁导联，ST段抬高提示下壁心肌梗死；前壁看V1–V4，侧壁看Ⅰ、aVL、V5–V6。'},
-  {k:/甲亢|甲状腺/,stem:'患者女，32岁，心悸、多汗、消瘦3个月。TSH降低，FT3、FT4升高。首选的治疗药物是？',opts:['甲状腺片','丙硫氧嘧啶','放射性碘','甲巯咪唑','普萘洛尔'],ans:3,picked:2,analysis:'甲亢首选抗甲状腺药物甲巯咪唑；丙硫氧嘧啶多用于妊娠早期或甲状腺危象，放射性碘适用于药物无效或复发者。'},
-  {k:/肾|尿/,stem:'患儿，8岁，眼睑水肿1周，大量蛋白尿、低蛋白血症。最可能的诊断是？',opts:['急性肾小球肾炎','肾病综合征','慢性肾小球肾炎','尿路感染','急性肾衰竭'],ans:1,picked:3,analysis:'大量蛋白尿（>3.5g/d）+ 低蛋白血症（<30g/L）+ 水肿 + 高脂血症为肾病综合征的诊断要点。'},
-  {k:/呼吸|慢阻肺|肺/,stem:'患者男，65岁，慢性咳嗽、咳痰20年，活动后气短。判断气流受限最重要的检查是？',opts:['胸部X线','肺功能','血气分析','胸部CT','痰培养'],ans:1,picked:0,analysis:'肺功能检查是判断气流受限的必备检查，FEV1/FVC<70% 可确诊持续气流受限。'}
+  {k:/糖尿|酮症/,video:'内分泌系统 · 糖尿病急症处理',at:'15:30',chapter:'内分泌系统-5.糖尿病酮症酸中毒',stem:'患者女，24岁，1型糖尿病，恶心呕吐2天，血糖28mmol/L，尿酮体强阳性。补液首选的是？',opts:['5%葡萄糖','0.9%氯化钠','10%葡萄糖','5%碳酸氢钠','低分子右旋糖酐'],ans:1,picked:0,analysis:'DKA补液首选0.9%氯化钠，先快后慢；血糖降至13.9mmol/L后再改用含糖液体。'},
+  {k:/甲亢|甲状腺/,video:'内分泌系统 · 甲亢规范用药',at:'08:10',chapter:'内分泌系统-3.甲状腺功能亢进',stem:'患者女，32岁，心悸、多汗、消瘦3个月。TSH降低，FT3、FT4升高。首选的治疗药物是？',opts:['甲状腺片','丙硫氧嘧啶','放射性碘','甲巯咪唑','普萘洛尔'],ans:3,picked:2,analysis:'甲亢首选抗甲状腺药物甲巯咪唑；丙硫氧嘧啶多用于妊娠早期或甲状腺危象，放射性碘适用于药物无效或复发者。'},
+  {k:/泌尿系统感染|泌尿系感染|尿路感染|尿频|尿急/,video:'泌尿系统 · 感染与用药',at:'09:05',chapter:'泌尿系统-4.尿路感染',stem:'患者女，26岁，妊娠12周，尿频尿急尿痛3天，尿培养大肠埃希菌。宜选用的抗生素是？',opts:['左氧氟沙星','头孢呋辛','四环素','庆大霉素','复方磺胺甲噁唑'],ans:1,picked:0,analysis:'妊娠期尿路感染首选头孢菌素类（如头孢呋辛）；喹诺酮、四环素、氨基糖苷类及磺胺类孕期慎用或禁用。'},
+  {k:/慢性肾|肾病分期|肾功能/,video:'泌尿系统 · 慢性肾病管理',at:'05:30',chapter:'泌尿系统-3.慢性肾脏病',stem:'慢性肾脏病3期的肾小球滤过率（eGFR）范围是？',opts:['≥90','60–89','30–59','15–29','<15'],ans:2,picked:1,analysis:'CKD分期：1期≥90，2期60–89，3期30–59，4期15–29，5期<15（ml/min/1.73m²）。'},
+  {k:/肾病|蛋白尿|肾小球/,video:'泌尿系统 · 肾病综合征',at:'05:30',chapter:'泌尿系统-2.肾病综合征',stem:'患儿，8岁，眼睑水肿1周，大量蛋白尿、低蛋白血症。最可能的诊断是？',opts:['急性肾小球肾炎','肾病综合征','慢性肾小球肾炎','尿路感染','急性肾衰竭'],ans:1,picked:3,analysis:'大量蛋白尿（>3.5g/d）+ 低蛋白血症（<30g/L）+ 水肿 + 高脂血症为肾病综合征的诊断要点。'},
+  {k:/肝硬化|门脉|侧支/,video:'消化系统 · 肝硬化并发症',at:'11:20',chapter:'消化系统-3.肝硬化',stem:'肝硬化门脉高压患者，腹壁静脉曲张呈“海蛇头”，其侧支循环途径是？',opts:['食管胃底静脉丛','痔静脉丛','腹壁脐周静脉','腹膜后静脉','脾肾静脉'],ans:2,picked:0,analysis:'腹壁脐周静脉曲张（海蛇头）为门脉高压的典型侧支循环；食管胃底静脉丛破裂可致呕血，痔静脉丛可致便血。'},
+  {k:/心律/,video:'循环系统 · 心律失常判读',at:'12:45',chapter:'循环系统-4.心律失常',stem:'患者突发心悸，心电图示P波消失，代之以f波，RR间期绝对不齐。最可能的诊断是？',opts:['窦性心动过速','心房颤动','室性早搏','阵发性室上速','房室传导阻滞'],ans:1,picked:3,analysis:'P波消失、f波代之、RR绝对不齐是心房颤动的典型心电图表现。'},
+  {k:/循环系统|心电|心梗|导联/,video:'循环系统 · 心梗定位课',at:'06:40',chapter:'循环系统-2.心肌梗死',stem:'患者男，58岁，突发胸痛2小时。心电图示Ⅱ、Ⅲ、aVF导联ST段抬高。最可能的心肌梗死部位是？',opts:['前壁','下壁','侧壁','后壁','右心室'],ans:1,picked:0,analysis:'Ⅱ、Ⅲ、aVF为下壁导联，ST段抬高提示下壁心肌梗死；前壁看V1–V4，侧壁看Ⅰ、aVL、V5–V6。'},
+  {k:/呼吸|慢阻肺|肺/,video:'呼吸系统 · 慢阻肺强化课',at:'03:20',chapter:'呼吸系统-1.慢性阻塞性肺疾病',stem:'患者男，65岁，慢性咳嗽、咳痰20年，活动后气短。判断气流受限最重要的检查是？',opts:['胸部X线','肺功能','血气分析','胸部CT','痰培养'],ans:1,picked:0,analysis:'肺功能检查是判断气流受限的必备检查，FEV1/FVC<70% 可确诊持续气流受限。'},
+  {k:/溃疡|消化/,video:'消化系统 · 溃疡与用药',at:'06:18',chapter:'消化系统-1.消化性溃疡',stem:'患者男，45岁，反复上腹痛2年，疼痛多于餐后0.5–1小时出现，下次餐前缓解。最可能的诊断是？',opts:['十二指肠溃疡','胃溃疡','慢性胃炎','胃癌','胆囊炎'],ans:1,picked:0,analysis:'餐后痛、进食后加重为胃溃疡的典型节律；十二指肠溃疡多为空腹痛、夜间痛，进食后缓解。'}
 ];
-const QUIZ_DEFAULT={stem:'患者男，45岁，反复上腹痛2年，疼痛多于餐后0.5–1小时出现，下次餐前缓解。最可能的诊断是？',opts:['十二指肠溃疡','胃溃疡','慢性胃炎','胃癌','胆囊炎'],ans:1,picked:0,analysis:'餐后痛、进食后加重为胃溃疡的典型节律；十二指肠溃疡多为空腹痛、夜间痛，进食后缓解。'};
+const QUIZ_DEFAULT={video:'临床综合 · 高频考点串讲',at:'02:10',chapter:'临床综合-1.高频考点',stem:'患者男，45岁，反复上腹痛2年，疼痛多于餐后0.5–1小时出现，下次餐前缓解。最可能的诊断是？',opts:['十二指肠溃疡','胃溃疡','慢性胃炎','胃癌','胆囊炎'],ans:1,picked:0,analysis:'餐后痛、进食后加重为胃溃疡的典型节律；十二指肠溃疡多为空腹痛、夜间痛，进食后缓解。'};
 function quizData(c){const t=QUIZ_BANK.find(x=>x.k.test(c.q||''))||QUIZ_DEFAULT;return t;}
-function srcLabel(c){return c&&c.src==='quiz'?'试题':'视频';}
+function srcMeta(c){const t=quizData(c);return {video:t.video,at:t.at,chapter:t.chapter};}
 let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
 let svcTabIdx=0, svcStatusIdx=0, svcDate='3d', svcAllowed={answer:true,o2o:true}, svcShowAnswerType=false;
 let askBookStatus='wait';
@@ -1764,7 +1778,10 @@ function openQaDetail(idx){
   document.getElementById('d-cost-label').textContent=isO2O?'消耗学员课时':'消耗学员次数';
   document.getElementById('d-cost').textContent=sec?`${Math.max(1,Math.ceil(sec/(isO2O?45*60:15*60)))} ${isO2O?'课时':'次'}`:'—';
   document.getElementById('d-from').textContent=c.from||'';
-  document.getElementById('d-src').textContent=srcLabel(c);
+  const _meta=srcMeta(c),_isVid=c.src!=='quiz';
+  document.getElementById('d-src-ic').textContent=_isVid?'▶':'题';
+  document.getElementById('d-src-title').textContent=_isVid?'问题来源 · 视频':'问题来源 · 试题';
+  document.getElementById('d-src-desc').textContent=_isVid?`《${_meta.video}》 · ${_meta.at} 处记录该问题`:_meta.chapter;
   const callWrap=document.getElementById('d-call-wrap');
   const canCall=isO2O?(c.state==='soon'||c.state==='wait'):(c.phone&&c.state==='expired'&&!c.over30);
   if(canCall){
@@ -1795,8 +1812,9 @@ function openSrcView(){
 }
 function openSrcVideo(){
   const c=qaList[detailIdx];if(!c)return;
-  document.getElementById('srcVideoSub').textContent=`${c.name} · ${c.type} · ${c.when||''}`;
-  document.getElementById('srcVideoQ').textContent='学员提交的问题：'+c.q;
+  const meta=srcMeta(c);
+  document.getElementById('srcVideoSub').textContent=`《${meta.video}》 · 视频 ${meta.at} 处记录的问题`;
+  document.getElementById('srcVideoQ').textContent=`学员在 ${meta.at} 记录问题：`+c.q;
   srcVideoPct=0;
   const bar=document.getElementById('srcVideoBar');if(bar)bar.style.width='0%';
   const play=document.getElementById('srcVideoPlay');if(play)play.textContent='▶';
@@ -1832,7 +1850,7 @@ function openSrcQuiz(){
     </div>`;
   }).join('');
   document.getElementById('srcQuizBody').innerHTML=`
-    <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px">${c.name} · ${c.type} · ${c.when||''}</div>
+    <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px">${c.name} · ${c.type} · ${c.when||''}<br><span style="color:var(--primary);font-weight:600">${q.chapter}</span></div>
     <div style="font-size:13px;line-height:1.75;color:var(--text-1);font-weight:600">${q.stem}</div>
     <div style="margin-top:9px">${opts}</div>
     <div style="margin-top:12px;padding:10px 12px;background:#F7F8FA;border-radius:10px;font-size:11.5px;line-height:1.75;color:var(--text-2)"><b style="color:var(--text-1)">解析</b><br>${q.analysis}</div>`;
