@@ -49,9 +49,9 @@ body{background:#ffffff;display:flex;align-items:center;justify-content:center;f
 .rectab.on{color:var(--t1);font-weight:700}
 .rectab.on::after{content:'';position:absolute;left:50%;bottom:1px;transform:translateX(-50%);width:24px;height:3px;border-radius:2px;background:var(--brand);transition:width .22s}
 /* 答疑记录：状态小按钮（彩色 tonal，随类型动态） */
-.recchips{display:flex;gap:8px;overflow-x:auto;padding:2px 1px 4px;margin-bottom:16px;scrollbar-width:none}
+.recchips{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;margin-bottom:16px;scrollbar-width:none}
 .recchips::-webkit-scrollbar{display:none}
-.recchip{flex:none;height:30px;padding:0 14px;border-radius:15px;border:none;font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,transform .12s;background:#F3F4F6;color:#8A95A9}
+.recchip{flex:none;height:30px;padding:0 10px;border-radius:15px;border:none;font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;transition:background .18s,color .18s,transform .12s;background:#F3F4F6;color:#8A95A9}
 .recchip:active{transform:scale(.95)}
 .recchip .sd{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none;transition:background .18s}
 .recchip.on{background:var(--brand);color:#fff;font-weight:600}
@@ -2070,7 +2070,7 @@ const RECORDS=[
 {id:10,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'预约答疑',time:'11-06 20:00',ts:new Date(2026,10,6,20,0).getTime(),state:'已取消',avatar:'assets/teachers/teacher-chen.jpg'},
 {id:11,n:'赵老师',d:'肾内科',school:'华中科技大学同济医院 · 14年医学经验',type:'即时答疑',time:'11-11 13:00',ts:new Date(2026,10,11,13,0).getTime(),state:'进行中',question:'想咨询一下肾炎的临床表现和肾衰竭的分期判断。',avatar:'assets/teachers/teacher-zhao.jpg'},
 {id:12,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:'11-09 15:30',duration:'18分20秒',ts:new Date(2026,10,9,15,30).getTime(),state:'已完成',rated:false,avatar:'assets/teachers/teacher-liu.jpg',content:'本次预约答疑围绕「脑血管病鉴别诊断」展开。刘老师重点讲解了：① 脑梗死与脑出血的鉴别要点；② TIA 的临床表现与处理原则；③ 癫痫用药的选择。已梳理 4 个高频考点。'},
-{id:13,n:'张老师',d:'消化内科',school:'四川大学华西医院 · 18年医学经验',type:'1对1答疑',time:'11-11 12:30',ts:new Date(2026,10,11,12,30).getTime(),state:'进行中',question:'想系统梳理一下消化性溃疡的诊断要点和用药方案。',avatar:'assets/teachers/teacher-zhang.jpg'},
+{id:13,n:'张老师',d:'消化内科',school:'四川大学华西医院 · 18年医学经验',type:'1对1答疑',time:_fmtBookTime(_nowTs-5*60*1000),bookTs:_nowTs-5*60*1000,ts:_nowTs-5*60*1000,state:'进行中',question:'想系统梳理一下消化性溃疡的诊断要点和用药方案。',avatar:'assets/teachers/teacher-zhang.jpg'},
 {id:14,n:'王老师',d:'心血管内科',school:'上海瑞金医院 · 12年医学经验',type:'1对1答疑',time:'11-05 16:00',ts:new Date(2026,10,5,16,0).getTime(),state:'已取消',question:'想系统梳理一下冠心病和心衰的诊断与治疗。',avatar:'assets/teachers/teacher-wang.jpg'},
 {id:15,n:'陈老师',d:'内分泌科',school:'中南大学湘雅医院 · 9年医学经验',type:'1对1答疑',time:'11-04 19:00',ts:new Date(2026,10,4,19,0).getTime(),state:'已取消',question:'想咨询一下糖尿病的诊断标准和用药调整。',avatar:'assets/teachers/teacher-chen.jpg'},
 {id:16,n:'刘老师',d:'神经内科',school:'北京协和医院 · 10年医学经验',type:'预约答疑',time:_fmtBookTime(_nowTs-20*60*1000),bookTs:_nowTs-20*60*1000,ts:_nowTs-20*60*1000,state:'已过期',question:'想咨询一下脑血管病的用药注意事项。',avatar:'assets/teachers/teacher-liu.jpg'},
@@ -2086,7 +2086,7 @@ function setRecStateTab(f,el){recStateFilter=f;const cid=recMode==='o2o'?'o2oRec
 function stateColor(s){return s==='待开始'?'#FF9500':(s==='进行中'?'#FF4036':(s==='已取消'?'#B0B6C0':(s==='已过期'?'#FF8A3D':'#999')));}
 const REC_STATES=['','待开始','进行中','已完成','已取消','已过期'];
 // 各类型可选的状态（索引）：即时答疑无「待开始/已取消/已过期」
-const REC_TYPE_STATES={1:[3],2:[1,3,4,5],3:[1,3,4,5],4:[1,3,4,5]};
+const REC_TYPE_STATES={1:[3],2:[1,3,4,5],3:[1,2,3,4,5],4:[1,3,4,5]};
 function renderRecStateTabs(){
   const idxs=REC_TYPE_STATES[recFilter]||[1,2,3,4];
   let html='';
@@ -2106,7 +2106,7 @@ function sortRecords(list){
 }
 function recActionBtn(r){
   const b=(t,c,s)=>`<div onclick="event.stopPropagation();${c}" style="font-size:12px;padding:5px 12px;border-radius:14px;cursor:pointer;${s}">${t}</div>`;
-  if(r.state==='进行中')return b('继续答疑',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
+  if(r.state==='进行中')return b(r.type==='1对1答疑'?'进入服务':'继续答疑',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
   if(r.state==='待开始'){
     const reached=r.bookTs&&r.bookTs<=Date.now();
     if(reached)return b('发起视频',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
@@ -2117,9 +2117,9 @@ function recActionBtn(r){
   if(r.state==='已过期'){
     const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
     if(overMs<30*60*1000)return b('发起视频',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
-    return b('重新预约',`rebook(${r.id})`,'border:1px solid var(--brand);color:var(--brand);');
+    return '';
   }
-  if(r.state==='已取消')return b('重新预约',`rebook(${r.id})`,'border:1px solid var(--brand);color:var(--brand);');
+  if(r.state==='已取消')return '';
   return '';
 }
 function renderRecords(){
@@ -2198,7 +2198,7 @@ function confirmCancel(){
 }
 function renderRecordDetail(){const r=RECORDS.find(x=>x.id===curRecordId);if(!r)return;
 let acts='';
-if(r.state==='进行中')acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','预约答疑',${r.id},'${r.school}')">发起视频呼叫</div>`;
+if(r.state==='进行中')acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">${r.type==='1对1答疑'?'进入服务':'发起视频呼叫'}</div>`;
 else if(r.state==='待开始'){
   if(r.bookTs&&r.bookTs<=Date.now())acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">发起视频</div>`;
   else acts=`<div style="height:46px;margin-top:24px;border:1px solid #D9DCE1;color:#666;border-radius:23px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer" onclick="openCancel()">取消预约</div>`;
@@ -2208,9 +2208,9 @@ else if(r.state==='已完成'&&r.rated)acts=`<div class="btn-brand" style="heigh
 else if(r.state==='已过期'){
   const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
   if(overMs<30*60*1000)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">发起视频</div>`;
-  else acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rebook(${r.id})">重新预约</div>`;
+  else acts='';
 }
-else if(r.state==='已取消')acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rebook(${r.id})">重新预约</div>`;
+else if(r.state==='已取消')acts='';
 const timeLabel=r.type==='预约答疑'?'预约时间':'答疑时间';
 const durationRow=r.duration?`<div style="border-top:1px solid var(--line)"></div><div style="display:flex;justify-content:space-between;padding:10px 0;font-size:14px"><span style="color:#999">答疑时长</span><span style="color:#333">${r.duration}</span></div>`:'';
 const doneExtra=r.state==='已完成'?`<div style="background:linear-gradient(135deg,#FFF7F5,#FFF3F1);border:1px solid #FFE3DF;border-radius:10px;padding:16px;margin-top:12px"><div style="font-size:14px;font-weight:600;color:#1A1A1A">答疑小结</div><div style="font-size:13px;color:#555;line-height:1.8;margin-top:8px">${r.content}</div></div>`:'';
