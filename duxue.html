@@ -377,6 +377,8 @@ body{
 .d-kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-2);padding:7px 0;border-bottom:1px dashed #F0F2F6}
 .d-kv:last-child{border-bottom:none}
 .d-kv b{color:var(--text-1);font-weight:600}
+.src-btn{border:none;background:var(--primary-soft);color:var(--primary);font-size:11px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.4}
+.src-btn:active{opacity:.75}
 .d-q{font-size:13px;color:var(--text-1);line-height:1.7;background:#F7F9FC;border-radius:10px;padding:11px 13px}
 .d-attach{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:11.5px;color:var(--text-2);cursor:pointer}
 .d-note{font-size:13px;color:var(--text-1);line-height:1.75;margin-top:8px;background:#F7F9FC;border-radius:10px;padding:12px 13px}
@@ -780,7 +782,7 @@ body{
           <div class="entry-grid single">
             <div class="entry-card service" id="entryService" onclick="go('pg-ask')">
               <div class="e-ic"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div>
-              <div class="e-badge red" id="entrySvcBadge">1 来电</div>
+              <div class="e-badge red" id="entrySvcBadge" style="display:none">来电</div>
               <div class="e-body"><div class="e-title">1对1服务</div><div class="e-sub">1对1答疑 · 1对1课时</div><div class="e-foot">查看答疑与课时服务 ›</div></div>
             </div>
           </div>
@@ -1031,8 +1033,9 @@ body{
             <div class="d-kv"><span>实际通话</span><b id="d-dur">12分08秒</b></div>
             <div class="d-kv"><span id="d-cost-label">消耗学员次数</span><b style="color:var(--primary)" id="d-cost">1 次</b></div>
             <div class="d-kv"><span>发起方</span><b id="d-from">学员发起</b></div>
+            <div class="d-kv"><span>来源</span><div style="display:flex;align-items:center;gap:8px"><b id="d-src">视频</b><button class="src-btn" onclick="openSrcView()">查看</button></div></div>
             <div id="d-call-wrap" style="display:none;margin-top:12px">
-              <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打学员手机，提醒进入答疑</a>
+              <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg><span id="d-call-label">拨打学员手机，提醒进入答疑</span></a>
             </div>
           </div>
 
@@ -1257,6 +1260,37 @@ body{
           <div class="co-btn-col"><div class="co-btn accept" onclick="acceptCall()"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="M15 10l7-4v12l-7-4"/></svg></div><span>接听</span></div>
         </div>
         <div class="co-hint">学员在医考APP发起即时答疑 → 老师端来电提醒</div>
+      </div>
+
+      <!-- 问题来源 · 视频 -->
+      <div class="confirm-mask" id="srcVideoMask">
+        <div class="confirm-box" style="max-width:330px;text-align:left">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:16px;font-weight:700;color:var(--text-1)">问题视频</div>
+            <div onclick="closeSrcVideo()" style="font-size:20px;color:var(--text-3);cursor:pointer;line-height:1;padding:2px 4px">×</div>
+          </div>
+          <div style="margin-top:8px;font-size:11.5px;color:var(--text-3)" id="srcVideoSub"></div>
+          <div onclick="toggleSrcVideo()" style="position:relative;margin-top:12px;height:156px;border-radius:12px;background:linear-gradient(135deg,#111C33,#233B66);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden">
+            <div id="srcVideoPlay" style="width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);color:#1B2A4A;display:flex;align-items:center;justify-content:center;font-size:16px;padding-left:3px">▶</div>
+            <div style="position:absolute;left:12px;bottom:12px;color:rgba(255,255,255,.82);font-size:10.5px">学员录屏 · 00:38</div>
+            <div style="position:absolute;right:12px;top:12px;color:rgba(255,255,255,.55);font-size:10px">问题视频</div>
+            <div style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)"><div id="srcVideoBar" style="height:100%;width:0;background:#5B9BFF;transition:width .3s linear"></div></div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-2);line-height:1.7" id="srcVideoQ"></div>
+          <div class="confirm-btns"><button class="btn btn-primary" onclick="closeSrcVideo()">关闭</button></div>
+        </div>
+      </div>
+
+      <!-- 问题来源 · 试题 -->
+      <div class="confirm-mask" id="srcQuizMask">
+        <div class="confirm-box" style="max-width:332px;text-align:left;max-height:78%;overflow:auto">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:16px;font-weight:700;color:var(--text-1)">试题详情</div>
+            <div onclick="closeSrcQuiz()" style="font-size:20px;color:var(--text-3);cursor:pointer;line-height:1;padding:2px 4px">×</div>
+          </div>
+          <div id="srcQuizBody" style="margin-top:8px"></div>
+          <div class="confirm-btns"><button class="btn btn-primary" onclick="closeSrcQuiz()">关闭</button></div>
+        </div>
       </div>
 
       <!-- Toast -->
@@ -1492,6 +1526,17 @@ const qaList=[
 /* 学员手机号（演示数据，不脱敏） */
 const STUDENT_PHONES={'李同学':'13800138001','赵同学':'13800138002','何同学':'13800138003','郑同学':'13800138004','钱同学':'13800138005','孙同学':'13800138006','陈同学':'13800138007','周同学':'13800138008','吴同学':'13800138009','王同学':'13800138010','刘同学':'13800138011','许同学':'13800138012','冯同学':'13800138013','林同学':'13800138014','黄同学':'13800138015','马同学':'13800138016'};
 function studentPhone(name){return STUDENT_PHONES[name]||'13800000000';}
+/* ---------- 问题来源：视频 / 试题 ---------- */
+qaList.forEach((c,i)=>{if(!c.src)c.src=i%2?'quiz':'video';});
+const QUIZ_BANK=[
+  {k:/心电|心梗|导联/,stem:'患者男，58岁，突发胸痛2小时。心电图示Ⅱ、Ⅲ、aVF导联ST段抬高。最可能的心肌梗死部位是？',opts:['前壁','下壁','侧壁','后壁','右心室'],ans:1,picked:0,analysis:'Ⅱ、Ⅲ、aVF为下壁导联，ST段抬高提示下壁心肌梗死；前壁看V1–V4，侧壁看Ⅰ、aVL、V5–V6。'},
+  {k:/甲亢|甲状腺/,stem:'患者女，32岁，心悸、多汗、消瘦3个月。TSH降低，FT3、FT4升高。首选的治疗药物是？',opts:['甲状腺片','丙硫氧嘧啶','放射性碘','甲巯咪唑','普萘洛尔'],ans:3,picked:2,analysis:'甲亢首选抗甲状腺药物甲巯咪唑；丙硫氧嘧啶多用于妊娠早期或甲状腺危象，放射性碘适用于药物无效或复发者。'},
+  {k:/肾|尿/,stem:'患儿，8岁，眼睑水肿1周，大量蛋白尿、低蛋白血症。最可能的诊断是？',opts:['急性肾小球肾炎','肾病综合征','慢性肾小球肾炎','尿路感染','急性肾衰竭'],ans:1,picked:3,analysis:'大量蛋白尿（>3.5g/d）+ 低蛋白血症（<30g/L）+ 水肿 + 高脂血症为肾病综合征的诊断要点。'},
+  {k:/呼吸|慢阻肺|肺/,stem:'患者男，65岁，慢性咳嗽、咳痰20年，活动后气短。判断气流受限最重要的检查是？',opts:['胸部X线','肺功能','血气分析','胸部CT','痰培养'],ans:1,picked:0,analysis:'肺功能检查是判断气流受限的必备检查，FEV1/FVC<70% 可确诊持续气流受限。'}
+];
+const QUIZ_DEFAULT={stem:'患者男，45岁，反复上腹痛2年，疼痛多于餐后0.5–1小时出现，下次餐前缓解。最可能的诊断是？',opts:['十二指肠溃疡','胃溃疡','慢性胃炎','胃癌','胆囊炎'],ans:1,picked:0,analysis:'餐后痛、进食后加重为胃溃疡的典型节律；十二指肠溃疡多为空腹痛、夜间痛，进食后缓解。'};
+function quizData(c){const t=QUIZ_BANK.find(x=>x.k.test(c.q||''))||QUIZ_DEFAULT;return t;}
+function srcLabel(c){return c&&c.src==='quiz'?'试题':'视频';}
 let askIdx=0,o2oIdx=0,askDate='today',detailBack='pg-ask';
 let svcTabIdx=0, svcStatusIdx=0, svcDate='3d', svcAllowed={answer:true,o2o:true}, svcShowAnswerType=false;
 let askBookStatus='wait';
@@ -1519,20 +1564,49 @@ function cardHTML(c){
       <button class="btn btn-reject" onclick="toast('已挂断，将提示学员「老师暂时无法接听」')">挂断</button>
       <button class="btn btn-accept" onclick="acceptCall()">接听视频</button>
     </div></div>`;
-  if(c.state==='soon') return `<div class="card qa-card soon">
+  if(c.state==='soon'){
+    if(c.kind==='o2o') return `<div class="card qa-card soon">
+      ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+      <div class="qa-actions">
+        <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+        <a class="btn btn-call" href="tel:${studentPhone(c.name)}" onclick="toast('正在唤起本机电话，请提醒学员进入私教课堂')"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打手机</a>
+        <button class="btn btn-primary" onclick="startCall(${idx})">进入私教课堂</button>
+      </div></div>`;
+    return `<div class="card qa-card soon">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
     <div class="qa-actions">
       <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
       <button class="btn btn-primary" onclick="startCall(${idx})">📹 发起视频</button>
     </div></div>`;
-  if(c.state==='wait') return `<div class="card qa-card">
+  }
+  if(c.state==='wait'){
+    if(c.kind==='o2o') return `<div class="card qa-card">
+      ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+      <div class="qa-actions">
+        <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+        <a class="btn btn-call" href="tel:${studentPhone(c.name)}" onclick="toast('正在唤起本机电话，请提醒学员进入私教课堂')"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg>拨打手机</a>
+        <button class="btn btn-disabled" onclick="toast('到达预约时间后可进入私教课堂')">进入私教课堂</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">到达预约时间后可进入「私教课堂」，可先拨打手机提醒学员</div></div>`;
+    return `<div class="card qa-card">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
     <div class="qa-actions">
       <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
       <button class="btn btn-disabled" onclick="toast('距离开始不足 15 分钟时可发起视频')">发起视频</button>
     </div>
     <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">开始前 15 分钟开放「发起视频」，可先看学员问题提前准备</div></div>`;
-  if(c.state==='expired') return `<div class="card qa-card">
+  }
+  if(c.state==='expired'){
+    if(c.kind==='o2o') return `<div class="card qa-card">
+      ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
+      <div class="qa-actions">
+        <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
+      </div>
+      ${c.over30?'':`<div class="qa-actions" style="margin-top:8px">
+        <button class="btn btn-primary" style="flex:1" onclick="startCall(${idx})">进入私教课堂</button>
+      </div>`}
+      <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">${c.over30?'已超出预约时间 30 分钟，本次1对1服务结束；如需继续，需学员在用户端重新预约':'双方未建立通话，30 分钟内仍可进入私教课堂'}</div></div>`;
+    return `<div class="card qa-card">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
     <div class="qa-actions">
       <button class="btn btn-ghost" onclick="openQaDetail(${idx})">查看问题</button>
@@ -1544,6 +1618,7 @@ function cardHTML(c){
       <button class="btn btn-primary" style="flex:1" onclick="startCall(${idx})">📹 发起视频</button>
     </div>`}
     <div style="font-size:10.5px;color:var(--text-3);margin-top:8px">${c.over30?'已超出预约时间 30 分钟，本次答疑结束；如需再次答疑，需学员在用户端重新预约':'双方未建立通话，30 分钟内仍可发起视频或拨打手机提醒学员'}</div></div>`;
+  }
   if(c.state==='cancelled') return `<div class="card qa-card">
     ${headHTML(c)}${whenHTML(c)}<div class="qa-q">${c.q}</div>
     <div class="qa-actions">
@@ -1689,10 +1764,14 @@ function openQaDetail(idx){
   document.getElementById('d-cost-label').textContent=isO2O?'消耗学员课时':'消耗学员次数';
   document.getElementById('d-cost').textContent=sec?`${Math.max(1,Math.ceil(sec/(isO2O?45*60:15*60)))} ${isO2O?'课时':'次'}`:'—';
   document.getElementById('d-from').textContent=c.from||'';
+  document.getElementById('d-src').textContent=srcLabel(c);
   const callWrap=document.getElementById('d-call-wrap');
-  if(c.phone&&c.state==='expired'&&!c.over30){
+  const canCall=isO2O?(c.state==='soon'||c.state==='wait'):(c.phone&&c.state==='expired'&&!c.over30);
+  if(canCall){
     callWrap.style.display='';
-    document.getElementById('d-call').href='tel:'+c.phone;
+    document.getElementById('d-call').href='tel:'+studentPhone(c.name);
+    document.getElementById('d-call').onclick=()=>toast(isO2O?'正在唤起本机电话，请提醒学员进入私教课堂':'正在唤起本机电话，请告知学员进入答疑');
+    document.getElementById('d-call-label').textContent=isO2O?'拨打学员手机，提醒进入私教课堂':'拨打学员手机，提醒进入答疑';
   }else{
     callWrap.style.display='none';
   }
@@ -1708,6 +1787,58 @@ function openQaDetail(idx){
   resetAi();
   go('pg-qa-detail');
 }
+/* ---------- 问题来源查看（视频 / 试题） ---------- */
+let srcVideoTimer=null,srcVideoPct=0;
+function openSrcView(){
+  const c=qaList[detailIdx];if(!c)return;
+  if(c.src==='quiz')openSrcQuiz();else openSrcVideo();
+}
+function openSrcVideo(){
+  const c=qaList[detailIdx];if(!c)return;
+  document.getElementById('srcVideoSub').textContent=`${c.name} · ${c.type} · ${c.when||''}`;
+  document.getElementById('srcVideoQ').textContent='学员提交的问题：'+c.q;
+  srcVideoPct=0;
+  const bar=document.getElementById('srcVideoBar');if(bar)bar.style.width='0%';
+  const play=document.getElementById('srcVideoPlay');if(play)play.textContent='▶';
+  document.getElementById('srcVideoMask').classList.add('show');
+}
+function closeSrcVideo(){
+  document.getElementById('srcVideoMask').classList.remove('show');
+  if(srcVideoTimer){clearInterval(srcVideoTimer);srcVideoTimer=null;}
+}
+function toggleSrcVideo(){
+  const bar=document.getElementById('srcVideoBar'),play=document.getElementById('srcVideoPlay');
+  if(srcVideoTimer){
+    clearInterval(srcVideoTimer);srcVideoTimer=null;
+    if(play)play.textContent='▶';
+    return;
+  }
+  if(play)play.textContent='❚❚';
+  srcVideoTimer=setInterval(()=>{
+    srcVideoPct=Math.min(100,srcVideoPct+2);
+    if(bar)bar.style.width=srcVideoPct+'%';
+    if(srcVideoPct>=100){clearInterval(srcVideoTimer);srcVideoTimer=null;if(play)play.textContent='↻';}
+  },300);
+}
+function openSrcQuiz(){
+  const c=qaList[detailIdx];if(!c)return;
+  const q=quizData(c),letters='ABCDE';
+  const opts=q.opts.map((o,i)=>{
+    const isAns=i===q.ans,isPick=i===q.picked;
+    return `<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;margin-top:6px;background:${isAns?'#E9F8F0':isPick?'#FDECEB':'#F7F8FA'};border:1px solid ${isAns?'#BDE8D0':isPick?'#FFD3D0':'transparent'}">
+      <span style="width:18px;height:18px;border-radius:50%;background:#fff;border:1px solid #DCE1EA;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex:none;color:var(--text-2)">${letters[i]}</span>
+      <span style="flex:1;font-size:12.5px;color:var(--text-1);line-height:1.5">${o}</span>
+      ${isAns?'<span style="font-size:9.5px;color:#17945C;font-weight:700;flex:none">正确答案</span>':isPick?'<span style="font-size:9.5px;color:#E03B32;font-weight:700;flex:none">学员选择</span>':''}
+    </div>`;
+  }).join('');
+  document.getElementById('srcQuizBody').innerHTML=`
+    <div style="font-size:11.5px;color:var(--text-3);margin-bottom:8px">${c.name} · ${c.type} · ${c.when||''}</div>
+    <div style="font-size:13px;line-height:1.75;color:var(--text-1);font-weight:600">${q.stem}</div>
+    <div style="margin-top:9px">${opts}</div>
+    <div style="margin-top:12px;padding:10px 12px;background:#F7F8FA;border-radius:10px;font-size:11.5px;line-height:1.75;color:var(--text-2)"><b style="color:var(--text-1)">解析</b><br>${q.analysis}</div>`;
+  document.getElementById('srcQuizMask').classList.add('show');
+}
+function closeSrcQuiz(){document.getElementById('srcQuizMask').classList.remove('show');}
 /* ---------- AI 预备答案（课前准备） ---------- */
 let aiOpen=false, aiTurn=0;
 const AI_FOLLOWUPS=[
@@ -1876,11 +2007,11 @@ function confirmCallCost(){
 }
 /* ---------- 工作台今日答疑数量 & 跳转 ---------- */
 function updateHomeStats(){
-  const today=qaList.filter(c=>c.date===TKEY).length;
   const badge=document.getElementById('entrySvcBadge');
   if(badge){
     const ring=qaList.some(c=>c.kind==='instant'&&c.state==='ring');
-    badge.textContent=today+' 今日';
+    badge.textContent=ring?'来电':'';
+    badge.style.display=ring?'':'none';
     badge.className='e-badge '+(ring?'red':'');
   }
 }
