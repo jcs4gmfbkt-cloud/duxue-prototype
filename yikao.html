@@ -2113,10 +2113,8 @@ function recActionBtn(r){
     return b('取消预约',`openCancelFromList(${r.id})`,'background:#F5F6F8;color:#666;');
   }
   if(r.state==='已完成'&&!r.rated)return b('去评价',`rateFromList(${r.id})`,'background:var(--brand);color:#fff;');
-  if(r.state==='已完成'&&r.rated)return b('去查看',`openRecordDetail(${r.id})`,'background:#F5F6F8;color:#666;');
+  if(r.state==='已完成'&&r.rated)return b('查看评价',`openRecordDetail(${r.id})`,'background:#F5F6F8;color:#666;');
   if(r.state==='已过期'){
-    const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
-    if(overMs<30*60*1000)return b('发起视频',`startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')`,'background:var(--brand);color:#fff;');
     return '';
   }
   if(r.state==='已取消')return '';
@@ -2206,9 +2204,7 @@ else if(r.state==='待开始'){
 else if(r.state==='已完成'&&!r.rated)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rateFromList(${r.id})">去评价</div>`;
 else if(r.state==='已完成'&&r.rated)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="rateFromList(${r.id})">编辑评价</div>`;
 else if(r.state==='已过期'){
-  const overMs=Date.now()-(r.bookTs||r.ts||Date.now());
-  if(overMs<30*60*1000)acts=`<div class="btn-brand" style="height:46px;margin-top:24px" onclick="startCallWith('${r.n}','${r.d}','#FF4036','${r.avatar}','${r.type}',${r.id},'${r.school}')">发起视频</div>`;
-  else acts='';
+  acts='';
 }
 else if(r.state==='已取消')acts='';
 const timeLabel=r.type==='预约答疑'?'预约时间':'答疑时间';
