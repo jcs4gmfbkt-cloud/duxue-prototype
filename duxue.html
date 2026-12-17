@@ -1019,6 +1019,7 @@ body{
         <div class="detail-head">
           <div class="back-btn" onclick="go(detailBack)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div>
           <div class="title">答疑详情</div>
+          <div class="act" id="d-cancel-top" onclick="askCancelSvc(detailIdx)" style="display:none;color:#E03B32">取消预约</div>
         </div>
         <div class="scroll">
           <!-- 学员与状态 -->
@@ -1041,9 +1042,6 @@ body{
             <div class="d-kv"><span>发起方</span><b id="d-from">学员发起</b></div>
             <div id="d-call-wrap" style="display:none;margin-top:12px">
               <a id="d-call" class="btn btn-ghost" href="tel:" onclick="toast('正在唤起本机电话，请告知学员进入答疑')" style="display:flex;align-items:center;justify-content:center;height:38px;text-decoration:none;gap:6px"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 2 .7 2.9a2 2 0 01-.5 2.1L8 10a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.5c.9.3 1.9.6 2.9.7a2 2 0 011.7 2z"/></svg><span id="d-call-label">拨打学员手机，提醒进入答疑</span></a>
-            </div>
-            <div id="d-cancel-wrap" style="display:none;margin-top:10px">
-              <button class="btn btn-cancel" style="width:100%;height:38px;font-size:13px" onclick="askCancelSvc(detailIdx)">取消预约</button>
             </div>
           </div>
 
@@ -1836,7 +1834,7 @@ function openQaDetail(idx){
   }else{
     callWrap.style.display='none';
   }
-  document.getElementById('d-cancel-wrap').style.display=(c.state==='soon'||c.state==='wait')?'':'none';
+  document.getElementById('d-cancel-top').style.display=(c.state==='soon'||c.state==='wait')?'':'none';
   document.getElementById('d-q').textContent=c.q;
   document.getElementById('d-score').textContent=c.rate?c.rate.toFixed(1):'-';
   document.getElementById('d-stars').textContent='★'.repeat(Math.round(c.rate||0))+'☆'.repeat(5-Math.round(c.rate||0));
